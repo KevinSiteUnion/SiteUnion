@@ -30,6 +30,10 @@
     fieldset label { display: flex; align-items: center; gap: 10px; font-weight: 400; margin-bottom: 8px; }
     fieldset input { width: 22px; height: 22px; margin: 0; accent-color: #141414; }
     #account > p { margin-bottom: 18px; }
+    textarea { display: block; width: 100%; margin-top: 6px; padding: 13px; font: inherit; border: 2px solid #ccc; border-radius: 10px; }
+    h2 { font: 800 1.8rem 'Barlow Condensed', sans-serif; text-transform: uppercase; margin: 28px 0 12px; }
+    article { background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 12px; white-space: pre-line; overflow-wrap: anywhere; }
+    article strong { display: block; font-size: 1.15rem; }
     .note { margin-top: 24px; color: #666; font-size: .9rem; }
   </style>
 </head>
@@ -82,6 +86,33 @@
         <label>Minimum hourly rate, £ (optional) <input id="rate" type="number" inputmode="decimal" min="0" max="200" step="0.01"></label>
         <button id="save">Save profile</button>
       </form>
+
+      <!-- Posting form, only shown to approved agencies -->
+      <form id="post" hidden>
+        <h2>Post a shift</h2>
+        <label>Job role <select id="s-role"><option>Labourer</option><option>Banksman</option><option>Traffic marshal</option><option>Skilled trade</option><option>Plant operator</option><option>Supervisor</option><option>Site manager</option></select></label>
+        <label>Client (the company the work is for) <input id="s-client_name" maxlength="100" required></label>
+        <label>Location <input id="s-location" maxlength="100" placeholder="e.g. Barking IG11" required></label>
+        <label>Pay per hour, £ <input id="s-pay_rate" type="number" inputmode="decimal" min="1" max="200" step="0.01" required></label>
+        <label>Paid <select id="s-pay_frequency"><option>Weekly</option><option>Fortnightly</option><option>Monthly</option></select></label>
+        <label>Type <select id="s-job_type"><option>Temporary</option><option>Permanent</option></select></label>
+        <label>Start date <input id="s-start_date" type="date" required></label>
+        <label>Expected end date <input id="s-end_date" type="date" required></label>
+        <label>Days and hours <input id="s-hours" maxlength="100" placeholder="e.g. Mon to Fri, 7:30 to 4:30" required></label>
+        <label>Number of places <input id="s-places" type="number" inputmode="numeric" min="1" max="500" required></label>
+        <label>Cards and qualifications needed <textarea id="s-requirements" rows="2" maxlength="500" placeholder="e.g. Green CSCS card, Manual Handling" required></textarea></label>
+        <label>What the work involves <textarea id="s-duties" rows="2" maxlength="1000" placeholder="" required></textarea></label>
+        <label>Health and safety risks, and how they are controlled <textarea id="s-safety_risks" rows="2" maxlength="1000" placeholder="Write None known if there are none" required></textarea></label>
+        <label>Expenses (paid to or by the worker) <textarea id="s-expenses" rows="2" maxlength="500" placeholder="Write None if there are none" required></textarea></label>
+        <button id="publish">Publish shift</button>
+      </form>
+
+      <div id="shifts" hidden>
+        <h2 id="shifts-title"></h2>
+        <label id="min-label">Minimum pay per hour, £ <input id="min-pay" type="number" inputmode="decimal" min="0"></label>
+        <div id="list"></div>
+      </div>
+
       <button id="logout" class="link" type="button">Log out</button>
     </section>
 
@@ -120,6 +151,8 @@
       $('auth').hidden = !!session;
       $('account').hidden = !session;
       $('profile').hidden = true;
+      $('post').hidden = true;
+      $('shifts').hidden = true;
       if (!session) return;
 
       const { data, error } = await db.from('profiles')
@@ -136,8 +169,11 @@
       $('hello').textContent = 'Hi, ' + data.full_name;
       $('details').textContent = data.account_type === 'agency'
         ? (data.approved ? 'Agency account.' : 'Agency account, waiting for approval.')
-        : 'Worker account. Fill in your profile below. Shifts are coming later.';
-      if (data.account_type === 'worker') await loadProfile(session.user.id);
+        : 'Worker account. Booking is coming later.';
+      const agency = data.account_type === 'agency';
+      if (!agency) await loadProfile(session.user.id);
+      $('post').hidden = !(agency && data.approved);
+      if (!agency || data.approved) await loadShifts(agency);
     }
 
     let userId;
@@ -175,6 +211,74 @@
       $('save').disabled = false;
     };
 
+    let shifts = [], isAgency = false;
+    const fields = ['role', 'client_name', 'location', 'pay_rate', 'pay_frequency', 'job_type',
+      'start_date', 'end_date', 'hours', 'places', 'requirements', 'duties', 'safety_risks', 'expenses'];
+    const niceDate = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+    async function loadShifts(agency) {
+      isAgency = agency;
+      let query = db.from('shifts').select('*').order('start_date');
+      // Workers don't see shifts that have already finished
+      if (!agency) query = query.gte('end_date', new Date().toLocaleDateString('en-CA'));
+      const { data, error } = await query;
+      if (error) return say("We couldn't load shifts. Has shifts.sql been run?");
+      shifts = data;
+      $('shifts').hidden = false;
+      $('shifts-title').textContent = agency ? 'Your shifts' : 'Shifts';
+      $('min-label').hidden = agency;
+      drawShifts();
+    }
+
+    // Builds the cards with textContent, so typed text can never run as code
+    function drawShifts() {
+      const min = isAgency ? 0 : Number($('min-pay').value);
+      const cards = shifts.filter(s => Number(s.pay_rate) >= min).map(s => {
+        const card = document.createElement('article');
+        const title = document.createElement('strong');
+        title.textContent = `${s.role}, £${Number(s.pay_rate).toFixed(2)} an hour`;
+        card.append(title, [
+          `${s.location} · ${s.agency_name} for ${s.client_name}`,
+          `${niceDate(s.start_date)} to ${niceDate(s.end_date)} · ${s.hours}`,
+          `${s.job_type}, paid ${s.pay_frequency.toLowerCase()} · ${s.places} places`,
+          `Needs: ${s.requirements}`,
+          `Work: ${s.duties}`,
+          `Safety: ${s.safety_risks}`,
+          `Expenses: ${s.expenses}`
+        ].join('\n'));
+        if (isAgency) {
+          const remove = document.createElement('button');
+          remove.className = 'link';
+          remove.type = 'button';
+          remove.textContent = 'Delete shift';
+          remove.onclick = async () => {
+            if (!confirm('Delete this shift?')) return;
+            const { error } = await db.from('shifts').delete().eq('id', s.id);
+            if (error) return say("Couldn't delete the shift.");
+            await loadShifts(true);
+          };
+          card.append(remove);
+        }
+        return card;
+      });
+      $('list').replaceChildren(...cards);
+      if (!cards.length) $('list').textContent = 'No shifts to show yet.';
+    }
+
+    $('min-pay').oninput = drawShifts;
+
+    $('post').onsubmit = async event => {
+      event.preventDefault();
+      if ($('s-end_date').value < $('s-start_date').value) return say('The end date is before the start date.'), scrollTo(0, 0);
+      $('publish').disabled = true;
+      const shift = Object.fromEntries(fields.map(f => [f, $('s-' + f).value.trim()]));
+      const { error } = await db.from('shifts').insert(shift);
+      $('publish').disabled = false;
+      if (error) say("Couldn't publish the shift. Please check the details and try again.");
+      else { $('post').reset(); say('Shift published.'); await loadShifts(true); }
+      scrollTo(0, 0);
+    };
+
     $('switch').onclick = () => { say(''); setMode(!signingUp); };
 
     $('form').onsubmit = async event => {
@@ -203,6 +307,8 @@
     $('logout').onclick = async () => {
       await db.auth.signOut();
       $('form').reset();
+      $('post').reset();
+      $('list').replaceChildren();
       setMode(false);
       say('');
       await show();
