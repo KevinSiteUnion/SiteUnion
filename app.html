@@ -34,6 +34,10 @@
     h2 { font: 800 1.8rem 'Barlow Condensed', sans-serif; text-transform: uppercase; margin: 28px 0 12px; }
     article { background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 12px; white-space: pre-line; overflow-wrap: anywhere; }
     article strong { display: block; font-size: 1.15rem; }
+    nav { display: flex; gap: 8px; margin-bottom: 20px; }
+    nav button { background: #fff; color: #141414; border: 2px solid #141414; padding: 11px; }
+    nav button[aria-pressed=true] { background: #141414; color: #fff; }
+    #shifts h2, #post h2 { margin-top: 0; }
     .note { margin-top: 24px; color: #666; font-size: .9rem; }
   </style>
 </head>
@@ -68,6 +72,12 @@
     <section id="account" hidden>
       <h1 id="hello"></h1>
       <p id="details"></p>
+
+      <!-- Tabs: one screen at a time -->
+      <nav id="tabs" hidden>
+        <button type="button" id="tab-1"></button>
+        <button type="button" id="tab-2"></button>
+      </nav>
 
       <!-- Worker profile, only shown to workers -->
       <form id="profile" hidden>
@@ -153,6 +163,7 @@
       $('profile').hidden = true;
       $('post').hidden = true;
       $('shifts').hidden = true;
+      $('tabs').hidden = true;
       if (!session) return;
 
       const { data, error } = await db.from('profiles')
@@ -173,7 +184,10 @@
       const agency = data.account_type === 'agency';
       if (!agency) await loadProfile(session.user.id);
       $('post').hidden = !(agency && data.approved);
-      if (!agency || data.approved) await loadShifts(agency);
+      if (!agency || data.approved) {
+        await loadShifts(agency);
+        setUpTabs(agency);
+      }
     }
 
     let userId;
@@ -184,9 +198,9 @@
       userId = id;
       $('profile').reset();
       const { data, error } = await db.from('worker_profiles').select('*').eq('id', id).maybeSingle();
-      // Keep the form hidden if loading failed, so saved details can't be overwritten with blanks
+      // Keep saving switched off if loading failed, so saved details can't be overwritten with blanks
+      $('save').disabled = !!error;
       if (error) return say("We couldn't load your worker profile. Has profile.sql been run?");
-      $('profile').hidden = false;
       if (!data) return;
       $('area').value = data.postcode_area;
       $('miles').value = data.travel_miles;
@@ -256,6 +270,7 @@
             const { error } = await db.from('shifts').delete().eq('id', s.id);
             if (error) return say("Couldn't delete the shift.");
             await loadShifts(true);
+            openTab(0);
           };
           card.append(remove);
         }
@@ -275,9 +290,27 @@
       const { error } = await db.from('shifts').insert(shift);
       $('publish').disabled = false;
       if (error) say("Couldn't publish the shift. Please check the details and try again.");
-      else { $('post').reset(); say('Shift published.'); await loadShifts(true); }
+      else { $('post').reset(); say('Shift published.'); await loadShifts(true); openTab(0); }
       scrollTo(0, 0);
     };
+
+    // Workers get Shifts and Profile. Agencies get Your shifts and Post a shift.
+    let screens = [];
+    function openTab(number) {
+      screens.forEach((screen, i) => {
+        $(screen).hidden = i !== number;
+        $('tab-' + (i + 1)).setAttribute('aria-pressed', i === number);
+      });
+    }
+    function setUpTabs(agency) {
+      screens = ['shifts', agency ? 'post' : 'profile'];
+      $('tab-1').textContent = agency ? 'Your shifts' : 'Shifts';
+      $('tab-2').textContent = agency ? 'Post a shift' : 'Profile';
+      $('tabs').hidden = false;
+      openTab(0);
+    }
+    $('tab-1').onclick = () => { say(''); openTab(0); };
+    $('tab-2').onclick = () => { say(''); openTab(1); };
 
     $('switch').onclick = () => { say(''); setMode(!signingUp); };
 
