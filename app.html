@@ -65,6 +65,8 @@
     .tags span { background: #eef3f9; border-radius: 999px; padding: 5px 11px; font-size: .78rem; }
     details { margin-top: 10px; font-size: .88rem; white-space: pre-line; } summary { color: #069ed3; font-weight: 600; cursor: pointer; }
     article .action { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .info { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #e3f5fd; font-size: .88rem; }
+    .person { margin-top: 10px; padding-top: 10px; border-top: 1.5px solid #e6edf5; font-size: .9rem; white-space: pre-line; }
     article .action button { padding: 12px 26px; }
     .empty { background: #fff; border: 1.5px dashed #dbe4ee; border-radius: 20px; padding: 28px 18px; text-align: center; color: #5c6b82; }
     #tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: #fff; border-top: 1.5px solid #e6edf5; padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); z-index: 5; }
@@ -134,7 +136,7 @@
         <div id="list"></div>
       </div>
 
-      <div id="mine" hidden><h2>My Shifts</h2><p class="empty">Booking is coming soon. Shifts you join will show here.</p></div>
+      <div id="mine" hidden><h2>My Shifts</h2><div id="my-list"></div></div>
       <div id="messages" hidden><h2>Messages</h2><p class="empty">Messaging is coming later.</p></div>
 
       <div id="settings" hidden>
@@ -286,19 +288,19 @@
       $('save').disabled = false;
     };
 
-    let shifts = [], isAgency = false;
+    let shifts = [], bookings = [], isAgency = false;
     const fields = ['role', 'client_name', 'location', 'pay_rate', 'pay_frequency', 'job_type',
       'start_date', 'end_date', 'hours', 'places', 'requirements', 'duties', 'safety_risks', 'expenses'];
     const niceDate = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
     async function loadShifts(agency) {
       isAgency = agency;
-      let query = db.from('shifts').select('*').order('start_date');
-      // Workers don't see shifts that have already finished
-      if (!agency) query = query.gte('end_date', new Date().toLocaleDateString('en-CA'));
-      const { data, error } = await query;
+      const { data, error } = await db.from('shifts').select('*').order('start_date');
       if (error) return say("We couldn't load shifts. Has shifts.sql been run?");
       shifts = data;
+      const result = agency ? await db.rpc('agency_bookings') : await db.from('bookings').select('*');
+      bookings = result.data || [];
+      if (result.error) say("We couldn't load bookings. Has booking.sql been run?");
       $('shifts-title').textContent = agency ? 'Your shifts' : 'Available Shifts';
       if (agency) $('score').textContent = shifts.length;
       drawShifts();
@@ -326,50 +328,111 @@
       return days < 5 ? `${days} day${days > 1 ? 's' : ''}` : `${weeks} week${weeks > 1 ? 's' : ''}`;
     }
 
+    // Runs a booking action, then reloads so the screen matches the database
+    async function act(name, values, done) {
+      const { error } = await db.rpc(name, values);
+      await loadShifts(isAgency);
+      say(error ? error.message : done);
+    }
+    // Asks for a reason. Returns nothing if the person backs out.
+    function askReason(question) {
+      const reason = prompt(question);
+      if (reason === null) return;
+      if (!reason.trim()) return say('A reason is needed.');
+      return reason;
+    }
+    function actionButton(text, className, onclick) {
+      const button = el('button', className, text);
+      button.type = 'button';
+      button.onclick = onclick;
+      return button;
+    }
+
+    // One shift card, used on Home and My Shifts
+    function shiftCard(s, mine) {
+      const booking = !isAgency && bookings.find(b => b.shift_id === s.id);
+      const card = el('article');
+      const agency = el('div', 'agency');
+      agency.append(el('span', '', s.agency_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()), s.agency_name);
+
+      const left = Math.max(s.places - (s.booked || 0), 0);
+      const top = el('div', 'top');
+      top.append(el('h3', '', s.role), el('div', 'spots', left ? `${left} spot${left > 1 ? 's' : ''} left` : 'Full'));
+      const day = new Date(s.start_date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+      const info = el('div');
+      info.append(top, line(pound, `£${Number(s.pay_rate).toFixed(2)}/hr`), line('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>', s.location),
+        line('<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', `${day} • ${length(s)}`), line(clock, s.hours));
+
+      const tags = el('div', 'tags wide');
+      tags.append(...s.requirements.split(',').filter(t => t.trim()).map(t => el('span', '', t.trim())));
+      const more = el('details', 'wide');
+      more.append(el('summary', '', 'Shift details'), [
+        `Client: ${s.client_name}`, `${s.job_type}, paid ${s.pay_frequency.toLowerCase()}`,
+        `Ends: ${niceDate(s.end_date)}`, `Work: ${s.duties}`, `Safety: ${s.safety_risks}`, `Expenses: ${s.expenses}`
+      ].join('\n'));
+      card.append(agency, info, tags, more);
+
+      const action = el('div', 'action wide');
+      if (isAgency) {
+        bookings.filter(b => b.shift_id === s.id).forEach(b => {
+          const person = el('div', 'person wide', b.status === 'booked'
+            ? `${b.full_name}, booked\n${b.email}\n${b.postcode_area || ''} · ${(b.job_roles || []).join(', ')}`
+            : `${b.full_name}, ${b.status}\nReason: ${b.reason}`);
+          if (b.status === 'booked') person.append('\n', actionButton('Reject', 'link', () => {
+            const reason = askReason(`Why are you rejecting ${b.full_name}? They will see this.`);
+            if (reason) act('reject_booking', { p_booking: b.id, p_reason: reason }, 'Booking rejected. The place is open again.');
+          }));
+          card.append(person);
+        });
+        action.append(actionButton('Delete shift', 'link', async () => {
+          if (!confirm('Delete this shift?')) return;
+          const { error } = await db.from('shifts').delete().eq('id', s.id);
+          if (error) return say("A shift with booking records can't be deleted.");
+          await loadShifts(true);
+        }));
+      } else if (mine) {
+        if (booking.status === 'booked') {
+          card.append(el('div', 'info wide', `Place reserved. Before your first day, complete your ID and right to work checks with ${s.agency_name}. They can see your email.`));
+          action.append(actionButton('Cancel booking', 'link', () => {
+            const reason = askReason('Why are you cancelling? The agency will see this.');
+            if (reason) act('cancel_booking', { p_booking: booking.id, p_reason: reason }, 'Booking cancelled.');
+          }));
+        } else {
+          card.append(el('div', 'info wide', `${booking.status === 'rejected' ? 'Removed by the agency' : 'You cancelled'}: ${booking.reason}`));
+        }
+      } else {
+        const state = booking && booking.status;
+        const label = state === 'booked' ? 'Booked ✓' : state === 'rejected' ? 'Not available' : left ? 'Join Shift' : 'Full';
+        const button = actionButton(label, '', () => {
+          if (confirm('Join this shift? The agency will see your name, email and profile.'))
+            act('join_shift', { p_shift: s.id }, 'Your place is reserved. See My Shifts.');
+        });
+        button.disabled = label !== 'Join Shift';
+        action.append(button);
+      }
+      card.append(action);
+      return card;
+    }
+
+    function fill(list, cards, emptyText) {
+      $(list).replaceChildren(...cards);
+      if (!cards.length) $(list).append(el('p', 'empty', emptyText));
+    }
+
     function drawShifts() {
       const has = (text, part) => text.toLowerCase().includes(part.trim().toLowerCase());
+      const today = new Date().toLocaleDateString('en-CA');
+      // Workers don't see finished shifts on Home
       const matches = shifts.filter(s => isAgency || (
+        s.end_date >= today &&
         Number(s.pay_rate) >= Number($('min-pay').value) &&
         has(s.location, $('place').value) &&
         s.start_date >= $('from').value &&
         (!$('role-filter').value || s.role === $('role-filter').value) &&
         has([s.role, s.location, s.agency_name, s.client_name].join(' '), $('search').value)));
-
-      const cards = matches.map(s => {
-        const card = el('article');
-        const agency = el('div', 'agency');
-        agency.append(el('span', '', s.agency_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()), s.agency_name);
-
-        const top = el('div', 'top');
-        top.append(el('h3', '', s.role), el('div', 'spots', `${s.places} spot${s.places > 1 ? 's' : ''} left`));
-        const day = new Date(s.start_date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-        const info = el('div');
-        info.append(top, line(pound, `£${Number(s.pay_rate).toFixed(2)}/hr`), line('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>', s.location),
-          line('<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', `${day} • ${length(s)}`), line(clock, s.hours));
-
-        const tags = el('div', 'tags wide');
-        tags.append(...s.requirements.split(',').filter(t => t.trim()).map(t => el('span', '', t.trim())));
-        const more = el('details', 'wide');
-        more.append(el('summary', '', 'Shift details'), [
-          `Client: ${s.client_name}`, `${s.job_type}, paid ${s.pay_frequency.toLowerCase()}`,
-          `Ends: ${niceDate(s.end_date)}`, `Work: ${s.duties}`, `Safety: ${s.safety_risks}`, `Expenses: ${s.expenses}`
-        ].join('\n'));
-
-        const action = el('div', 'action wide');
-        const button = el('button', isAgency ? 'link' : '', isAgency ? 'Delete shift' : 'Join Shift');
-        button.type = 'button';
-        button.onclick = !isAgency ? () => say("Booking isn't switched on yet. No place has been reserved.") : async () => {
-          if (!confirm('Delete this shift?')) return;
-          const { error } = await db.from('shifts').delete().eq('id', s.id);
-          if (error) return say("Couldn't delete the shift.");
-          await loadShifts(true);
-        };
-        action.append(button);
-        card.append(agency, info, tags, more, action);
-        return card;
-      });
-      $('list').replaceChildren(...cards);
-      if (!cards.length) $('list').append(el('p', 'empty', 'No shifts to show yet.'));
+      fill('list', matches.map(s => shiftCard(s)), 'No shifts to show yet.');
+      if (!isAgency) fill('my-list', shifts.filter(s => bookings.some(b => b.shift_id === s.id)).map(s => shiftCard(s, true)),
+        'Shifts you join will show here.');
     }
 
     const filters = ['search', 'min-pay', 'place', 'from', 'role-filter'];
@@ -457,6 +520,8 @@
       $('form').reset();
       $('post').reset();
       $('list').replaceChildren();
+      $('my-list').replaceChildren();
+      shifts = []; bookings = [];
       filters.forEach(id => $(id).value = '');
       setMode(false);
       say('');
