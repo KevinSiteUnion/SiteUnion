@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SiteUnion - Log in</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    [hidden] { display: none !important; }
+    body { font-family: Inter, system-ui, sans-serif; background: #f4f3ef; color: #141414; line-height: 1.5; }
+    .wrap { max-width: 440px; margin: 0 auto; padding: 0 20px; }
+    header { background: #ffcc00; padding: 18px 0; }
+    header a { font: 800 1.6rem 'Barlow Condensed', sans-serif; text-transform: uppercase; color: #141414; text-decoration: none; }
+    .stripe { height: 14px; background: repeating-linear-gradient(-45deg, #141414 0 18px, #ffcc00 18px 36px); }
+    main { padding-top: 28px; padding-bottom: 32px; }
+    h1 { font: 800 2.6rem/1 'Barlow Condensed', sans-serif; text-transform: uppercase; margin-bottom: 18px; }
+    label { display: block; font-weight: 600; margin-bottom: 14px; }
+    input, select { display: block; width: 100%; margin-top: 6px; padding: 13px; font: inherit; border: 2px solid #ccc; border-radius: 10px; background: #fff; color: #141414; }
+    button { width: 100%; padding: 15px; font: 600 1rem Inter, system-ui, sans-serif; border: 0; border-radius: 10px; background: #141414; color: #fff; cursor: pointer; }
+    button:disabled { opacity: .5; }
+    button.link { background: none; color: #141414; text-decoration: underline; margin-top: 8px; }
+    #message { margin-bottom: 16px; padding: 12px; border-radius: 10px; background: #fff; border-left: 6px solid #ffcc00; }
+    .note { margin-top: 24px; color: #666; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><a href="index.html">SiteUnion</a></div></header>
+  <div class="stripe"></div>
+
+  <main class="wrap">
+    <p id="message" role="status" hidden></p>
+
+    <!-- Log in and sign up share one form -->
+    <section id="auth">
+      <h1 id="title">Log in</h1>
+      <form id="form">
+        <div id="signup-fields" hidden>
+          <label>Full name <input id="name" autocomplete="name" maxlength="100"></label>
+          <label>I am
+            <select id="type">
+              <option value="worker">A worker</option>
+              <option value="agency">An agency</option>
+            </select>
+          </label>
+        </div>
+        <label>Email <input id="email" type="email" autocomplete="email" required></label>
+        <label>Password <input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
+        <button id="submit">Log in</button>
+      </form>
+      <button id="switch" class="link" type="button">New here? Create an account</button>
+    </section>
+
+    <!-- Shown after logging in -->
+    <section id="account" hidden>
+      <h1 id="hello"></h1>
+      <p id="details"></p><br>
+      <button id="logout" type="button">Log out</button>
+    </section>
+
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script>
+    // These two values are public by design. The database rules protect the data.
+    const db = supabase.createClient(
+      'https://uspkpccqkyuqxuzvdxcl.supabase.co',
+      'sb_publishable_qj5-aKrcZuy3rTAtWIhoCQ_ji2DTWm7'
+    );
+    const $ = id => document.getElementById(id);
+    let signingUp = false;
+
+    function say(text) {
+      $('message').textContent = text;
+      $('message').hidden = !text;
+    }
+
+    // Switches the form between "Log in" and "Create account"
+    function setMode(signup) {
+      signingUp = signup;
+      $('signup-fields').hidden = !signup;
+      $('name').required = signup;
+      $('title').textContent = signup ? 'Create account' : 'Log in';
+      $('submit').textContent = signup ? 'Create account' : 'Log in';
+      $('switch').textContent = signup ? 'Already have an account? Log in' : 'New here? Create an account';
+      $('password').autocomplete = signup ? 'new-password' : 'current-password';
+    }
+
+    // Shows the account screen if someone is logged in, otherwise the form
+    async function show() {
+      const { data: { session } } = await db.auth.getSession();
+      $('auth').hidden = !!session;
+      $('account').hidden = !session;
+      if (!session) return;
+
+      const { data, error } = await db.from('profiles')
+        .select('full_name, account_type, approved')
+        .eq('id', session.user.id).single();
+
+      if (error) {
+        $('hello').textContent = 'Logged in';
+        $('details').textContent = '';
+        say("We couldn't load your profile. Has the database setup been run?");
+        return;
+      }
+      say('');
+      $('hello').textContent = 'Hi, ' + data.full_name;
+      $('details').textContent = data.account_type === 'agency'
+        ? (data.approved ? 'Agency account.' : 'Agency account, waiting for approval.')
+        : 'Worker account. Your profile and shifts are coming next.';
+    }
+
+    $('switch').onclick = () => { say(''); setMode(!signingUp); };
+
+    $('form').onsubmit = async event => {
+      event.preventDefault();
+      say('');
+      $('submit').disabled = true;
+      const email = $('email').value.trim();
+      const password = $('password').value;
+      try {
+        const { data, error } = signingUp
+          ? await db.auth.signUp({ email, password, options: {
+              data: { full_name: $('name').value.trim(), account_type: $('type').value },
+              emailRedirectTo: location.origin + location.pathname
+            } })
+          : await db.auth.signInWithPassword({ email, password });
+
+        if (error) say(error.message);
+        else if (!data.session) { setMode(false); say('Check your email and tap the link to confirm your account.'); }
+        else await show();
+      } catch {
+        say("Couldn't connect. Check your internet and try again.");
+      }
+      $('submit').disabled = false;
+    };
+
+    $('logout').onclick = async () => {
+      await db.auth.signOut();
+      $('form').reset();
+      setMode(false);
+      say('');
+      await show();
+    };
+
+    show();
+  </script>
+</body>
+</html>
