@@ -3,6 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="theme-color" content="#ffcc00">
+  <meta name="apple-mobile-web-app-title" content="SiteUnion">
   <title>SiteUnion - Log in</title>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <style>
@@ -21,6 +25,11 @@
     button:disabled { opacity: .5; }
     button.link { background: none; color: #141414; text-decoration: underline; margin-top: 8px; }
     #message { margin-bottom: 16px; padding: 12px; border-radius: 10px; background: #fff; border-left: 6px solid #ffcc00; }
+    fieldset { border: 0; padding: 0; margin-bottom: 14px; }
+    legend { font-weight: 600; margin-bottom: 8px; }
+    fieldset label { display: flex; align-items: center; gap: 10px; font-weight: 400; margin-bottom: 8px; }
+    fieldset input { width: 22px; height: 22px; margin: 0; accent-color: #141414; }
+    #account > p { margin-bottom: 18px; }
     .note { margin-top: 24px; color: #666; font-size: .9rem; }
   </style>
 </head>
@@ -54,8 +63,26 @@
     <!-- Shown after logging in -->
     <section id="account" hidden>
       <h1 id="hello"></h1>
-      <p id="details"></p><br>
-      <button id="logout" type="button">Log out</button>
+      <p id="details"></p>
+
+      <!-- Worker profile, only shown to workers -->
+      <form id="profile" hidden>
+        <label>First half of your postcode <input id="area" placeholder="e.g. RM10" maxlength="4" pattern="[A-Za-z]{1,2}[0-9][A-Za-z0-9]?" required></label>
+        <label>How far will you travel? (miles) <input id="miles" type="number" inputmode="numeric" min="1" max="200" required></label>
+        <fieldset>
+          <legend>Job roles</legend>
+          <label><input type="checkbox" name="role" value="Labourer"> Labourer</label>
+          <label><input type="checkbox" name="role" value="Banksman"> Banksman</label>
+          <label><input type="checkbox" name="role" value="Traffic marshal"> Traffic marshal</label>
+          <label><input type="checkbox" name="role" value="Skilled trade"> Skilled trade</label>
+          <label><input type="checkbox" name="role" value="Plant operator"> Plant operator</label>
+          <label><input type="checkbox" name="role" value="Supervisor"> Supervisor</label>
+          <label><input type="checkbox" name="role" value="Site manager"> Site manager</label>
+        </fieldset>
+        <label>Minimum hourly rate, £ (optional) <input id="rate" type="number" inputmode="decimal" min="0" max="200" step="0.01"></label>
+        <button id="save">Save profile</button>
+      </form>
+      <button id="logout" class="link" type="button">Log out</button>
     </section>
 
     <p class="note">This is a test version. Please don't enter real documents or sensitive information.</p>
@@ -92,6 +119,7 @@
       const { data: { session } } = await db.auth.getSession();
       $('auth').hidden = !!session;
       $('account').hidden = !session;
+      $('profile').hidden = true;
       if (!session) return;
 
       const { data, error } = await db.from('profiles')
@@ -108,8 +136,44 @@
       $('hello').textContent = 'Hi, ' + data.full_name;
       $('details').textContent = data.account_type === 'agency'
         ? (data.approved ? 'Agency account.' : 'Agency account, waiting for approval.')
-        : 'Worker account. Your profile and shifts are coming next.';
+        : 'Worker account. Fill in your profile below. Shifts are coming later.';
+      if (data.account_type === 'worker') await loadProfile(session.user.id);
     }
+
+    let userId;
+    const roleBoxes = () => [...document.querySelectorAll('[name=role]')];
+
+    // Fills the profile form with what was saved before
+    async function loadProfile(id) {
+      userId = id;
+      $('profile').reset();
+      const { data, error } = await db.from('worker_profiles').select('*').eq('id', id).maybeSingle();
+      // Keep the form hidden if loading failed, so saved details can't be overwritten with blanks
+      if (error) return say("We couldn't load your worker profile. Has profile.sql been run?");
+      $('profile').hidden = false;
+      if (!data) return;
+      $('area').value = data.postcode_area;
+      $('miles').value = data.travel_miles;
+      $('rate').value = data.min_rate ?? '';
+      roleBoxes().forEach(box => box.checked = data.job_roles.includes(box.value));
+    }
+
+    $('profile').onsubmit = async event => {
+      event.preventDefault();
+      const roles = roleBoxes().filter(box => box.checked).map(box => box.value);
+      if (!roles.length) return say('Pick at least one job role.'), scrollTo(0, 0);
+      $('save').disabled = true;
+      const { error } = await db.from('worker_profiles').upsert({
+        id: userId,
+        postcode_area: $('area').value.trim().toUpperCase(),
+        travel_miles: Number($('miles').value),
+        job_roles: roles,
+        min_rate: $('rate').value === '' ? null : Number($('rate').value)
+      });
+      say(error ? "Couldn't save your profile. Please try again." : 'Profile saved.');
+      scrollTo(0, 0);
+      $('save').disabled = false;
+    };
 
     $('switch').onclick = () => { say(''); setMode(!signingUp); };
 
