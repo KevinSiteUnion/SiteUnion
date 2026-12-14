@@ -2,50 +2,83 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="theme-color" content="#ffcc00">
+  <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-title" content="SiteUnion">
   <title>SiteUnion - Log in</title>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; }
     [hidden] { display: none !important; }
-    body { font-family: Inter, system-ui, sans-serif; background: #f4f3ef; color: #141414; line-height: 1.5; }
-    .wrap { max-width: 440px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
-    header { background: #ffcc00; padding: 18px 0; }
-    header a { font: 800 1.6rem 'Barlow Condensed', sans-serif; text-transform: uppercase; color: #141414; text-decoration: none; }
-    .stripe { height: 14px; background: repeating-linear-gradient(-45deg, #141414 0 18px, #ffcc00 18px 36px); }
-    main { padding-top: 28px; padding-bottom: 32px; }
-    h1 { font: 800 2.6rem/1 'Barlow Condensed', sans-serif; text-transform: uppercase; margin-bottom: 18px; }
+    body { font-family: Inter, system-ui, sans-serif; background: #fbfdff; color: #0c1d38; line-height: 1.45; }
+    .wrap, main { max-width: 440px; margin: 0 auto; padding-left: 18px; padding-right: 18px; }
+    header { display: flex; justify-content: space-between; align-items: center; max-width: 440px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 18px 16px; }
+    .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.85rem; letter-spacing: -.03em; color: #0c1d38; text-decoration: none; }
+    .logo svg { width: 52px; height: 36px; } .logo b { color: #06b0ea; }
+    main { padding-bottom: calc(env(safe-area-inset-bottom) + 110px); }
+    h1 { font-size: 1.9rem; margin-bottom: 18px; }
+    h2 { font-size: 1.4rem; margin: 6px 0 14px; }
+    .i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
     label { display: block; font-weight: 600; margin-bottom: 14px; }
-    input, select { display: block; width: 100%; margin-top: 6px; padding: 13px; font: inherit; border: 2px solid #ccc; border-radius: 10px; background: #fff; color: #141414; }
-    button { width: 100%; padding: 15px; font: 600 1rem Inter, system-ui, sans-serif; border: 0; border-radius: 10px; background: #141414; color: #fff; cursor: pointer; }
+    input, select, textarea { display: block; width: 100%; margin-top: 6px; padding: 13px 14px; font: inherit; border: 1.5px solid #dbe4ee; border-radius: 14px; background: #fff; color: #0c1d38; }
+    button { font: 600 1rem Inter, system-ui, sans-serif; border: 0; border-radius: 14px; background: #06b0ea; color: #fff; padding: 14px 18px; cursor: pointer; }
     button:disabled { opacity: .5; }
-    button.link { background: none; color: #141414; text-decoration: underline; margin-top: 8px; }
-    #message { margin-bottom: 16px; padding: 12px; border-radius: 10px; background: #fff; border-left: 6px solid #ffcc00; }
+    form button { width: 100%; }
+    button.link { background: none; color: #069ed3; padding: 10px 0; }
     fieldset { border: 0; padding: 0; margin-bottom: 14px; }
     legend { font-weight: 600; margin-bottom: 8px; }
     fieldset label { display: flex; align-items: center; gap: 10px; font-weight: 400; margin-bottom: 8px; }
-    fieldset input { width: 22px; height: 22px; margin: 0; accent-color: #141414; }
-    #account > p { margin-bottom: 18px; }
-    textarea { display: block; width: 100%; margin-top: 6px; padding: 13px; font: inherit; border: 2px solid #ccc; border-radius: 10px; }
-    h2 { font: 800 1.8rem 'Barlow Condensed', sans-serif; text-transform: uppercase; margin: 28px 0 12px; }
-    article { background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 12px; white-space: pre-line; overflow-wrap: anywhere; }
-    article strong { display: block; font-size: 1.15rem; }
-    nav { display: flex; gap: 8px; margin-bottom: 20px; }
-    nav button { background: #fff; color: #141414; border: 2px solid #141414; padding: 11px; }
-    nav button[aria-pressed=true] { background: #141414; color: #fff; }
-    #shifts h2, #post h2 { margin-top: 0; }
-    .note { margin-top: 24px; color: #666; font-size: .9rem; }
+    fieldset input { width: 22px; height: 22px; margin: 0; accent-color: #06b0ea; }
+    .welcome { display: flex; align-items: center; gap: 14px; background: #e3f5fd; border-radius: 20px; padding: 16px 18px; margin-bottom: 16px; }
+    .welcome > svg { width: 40px; height: 40px; fill: #38bdf0; stroke: none; }
+    .welcome .who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .welcome strong { display: block; font-size: 1.35rem; line-height: 1.2; }
+    .score { border-left: 1.5px solid #c3dfee; padding-left: 16px; font-size: .85rem; }
+    #details { margin-bottom: 14px; }
+    .search { display: flex; align-items: center; gap: 10px; border: 1.5px solid #dbe4ee; border-radius: 999px; padding: 0 18px; background: #fff; color: #7d8ba1; margin-bottom: 12px; }
+    .search input { border: 0; margin: 0; padding: 15px 0; background: none; outline: none; }
+    .chips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; }
+    .chips button { display: flex; align-items: center; gap: 4px; white-space: nowrap; background: #eef3f9; color: #24344f; border-radius: 999px; padding: 10px 8px; font-size: .82rem; font-weight: 500; flex: 1 0 auto; justify-content: center; }
+    .chips button[aria-expanded=true], .chips button:first-child { background: #06b0ea; color: #fff; }
+    .chips button .i { width: 15px; height: 15px; }
+    .slides { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .slide { flex: 0 0 100%; scroll-snap-align: start; border-radius: 20px; padding: 24px 20px; color: #fff; background: linear-gradient(115deg, #05b4ec 45%, #0a86cc); position: relative; min-height: 180px; overflow: hidden; }
+    .slide h3 { font-size: 1.35rem; margin-bottom: 8px; position: relative; z-index: 1; }
+    .slide p { max-width: 64%; font-size: .92rem; margin-bottom: 14px; position: relative; z-index: 1; }
+    .slide button { background: #fff; color: #0c1d38; border-radius: 999px; padding: 10px 22px; position: relative; z-index: 1; }
+    .slide > svg { position: absolute; right: -8px; bottom: 16px; width: 41%; }
+    .dots { display: flex; justify-content: center; gap: 10px; margin: 12px 0 18px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; background: #dbe4ee; } .dots i.on { background: #06b0ea; }
+    .row { display: flex; justify-content: space-between; align-items: center; }
+    article { display: grid; grid-template-columns: 76px 1fr; column-gap: 12px; background: #fff; border: 1.5px solid #e6edf5; border-radius: 20px; padding: 16px; margin-bottom: 14px; overflow-wrap: anywhere; }
+    .agency { text-align: center; font-size: .75rem; font-weight: 600; }
+    .agency span { display: grid; place-items: center; width: 56px; height: 56px; margin: 4px auto 6px; border-radius: 16px; background: #e3f5fd; color: #0a6fa8; font-size: 1.25rem; font-weight: 800; }
+    article h3 { font-size: 1.2rem; }
+    .top { display: flex; justify-content: space-between; align-items: start; gap: 8px; margin-bottom: 4px; }
+    .spots { white-space: nowrap; background: #dcf6e4; color: #14663a; border-radius: 999px; padding: 5px 10px; font-size: .75rem; }
+    .line { display: flex; gap: 8px; align-items: start; font-size: .9rem; margin-top: 3px; }
+    .line .i { color: #06a3da; width: 17px; height: 17px; margin-top: 2px; }
+    .wide { grid-column: 1 / -1; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .tags span { background: #eef3f9; border-radius: 999px; padding: 5px 11px; font-size: .78rem; }
+    details { margin-top: 10px; font-size: .88rem; white-space: pre-line; } summary { color: #069ed3; font-weight: 600; cursor: pointer; }
+    article .action { display: flex; justify-content: flex-end; margin-top: 10px; }
+    article .action button { padding: 12px 26px; }
+    .empty { background: #fff; border: 1.5px dashed #dbe4ee; border-radius: 20px; padding: 28px 18px; text-align: center; color: #5c6b82; }
+    #tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: #fff; border-top: 1.5px solid #e6edf5; padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); z-index: 5; }
+    #tabs button { flex: 1; max-width: 110px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; color: #46566f; font-size: .76rem; padding: 6px 0; }
+    #tabs button .i { width: 26px; height: 26px; }
+    #tabs button[aria-pressed=true] { color: #06a3da; }
+    #message { position: fixed; left: 18px; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 90px); max-width: 404px; margin: 0 auto; z-index: 10; background: #0c1d38; color: #fff; padding: 14px 16px; border-radius: 14px; }
+    .note { margin-top: 24px; color: #7d8ba1; font-size: .8rem; text-align: center; }
   </style>
 </head>
 <body>
-  <header><div class="wrap"><a href="index.html">SiteUnion</a></div></header>
-  <div class="stripe"></div>
+  <header><a class="logo" href="index.html"><svg viewBox="0 0 64 44" aria-hidden="true"><path fill="#06b0ea" d="M10 32C10 17 18 8 27 6V3h10v3c10 2 17 11 17 24l8 3v4L2 42v-5l8-3zM27 9l-1 17 4-.5V9zm9 0v16l4-.5 1-13z"/></svg><span>Site<b>Union</b></span></a><button type="button" class="link" id="bell" aria-label="Notifications" style="color:#0c1d38"><svg class="i" style="width:30px;height:30px" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button></header>
 
-  <main class="wrap">
+  <main>
     <p id="message" role="status" hidden></p>
 
     <!-- Log in and sign up share one form -->
@@ -70,16 +103,43 @@
 
     <!-- Shown after logging in -->
     <section id="account" hidden>
-      <h1 id="hello"></h1>
+      <div class="welcome">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="5"/><path d="M3 22c0-6 4-8 9-8s9 2 9 8z"/></svg>
+        <div class="who">Welcome back,<strong id="hello"></strong></div>
+        <div class="score"><span id="score-label"></span><strong id="score"></strong><span id="score-note"></span></div>
+      </div>
       <p id="details"></p>
 
-      <!-- Tabs: one screen at a time -->
-      <nav id="tabs" hidden>
-        <button type="button" id="tab-1"></button>
-        <button type="button" id="tab-2"></button>
-      </nav>
+      <div id="shifts" hidden>
+        <div id="worker-tools">
+          <div class="search"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><input id="search" type="search" placeholder="Search for shifts..." aria-label="Search for shifts"></div>
+          <div class="chips">
+            <button type="button" data-panel="f-pay"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h12M19 8h2M3 16h2M9 16h12"/><circle cx="17" cy="8" r="2"/><circle cx="7" cy="16" r="2"/></svg>All Filters</button>
+            <button type="button" data-panel="f-place"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Nearby</button>
+            <button type="button" data-panel="f-date"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg>Date</button>
+            <button type="button" data-panel="f-role"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM9 8V5h6v3"/></svg>Role</button>
+          </div>
+          <label class="panel" id="f-pay" hidden>Minimum pay per hour, £ <input id="min-pay" type="number" inputmode="decimal" min="0"></label>
+          <label class="panel" id="f-place" hidden>Town or postcode <input id="place" placeholder="e.g. Barking or IG11"></label>
+          <label class="panel" id="f-date" hidden>Starting on or after <input id="from" type="date"></label>
+          <label class="panel" id="f-role" hidden>Job role <select id="role-filter"><option value="">Any role</option><option>Labourer</option><option>Banksman</option><option>Traffic marshal</option><option>Skilled trade</option><option>Plant operator</option><option>Supervisor</option><option>Site manager</option></select></label>
+          <div class="slides" id="slides">
+            <div class="slide"><h3>Got your CSCS card?</h3><p>Find your first construction shift with SiteUnion.</p><button type="button" class="browse">Browse Shifts →</button><svg viewBox="0 0 120 110" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2" opacity=".35"><path d="M20 110V8h90M20 8l20 14H20M95 8v30M45 110V55h65v55M45 73h65M45 91h65M67 55v55M89 55v55"/></g><g transform="rotate(10 60 72)"><rect x="18" y="45" width="92" height="58" rx="8" fill="#fff"/><rect x="28" y="57" width="42" height="7" rx="3" fill="#0c1d38"/><rect x="28" y="70" width="34" height="5" rx="2" fill="#b9c8da"/><rect x="28" y="80" width="38" height="5" rx="2" fill="#b9c8da"/><rect x="76" y="57" width="25" height="32" rx="4" fill="#e3f5fd"/><circle cx="88.500" cy="68" r="6" fill="#0a6fa8"/><path d="M79 89c0-16 19-16 19 0z" fill="#0a6fa8"/></g></svg></div>
+            <div class="slide"><h3>Stop chasing agencies</h3><p>See available construction shifts in one place.</p><button type="button" class="browse">Browse Shifts →</button></div>
+            <div class="slide"><h3>Complete your profile</h3><p>Add your area, job roles and minimum rate.</p><button type="button" id="to-profile">Go to Profile →</button></div>
+          </div>
+          <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+        </div>
+        <div class="row"><h2 id="shifts-title"></h2><button type="button" class="link" id="see-all">See all →</button></div>
+        <div id="list"></div>
+      </div>
 
+      <div id="mine" hidden><h2>My Shifts</h2><p class="empty">Booking is coming soon. Shifts you join will show here.</p></div>
+      <div id="messages" hidden><h2>Messages</h2><p class="empty">Messaging is coming later.</p></div>
+
+      <div id="settings" hidden>
       <!-- Worker profile, only shown to workers -->
+      <h2 id="profile-title">Your profile</h2>
       <form id="profile" hidden>
         <label>First half of your postcode <input id="area" placeholder="e.g. RM10" maxlength="4" pattern="[A-Za-z]{1,2}[0-9][A-Za-z0-9]?" required></label>
         <label>How far will you travel? (miles) <input id="miles" type="number" inputmode="numeric" min="1" max="200" required></label>
@@ -96,6 +156,9 @@
         <label>Minimum hourly rate, £ (optional) <input id="rate" type="number" inputmode="decimal" min="0" max="200" step="0.01"></label>
         <button id="save">Save profile</button>
       </form>
+
+        <button id="logout" class="link" type="button">Log out</button>
+      </div>
 
       <!-- Posting form, only shown to approved agencies -->
       <form id="post" hidden>
@@ -117,13 +180,8 @@
         <button id="publish">Publish shift</button>
       </form>
 
-      <div id="shifts" hidden>
-        <h2 id="shifts-title"></h2>
-        <label id="min-label">Minimum pay per hour, £ <input id="min-pay" type="number" inputmode="decimal" min="0"></label>
-        <div id="list"></div>
-      </div>
 
-      <button id="logout" class="link" type="button">Log out</button>
+      <nav id="tabs" hidden></nav>
     </section>
 
     <p class="note">This is a test version. Please don't enter real documents or sensitive information.</p>
@@ -139,10 +197,14 @@
     const $ = id => document.getElementById(id);
     let signingUp = false;
 
+    let timer;
     function say(text) {
+      clearTimeout(timer);
       $('message').textContent = text;
       $('message').hidden = !text;
+      if (text) timer = setTimeout(() => $('message').hidden = true, 6000);
     }
+    $('message').onclick = () => say('');
 
     // Switches the form between "Log in" and "Create account"
     function setMode(signup) {
@@ -160,10 +222,8 @@
       const { data: { session } } = await db.auth.getSession();
       $('auth').hidden = !!session;
       $('account').hidden = !session;
-      $('profile').hidden = true;
-      $('post').hidden = true;
-      $('shifts').hidden = true;
-      $('tabs').hidden = true;
+      ['profile', 'post', 'shifts', 'tabs', 'mine', 'messages', 'settings'].forEach(id => $(id).hidden = true);
+      document.querySelector('.welcome').hidden = !session;
       if (!session) return;
 
       const { data, error } = await db.from('profiles')
@@ -171,23 +231,24 @@
         .eq('id', session.user.id).single();
 
       if (error) {
-        $('hello').textContent = 'Logged in';
+        $('hello').textContent = 'there';
         $('details').textContent = '';
         say("We couldn't load your profile. Has the database setup been run?");
+        $('settings').hidden = false;
         return;
       }
       say('');
-      $('hello').textContent = 'Hi, ' + data.full_name;
-      $('details').textContent = data.account_type === 'agency'
-        ? (data.approved ? 'Agency account.' : 'Agency account, waiting for approval.')
-        : 'Worker account. Booking is coming later.';
       const agency = data.account_type === 'agency';
+      // Workers see their first name. The score isn't built yet, so no number is made up.
+      $('hello').textContent = agency ? data.full_name : data.full_name.split(' ')[0] + ' 👋';
+      $('score-label').textContent = agency ? 'Your shifts' : 'Reliability Score';
+      $('score').textContent = '–';
+      $('score-note').textContent = agency ? '' : 'No shifts yet';
+      $('details').textContent = agency && !data.approved ? 'Your agency account is waiting for approval.' : '';
+      $('worker-tools').hidden = $('see-all').hidden = $('profile-title').hidden = agency;
       if (!agency) await loadProfile(session.user.id);
-      $('post').hidden = !(agency && data.approved);
-      if (!agency || data.approved) {
-        await loadShifts(agency);
-        setUpTabs(agency);
-      }
+      if (!agency || data.approved) await loadShifts(agency);
+      setUpTabs(agency, data.approved);
     }
 
     let userId;
@@ -238,49 +299,95 @@
       const { data, error } = await query;
       if (error) return say("We couldn't load shifts. Has shifts.sql been run?");
       shifts = data;
-      $('shifts').hidden = false;
-      $('shifts-title').textContent = agency ? 'Your shifts' : 'Shifts';
-      $('min-label').hidden = agency;
+      $('shifts-title').textContent = agency ? 'Your shifts' : 'Available Shifts';
+      if (agency) $('score').textContent = shifts.length;
       drawShifts();
     }
 
-    // Builds the cards with textContent, so typed text can never run as code
+    // Makes an element. Text goes in with textContent, so typed text can never run as code.
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function line(picture, text) {
+      const row = el('div', 'line');
+      row.innerHTML = `<svg class="i" viewBox="0 0 24 24">${picture}</svg>`;
+      row.append(el('span', '', text));
+      return row;
+    }
+    const pound = '<circle cx="12" cy="12" r="9"/><path d="M15 9c-1-3-5-2-5 1v6H9h6M9 12h4"/>';
+    const clock = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
+
+    function length(s) {
+      const days = Math.round((new Date(s.end_date) - new Date(s.start_date)) / 864e5) + 1;
+      const weeks = Math.ceil(days / 7);
+      return days < 5 ? `${days} day${days > 1 ? 's' : ''}` : `${weeks} week${weeks > 1 ? 's' : ''}`;
+    }
+
     function drawShifts() {
-      const min = isAgency ? 0 : Number($('min-pay').value);
-      const cards = shifts.filter(s => Number(s.pay_rate) >= min).map(s => {
-        const card = document.createElement('article');
-        const title = document.createElement('strong');
-        title.textContent = `${s.role}, £${Number(s.pay_rate).toFixed(2)} an hour`;
-        card.append(title, [
-          `${s.location} · ${s.agency_name} for ${s.client_name}`,
-          `${niceDate(s.start_date)} to ${niceDate(s.end_date)} · ${s.hours}`,
-          `${s.job_type}, paid ${s.pay_frequency.toLowerCase()} · ${s.places} places`,
-          `Needs: ${s.requirements}`,
-          `Work: ${s.duties}`,
-          `Safety: ${s.safety_risks}`,
-          `Expenses: ${s.expenses}`
+      const has = (text, part) => text.toLowerCase().includes(part.trim().toLowerCase());
+      const matches = shifts.filter(s => isAgency || (
+        Number(s.pay_rate) >= Number($('min-pay').value) &&
+        has(s.location, $('place').value) &&
+        s.start_date >= $('from').value &&
+        (!$('role-filter').value || s.role === $('role-filter').value) &&
+        has([s.role, s.location, s.agency_name, s.client_name].join(' '), $('search').value)));
+
+      const cards = matches.map(s => {
+        const card = el('article');
+        const agency = el('div', 'agency');
+        agency.append(el('span', '', s.agency_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()), s.agency_name);
+
+        const top = el('div', 'top');
+        top.append(el('h3', '', s.role), el('div', 'spots', `${s.places} spot${s.places > 1 ? 's' : ''} left`));
+        const day = new Date(s.start_date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+        const info = el('div');
+        info.append(top, line(pound, `£${Number(s.pay_rate).toFixed(2)}/hr`), line('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>', s.location),
+          line('<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', `${day} • ${length(s)}`), line(clock, s.hours));
+
+        const tags = el('div', 'tags wide');
+        tags.append(...s.requirements.split(',').filter(t => t.trim()).map(t => el('span', '', t.trim())));
+        const more = el('details', 'wide');
+        more.append(el('summary', '', 'Shift details'), [
+          `Client: ${s.client_name}`, `${s.job_type}, paid ${s.pay_frequency.toLowerCase()}`,
+          `Ends: ${niceDate(s.end_date)}`, `Work: ${s.duties}`, `Safety: ${s.safety_risks}`, `Expenses: ${s.expenses}`
         ].join('\n'));
-        if (isAgency) {
-          const remove = document.createElement('button');
-          remove.className = 'link';
-          remove.type = 'button';
-          remove.textContent = 'Delete shift';
-          remove.onclick = async () => {
-            if (!confirm('Delete this shift?')) return;
-            const { error } = await db.from('shifts').delete().eq('id', s.id);
-            if (error) return say("Couldn't delete the shift.");
-            await loadShifts(true);
-            openTab(0);
-          };
-          card.append(remove);
-        }
+
+        const action = el('div', 'action wide');
+        const button = el('button', isAgency ? 'link' : '', isAgency ? 'Delete shift' : 'Join Shift');
+        button.type = 'button';
+        button.onclick = !isAgency ? () => say("Booking isn't switched on yet. No place has been reserved.") : async () => {
+          if (!confirm('Delete this shift?')) return;
+          const { error } = await db.from('shifts').delete().eq('id', s.id);
+          if (error) return say("Couldn't delete the shift.");
+          await loadShifts(true);
+        };
+        action.append(button);
+        card.append(agency, info, tags, more, action);
         return card;
       });
       $('list').replaceChildren(...cards);
-      if (!cards.length) $('list').textContent = 'No shifts to show yet.';
+      if (!cards.length) $('list').append(el('p', 'empty', 'No shifts to show yet.'));
     }
 
-    $('min-pay').oninput = drawShifts;
+    const filters = ['search', 'min-pay', 'place', 'from', 'role-filter'];
+    filters.forEach(id => $(id).oninput = drawShifts);
+    $('see-all').onclick = () => { filters.forEach(id => $(id).value = ''); drawShifts(); };
+    document.querySelectorAll('[data-panel]').forEach(chip => chip.onclick = () => {
+      const open = $(chip.dataset.panel).hidden;
+      document.querySelectorAll('.panel').forEach(panel => panel.hidden = true);
+      document.querySelectorAll('[data-panel]').forEach(other => other.setAttribute('aria-expanded', false));
+      $(chip.dataset.panel).hidden = !open;
+      chip.setAttribute('aria-expanded', open);
+    });
+    document.querySelectorAll('.browse').forEach(b => b.onclick = () => $('shifts-title').scrollIntoView({ behavior: 'smooth' }));
+    $('to-profile').onclick = () => openTab('settings');
+    $('slides').onscroll = () => {
+      const current = Math.round($('slides').scrollLeft / ($('slides').clientWidth + 12));
+      [...$('dots').children].forEach((dot, i) => dot.className = i === current ? 'on' : '');
+    };
 
     $('post').onsubmit = async event => {
       event.preventDefault();
@@ -290,28 +397,36 @@
       const { error } = await db.from('shifts').insert(shift);
       $('publish').disabled = false;
       if (error) say("Couldn't publish the shift. Please check the details and try again.");
-      else { $('post').reset(); say('Shift published.'); await loadShifts(true); openTab(0); }
+      else { $('post').reset(); await loadShifts(true); openTab('shifts'); say('Shift published.'); }
       scrollTo(0, 0);
     };
 
-    // Workers get Shifts and Profile. Agencies get Your shifts and Post a shift.
+    // Bottom menu: [screen, label, icon]
+    const icons = { home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' };
     let screens = [];
-    function openTab(number) {
-      screens.forEach((screen, i) => {
-        $(screen).hidden = i !== number;
-        $('tab-' + (i + 1)).setAttribute('aria-pressed', i === number);
-      });
+    function openTab(name) {
+      screens.forEach(([screen]) => $(screen).hidden = screen !== name);
+      [...$('tabs').children].forEach(button => button.setAttribute('aria-pressed', button.dataset.screen === name));
+      scrollTo(0, 0);
     }
-    function setUpTabs(agency) {
-      screens = ['shifts', agency ? 'post' : 'profile'];
-      $('tab-1').textContent = agency ? 'Your shifts' : 'Shifts';
-      $('tab-2').textContent = agency ? 'Post a shift' : 'Profile';
+    function setUpTabs(agency, approved) {
+      screens = !agency
+        ? [['shifts', 'Home', 'home'], ['mine', 'My Shifts', 'cal'], ['messages', 'Messages', 'chat'], ['settings', 'Profile', 'user']]
+        : [...(approved ? [['shifts', 'Home', 'home'], ['post', 'Post', 'plus']] : []), ['settings', 'Account', 'user']];
+      $('tabs').replaceChildren(...screens.map(([screen, label, picture]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.screen = screen;
+        button.innerHTML = `<svg class="i" viewBox="0 0 24 24">${icons[picture]}</svg>${label}`;
+        button.onclick = () => { say(''); openTab(screen); };
+        return button;
+      }));
+      $('profile').hidden = agency;
       $('tabs').hidden = false;
-      openTab(0);
+      openTab(screens[0][0]);
     }
-    $('tab-1').onclick = () => { say(''); openTab(0); };
-    $('tab-2').onclick = () => { say(''); openTab(1); };
 
+    $('bell').onclick = () => say('No notifications yet.');
     $('switch').onclick = () => { say(''); setMode(!signingUp); };
 
     $('form').onsubmit = async event => {
@@ -342,6 +457,7 @@
       $('form').reset();
       $('post').reset();
       $('list').replaceChildren();
+      filters.forEach(id => $(id).value = '');
       setMode(false);
       say('');
       await show();
