@@ -74,6 +74,12 @@
     #tabs button .i { width: 26px; height: 26px; }
     #tabs button[aria-pressed=true] { color: #06a3da; }
     #message { position: fixed; left: 18px; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 90px); max-width: 404px; margin: 0 auto; z-index: 10; background: #0c1d38; color: #fff; padding: 14px 16px; border-radius: 14px; }
+    dialog { width: min(92vw, 400px); margin: auto; border: 0; border-radius: 20px; padding: 22px; color: #0c1d38; }
+    dialog::backdrop { background: rgba(12, 29, 56, .55); }
+    dialog h2 { margin-top: 0; }
+    dialog .buttons { display: flex; gap: 10px; margin-top: 18px; }
+    dialog .buttons button { flex: 1; }
+    dialog button.back { background: #eef3f9; color: #24344f; }
     .note { margin-top: 24px; color: #7d8ba1; font-size: .8rem; text-align: center; }
   </style>
 </head>
@@ -188,6 +194,19 @@
 
     <p class="note">This is a test version. Please don't enter real documents or sensitive information.</p>
   </main>
+
+  <!-- SiteUnion's own pop-up, used instead of the browser's -->
+  <dialog id="popup" aria-labelledby="popup-title">
+    <form method="dialog">
+      <h2 id="popup-title"></h2>
+      <p id="popup-text"></p>
+      <label id="popup-label">Reason <textarea id="popup-reason" rows="3" maxlength="500"></textarea></label>
+      <div class="buttons">
+        <button class="back" value="back" formnovalidate>Go back</button>
+        <button id="popup-ok" value="ok"></button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
   <script>
@@ -334,13 +353,23 @@
       await loadShifts(isAgency);
       say(error ? error.message : done);
     }
-    // Asks for a reason. Returns nothing if the person backs out.
-    function askReason(question) {
-      const reason = prompt(question);
-      if (reason === null) return;
-      if (!reason.trim()) return say('A reason is needed.');
-      return reason;
+    // Opens the pop-up. Gives back null if the person goes back,
+    // otherwise the typed reason (or true when no reason is needed).
+    function ask(title, text, okLabel, needsReason) {
+      $('popup-title').textContent = title;
+      $('popup-text').textContent = text;
+      $('popup-ok').textContent = okLabel;
+      $('popup-label').hidden = !needsReason;
+      $('popup-reason').required = needsReason;
+      $('popup-reason').value = '';
+      $('popup').returnValue = '';
+      $('popup').showModal();
+      return new Promise(resolve => $('popup').onclose = () =>
+        resolve($('popup').returnValue === 'ok' ? $('popup-reason').value.trim() || !needsReason || null : null));
     }
+    // A reason made only of spaces doesn't count
+    $('popup-reason').oninput = () => $('popup-reason').setCustomValidity($('popup-reason').value.trim() ? '' : 'Please give a reason.');
+
     function actionButton(text, className, onclick) {
       const button = el('button', className, text);
       button.type = 'button';
@@ -378,14 +407,14 @@
           const person = el('div', 'person wide', b.status === 'booked'
             ? `${b.full_name}, booked\n${b.email}\n${b.postcode_area || ''} · ${(b.job_roles || []).join(', ')}`
             : `${b.full_name}, ${b.status}\nReason: ${b.reason}`);
-          if (b.status === 'booked') person.append('\n', actionButton('Reject', 'link', () => {
-            const reason = askReason(`Why are you rejecting ${b.full_name}? They will see this.`);
+          if (b.status === 'booked') person.append('\n', actionButton('Reject', 'link', async () => {
+            const reason = await ask(`Reject ${b.full_name}?`, 'They will see your reason.', 'Reject', true);
             if (reason) act('reject_booking', { p_booking: b.id, p_reason: reason }, 'Booking rejected. The place is open again.');
           }));
           card.append(person);
         });
         action.append(actionButton('Delete shift', 'link', async () => {
-          if (!confirm('Delete this shift?')) return;
+          if (!await ask('Delete this shift?', 'This cannot be undone.', 'Delete', false)) return;
           const { error } = await db.from('shifts').delete().eq('id', s.id);
           if (error) return say("A shift with booking records can't be deleted.");
           await loadShifts(true);
@@ -393,8 +422,8 @@
       } else if (mine) {
         if (booking.status === 'booked') {
           card.append(el('div', 'info wide', `Place reserved. Before your first day, complete your ID and right to work checks with ${s.agency_name}. They can see your email.`));
-          action.append(actionButton('Cancel booking', 'link', () => {
-            const reason = askReason('Why are you cancelling? The agency will see this.');
+          action.append(actionButton('Cancel booking', 'link', async () => {
+            const reason = await ask('Cancel this booking?', 'The agency will see your reason.', 'Cancel booking', true);
             if (reason) act('cancel_booking', { p_booking: booking.id, p_reason: reason }, 'Booking cancelled.');
           }));
         } else {
@@ -403,8 +432,8 @@
       } else {
         const state = booking && booking.status;
         const label = state === 'booked' ? 'Booked ✓' : state === 'rejected' ? 'Not available' : left ? 'Join Shift' : 'Full';
-        const button = actionButton(label, '', () => {
-          if (confirm('Join this shift? The agency will see your name, email and profile.'))
+        const button = actionButton(label, '', async () => {
+          if (await ask('Join this shift?', 'The agency will see your name, email and profile.', 'Join Shift', false))
             act('join_shift', { p_shift: s.id }, 'Your place is reserved. See My Shifts.');
         });
         button.disabled = label !== 'Join Shift';
