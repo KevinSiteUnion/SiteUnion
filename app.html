@@ -7,6 +7,7 @@
   <link rel="apple-touch-icon" href="icon-180.png">
   <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-title" content="SiteUnion">
+  <link rel="icon" href="icon-192.png">
   <title>SiteUnion - Log in</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -16,7 +17,7 @@
     .wrap, main { max-width: 440px; margin: 0 auto; padding-left: 18px; padding-right: 18px; }
     header { display: flex; justify-content: space-between; align-items: center; max-width: 440px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 18px 16px; }
     .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.85rem; letter-spacing: -.03em; color: #0c1d38; text-decoration: none; }
-    .logo svg { width: 52px; height: 36px; } .logo b { color: #06b0ea; }
+    .logo img { width: 48px; height: 48px; border-radius: 12px; } .logo b { color: #06b0ea; }
     main { padding-bottom: calc(env(safe-area-inset-bottom) + 110px); }
     h1 { font-size: 1.9rem; margin-bottom: 18px; }
     h2 { font-size: 1.4rem; margin: 6px 0 14px; }
@@ -84,7 +85,7 @@
   </style>
 </head>
 <body>
-  <header><a class="logo" href="index.html"><svg viewBox="0 0 64 44" aria-hidden="true"><path fill="#06b0ea" d="M10 32C10 17 18 8 27 6V3h10v3c10 2 17 11 17 24l8 3v4L2 42v-5l8-3zM27 9l-1 17 4-.5V9zm9 0v16l4-.5 1-13z"/></svg><span>Site<b>Union</b></span></a><button type="button" class="link" id="bell" aria-label="Notifications" style="color:#0c1d38"><svg class="i" style="width:30px;height:30px" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button></header>
+  <header><a class="logo" href="index.html"><img src="icon-192.png" alt=""><span>Site<b>Union</b></span></a><button type="button" class="link" id="bell" aria-label="Notifications" style="color:#0c1d38"><svg class="i" style="width:30px;height:30px" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button></header>
 
   <main>
     <p id="message" role="status" hidden></p>
