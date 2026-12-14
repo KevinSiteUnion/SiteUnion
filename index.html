@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SiteUnion</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { font-family: Inter, system-ui, sans-serif; background: #f4f3ef; color: #141414; line-height: 1.5; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 0 20px; }
+
+    /* Yellow top area with the main message */
+    header { background: #ffcc00; padding: 24px 0 40px; }
+    .logo { font: 800 1.6rem 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+    h1 { font: 800 clamp(3rem, 14vw, 5rem)/0.95 'Barlow Condensed', sans-serif; text-transform: uppercase; margin: 40px 0 16px; }
+    header p { font-size: 1.1rem; }
+
+    /* Black and yellow site-barrier stripe */
+    .stripe { height: 14px; background: repeating-linear-gradient(-45deg, #141414 0 18px, #ffcc00 18px 36px); }
+
+    main { padding: 28px 0; }
+    section { background: #fff; border-radius: 16px; padding: 22px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.07); }
+    section.dark { background: #141414; color: #fff; }
+    h2 { font: 800 1.8rem 'Barlow Condensed', sans-serif; text-transform: uppercase; margin-bottom: 6px; }
+    footer { padding: 0 0 32px; color: #666; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="logo">SiteUnion</div>
+      <h1>Stop chasing.<br>Start working.</h1>
+      <p>Finding work shouldn't be harder than doing the work.</p>
+    </div>
+  </header>
+  <div class="stripe"></div>
+
+  <main class="wrap">
+    <section>
+      <h2>For workers</h2>
+      <p>Find construction shifts in one place, without chasing agencies.</p>
+    </section>
+    <section class="dark">
+      <h2>For agencies</h2>
+      <p>Post shifts and manage bookings without endless calls and messages.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">We're still building. Sign-up isn't open yet.</footer>
+</body>
+</html>
