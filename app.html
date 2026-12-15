@@ -94,6 +94,15 @@
     #tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: #fff; border-top: 1.5px solid #e6edf5; padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); z-index: 5; }
     #tabs button { flex: 1; max-width: 110px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; color: #46566f; font-size: .76rem; padding: 6px 0; }
     #tabs button .i { width: 26px; height: 26px; }
+    #tabs button, #bell { position: relative; }
+    .badge { position: absolute; top: 0; left: calc(50% + 6px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #d92d20; color: #fff; font-size: .72rem; font-weight: 700; line-height: 20px; text-align: center; }
+    #bell .badge { top: 4px; left: auto; right: -4px; }
+    #checks { margin-bottom: 28px; scroll-margin-top: 12px; }
+    header { position: relative; }
+    #notes { position: absolute; top: calc(100% - 4px); right: 14px; width: min(300px, calc(100% - 28px)); min-height: 120px; padding: 14px; background: #fff; border: 1.5px solid #dbe4ee; border-radius: 18px; box-shadow: 0 12px 32px rgba(12, 29, 56, .2); z-index: 6; }
+    #notes::before { content: ''; position: absolute; top: -8px; right: 14px; width: 13px; height: 13px; background: #fff; border: solid #dbe4ee; border-width: 1.5px 0 0 1.5px; transform: rotate(45deg); }
+    #note-list { max-height: 50vh; overflow-y: auto; }
+    #note-list button { display: block; width: 100%; margin-top: 10px; text-align: left; background: #e3f5fd; color: #0c1d38; font-weight: 500; font-size: .92rem; }
     #tabs button[aria-pressed=true] { color: #06a3da; }
     #message { position: fixed; left: 18px; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 90px); max-width: 404px; margin: 0 auto; z-index: 10; background: #0c1d38; color: #fff; padding: 14px 16px; border-radius: 14px; }
     dialog { width: min(92vw, 400px); margin: auto; border: 0; border-radius: 20px; padding: 22px; color: #0c1d38; }
@@ -167,7 +176,7 @@
     <div class="brand"><img src="logo-header.png?v=2" alt="">Site<b>Union</b></div>
   </div>
 
-  <header><a class="logo" href="index.html"><img src="logo-header.png?v=2" alt=""><span>Site<b>Union</b></span></a><button type="button" class="link" id="bell" aria-label="Notifications" style="color:#0c1d38"><svg class="i" style="width:30px;height:30px" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button></header>
+  <header><a class="logo" href="index.html"><img src="logo-header.png?v=2" alt=""><span>Site<b>Union</b></span></a><button type="button" class="link" id="bell" aria-label="Notifications" style="color:#0c1d38"><svg class="i" style="width:30px;height:30px" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button><div id="notes" role="dialog" aria-label="Notifications" hidden><strong>Notifications</strong><div id="note-list"></div></div></header>
 
   <main>
     <p id="message" role="status" hidden></p>
@@ -229,6 +238,12 @@
       <div id="messages" hidden><h2>Messages</h2><p class="empty">Messaging is coming later.</p></div>
 
       <div id="settings" hidden>
+      <!-- Only shown to the person who checks cards -->
+      <div id="checks" hidden><h2>Card checks</h2>
+        <p class="how">For CSCS cards, type the surname and registration number into <a href="https://www.cscssmartcheck.co.uk" target="_blank" rel="noopener">CSCS Smart Check</a> before you tap Verify. A photo on its own can be faked.</p>
+        <div id="check-list"></div>
+      </div>
+
       <!-- Worker profile, only shown to workers -->
       <h2 id="profile-title">Your profile</h2>
       <form id="profile" hidden>
@@ -263,12 +278,6 @@
         </div>
 
         <button id="logout" class="link" type="button">Log out</button>
-      </div>
-
-      <!-- Only shown to the person who checks cards -->
-      <div id="checks" hidden><h2>Card checks</h2>
-        <p class="how">For CSCS cards, type the surname and registration number into <a href="https://www.cscssmartcheck.co.uk" target="_blank" rel="noopener">CSCS Smart Check</a> before you tap Verify. A photo on its own can be faked.</p>
-        <div id="check-list"></div>
       </div>
 
       <!-- Posting form, only shown to approved agencies -->
@@ -380,6 +389,12 @@
       $('account').hidden = !session;
       ['profile', 'post', 'shifts', 'tabs', 'mine', 'messages', 'settings', 'checks', 'cards'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
+      // Clear anything left from the last person who was logged in
+      isAdmin = false;
+      lastChecks = '';
+      $('check-list').replaceChildren();
+      setBadge(0);
+      showNotes(false);
       if (!session) return;
       playIntro();
 
@@ -408,7 +423,9 @@
       if (!agency || data.approved) await loadShifts(agency);
       // Stays false if the database step for documents hasn't been run yet
       const admin = (await db.rpc('is_admin')).data === true;
-      setUpTabs(agency, data.approved, admin);
+      setUpTabs(agency, data.approved);
+      isAdmin = admin;
+      $('checks').hidden = !admin;
       $('cards').hidden = agency;
       if (!agency) await loadDocuments();
       if (admin) await loadChecks();
@@ -949,14 +966,31 @@
       chooseExpiry();
       $('d-send').disabled = false;
       await loadDocuments();
-      if ($('tabs').querySelector('[data-screen=checks]')) await loadChecks();
+      if (isAdmin) await loadChecks();
       say('Uploaded. It will show as Pending until it has been checked.');
     };
 
     // ---- The checker's screen ----
+    let isAdmin = false, waiting = 0, lastChecks = '';
+
+    // The red number on the bell and on Profile
+    function setBadge(count) {
+      waiting = count;
+      document.querySelectorAll('.badge').forEach(badge => badge.remove());
+      drawNotes();
+      $('bell').setAttribute('aria-label', count ? `Notifications, ${count} new` : 'Notifications');
+      if (!count) return;
+      for (const spot of [$('bell'), $('tabs').querySelector('[data-screen=settings]')])
+        spot?.append(el('span', 'badge', count > 9 ? '9+' : String(count)));
+    }
+
     async function loadChecks() {
       const { data, error } = await db.rpc('admin_documents');
       if (error) return say("Couldn't load the card checks.");
+      setBadge(data.filter(d => d.status === 'pending').length);
+      // Don't redraw if nothing changed, so a half-typed date isn't wiped
+      if (JSON.stringify(data) === lastChecks) return;
+      lastChecks = JSON.stringify(data);
       const review = async (values, done) => {
         const result = await db.rpc('review_document', values);
         await loadChecks();
@@ -1008,18 +1042,18 @@
     };
 
     // Bottom menu: [screen, label, icon]
-    const icons = { home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>', tick: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"/>' };
+    const icons = { home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' };
     let screens = [];
     function openTab(name) {
       screens.forEach(([screen]) => $(screen).hidden = screen !== name);
+      showNotes(false);
       [...$('tabs').children].forEach(button => button.setAttribute('aria-pressed', button.dataset.screen === name));
       scrollTo(0, 0);
     }
-    function setUpTabs(agency, approved, admin) {
+    function setUpTabs(agency, approved) {
       screens = !agency
         ? [['shifts', 'Home', 'home'], ['mine', 'My Shifts', 'cal'], ['messages', 'Messages', 'chat'], ['settings', 'Profile', 'user']]
         : [...(approved ? [['shifts', 'Home', 'home'], ['post', 'Post', 'plus']] : []), ['settings', 'Account', 'user']];
-      if (admin) screens.push(['checks', 'Checks', 'tick']);
       $('tabs').replaceChildren(...screens.map(([screen, label, picture]) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -1033,7 +1067,34 @@
       openTab(screens[0][0]);
     }
 
-    $('bell').onclick = () => say('No notifications yet.');
+    // The bell opens a bubble. Tapping a notification goes to where it needs doing.
+    function drawNotes() {
+      const notes = [];
+      if (waiting) notes.push([`${waiting} card${waiting === 1 ? '' : 's'} waiting to be checked →`, () => {
+        openTab('settings');
+        $('checks').scrollIntoView({ behavior: 'smooth' });
+      }]);
+      $('note-list').replaceChildren(...notes.map(([text, go]) => actionButton(text, '', () => { showNotes(false); go(); })));
+    }
+    function showNotes(open) {
+      $('notes').hidden = !open;
+      $('bell').setAttribute('aria-expanded', open);
+    }
+    $('bell').onclick = () => {
+      const open = $('notes').hidden;
+      drawNotes();
+      showNotes(open);
+      if (open && isAdmin) loadChecks();
+    };
+    // Tapping anywhere else closes it
+    document.addEventListener('click', event => {
+      if (!$('notes').contains(event.target) && !$('bell').contains(event.target)) showNotes(false);
+    });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') showNotes(false); });
+    // Looks for new cards while the app is open, and when you come back to it
+    const refreshChecks = () => { if (isAdmin && !document.hidden) loadChecks(); };
+    setInterval(refreshChecks, 60000);
+    document.addEventListener('visibilitychange', refreshChecks);
     $('switch').onclick = () => { say(''); setMode(!signingUp); };
 
     $('form').onsubmit = async event => {
