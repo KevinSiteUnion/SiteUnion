@@ -143,7 +143,7 @@
     .brand b { color: #06b0ea; }
     @keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
     .note { margin-top: 24px; color: #7d8ba1; font-size: .8rem; text-align: center; } .note a { color: #069ed3; }
-    #hidden-note { margin: 0 0 14px; } #availability, #join, #team { margin-top: 24px; } #history { margin: 14px 0; }
+    #hidden-note { margin: 0 0 14px; } #availability, #join, #team, #alerts { margin-top: 24px; } #history { margin: 14px 0; }
     #code-box { user-select: all; -webkit-user-select: all; }
   </style>
 </head>
@@ -336,6 +336,13 @@
           </form>
         </div>
 
+        <div id="alerts" hidden>
+          <h2>Phone alerts</h2>
+          <p class="how" id="alerts-text"></p>
+          <button id="alerts-button" type="button" hidden>Turn on alerts</button>
+          <button id="alerts-test" class="link" type="button" hidden>Send me a test alert</button>
+        </div>
+
         <!-- For a colleague who has been given a team code -->
         <div id="join" hidden>
           <h2>Join your agency's team</h2>
@@ -438,8 +445,9 @@
     let recovering = location.hash.includes('type=recovery');
     const badLink = location.hash.includes('error_description');
     // These two values are public by design. The database rules protect the data.
+    const SUPABASE_URL = 'https://uspkpccqkyuqxuzvdxcl.supabase.co';
     const db = supabase.createClient(
-      'https://uspkpccqkyuqxuzvdxcl.supabase.co',
+      SUPABASE_URL,
       'sb_publishable_qj5-aKrcZuy3rTAtWIhoCQ_ji2DTWm7'
     );
     const $ = id => document.getElementById(id);
@@ -473,7 +481,7 @@
       $('account').hidden = !session || recovering;
       $('reset').hidden = !session || !recovering;
       ['profile', 'post', 'shifts', 'tabs', 'mine', 'messages', 'settings', 'checks', 'cards', 'rtw',
-        'availability', 'join', 'team', 'delete-account', 'hidden-note', 'code-box'].forEach(id => $(id).hidden = true);
+        'availability', 'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'code-box'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
       ['team-list', 'history-list', 'off-list'].forEach(id => $(id).replaceChildren());
       unavailable = [];
@@ -532,6 +540,7 @@
       $('team').hidden = !team || !approved;
       if (team && approved) await loadTeam(team.owner);
       $('delete-account').hidden = !!(await db.rpc('delete_blocker')).error;
+      loadAlerts(); // not awaited: it mustn't hold up the rest of the screen
       refreshBadges();
     }
 
@@ -1509,6 +1518,78 @@
       say('Password changed.');
     };
 
+    // ---- Phone alerts ----
+    let alertsKey = null;
+    const canAlert = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    const keyBytes = key => Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    async function thisDevice() {
+      const registration = canAlert && await navigator.serviceWorker.getRegistration();
+      return registration ? registration.pushManager.getSubscription() : null;
+    }
+    const saveDevice = subscription => {
+      const { endpoint, keys } = subscription.toJSON();
+      return db.rpc('save_push', { p_endpoint: endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth });
+    };
+    function drawAlerts(on, text) {
+      $('alerts-text').textContent = text;
+      $('alerts-button').hidden = !canAlert || !alertsKey;
+      $('alerts-button').textContent = on ? 'Turn off alerts' : 'Turn on alerts';
+      $('alerts-button').dataset.on = on ? '1' : '';
+      $('alerts-test').hidden = !on;
+    }
+    async function loadAlerts() {
+      if ((await db.rpc('push_ready')).error) return; // alerts.sql not run yet
+      $('alerts').hidden = false;
+      alertsKey = null;
+      // iPhones only allow alerts from apps added to the Home Screen
+      if (!canAlert) return drawAlerts(false, /iPhone|iPad/.test(navigator.userAgent)
+        ? 'On iPhone, add SiteUnion to your Home Screen first. Open it from there and come back to this page.'
+        : "This browser can't show alerts.");
+      try {
+        const answer = await fetch(`${SUPABASE_URL}/functions/v1/send-alerts`);
+        alertsKey = answer.ok ? (await answer.json()).publicKey : null;
+      } catch {}
+      if (!alertsKey) return drawAlerts(false, "Alerts aren't switched on yet.");
+      const subscription = await thisDevice();
+      const on = !!subscription && Notification.permission === 'granted';
+      if (on) await saveDevice(subscription);
+      drawAlerts(on, on ? 'Alerts are on for this device.'
+        : Notification.permission === 'denied' ? "Alerts are blocked. Allow them in your phone's settings for SiteUnion."
+        : 'Get a buzz about new shifts, bookings and card checks, even when the app is closed.');
+    }
+    $('alerts-button').onclick = async () => {
+      const button = $('alerts-button');
+      button.disabled = true;
+      try {
+        if (button.dataset.on) {
+          const subscription = await thisDevice();
+          if (subscription) {
+            await db.rpc('remove_push', { p_endpoint: subscription.endpoint });
+            await subscription.unsubscribe();
+          }
+          drawAlerts(false, 'Alerts are off for this device.');
+        } else {
+          // Asked first, straight from the tap, as iPhone requires
+          if (await Notification.requestPermission() !== 'granted') return say('Alerts were not allowed.');
+          await navigator.serviceWorker.register('sw.js');
+          const registration = await navigator.serviceWorker.ready;
+          await (await registration.pushManager.getSubscription())?.unsubscribe();
+          const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(alertsKey) });
+          const { error } = await saveDevice(subscription);
+          if (error) throw error;
+          drawAlerts(true, 'Alerts are on for this device.');
+        }
+      } catch {
+        say("Couldn't change alerts. Please try again.");
+      } finally {
+        button.disabled = false;
+      }
+    };
+    $('alerts-test').onclick = async () => {
+      const { error } = await db.rpc('test_alert');
+      say(error ? error.message : 'Test sent. It should arrive in a few seconds.');
+    };
+
     // ---- Deleting your account ----
     $('delete-account').onclick = async () => {
       const blocker = await db.rpc('delete_blocker');
@@ -1532,6 +1613,14 @@
     };
 
     async function logOut() {
+      // So a logged-out phone stops getting this person's alerts
+      try {
+        const subscription = await thisDevice();
+        if (subscription) {
+          await db.rpc('remove_push', { p_endpoint: subscription.endpoint });
+          await subscription.unsubscribe();
+        }
+      } catch {}
       await db.auth.signOut();
       $('form').reset();
       introPlayed = false;
