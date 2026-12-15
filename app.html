@@ -27,6 +27,14 @@
     button { font: 600 1rem Inter, system-ui, sans-serif; border: 0; border-radius: 14px; background: #06b0ea; color: #fff; padding: 14px 18px; cursor: pointer; }
     button:disabled { opacity: .5; }
     form button { width: 100%; }
+    .times { display: flex; gap: 12px; } .times label { flex: 1; }
+    .picker { margin-bottom: 14px; }
+    .picker > label { margin: 0; }
+    .picked { display: flex; flex-wrap: wrap; gap: 8px; }
+    .picked:not(:empty) { margin-top: 8px; }
+    .picked button { width: auto; background: #e3f5fd; color: #0a6fa8; border-radius: 999px; padding: 8px 14px; font-size: .88rem; }
+    .options { margin-top: 6px; max-height: 250px; overflow-y: auto; border: 1.5px solid #dbe4ee; border-radius: 14px; background: #fff; }
+    .options button { display: block; text-align: left; background: none; color: #0c1d38; border-radius: 0; font-weight: 500; border-bottom: 1px solid #eef3f9; }
     button.link { background: none; color: #069ed3; padding: 10px 0; }
     fieldset { border: 0; padding: 0; margin-bottom: 14px; }
     legend { font-weight: 600; margin-bottom: 8px; }
@@ -248,9 +256,27 @@
         <label>Type <select id="s-job_type"><option>Temporary</option><option>Permanent</option></select></label>
         <label>Start date <input id="s-start_date" type="date" required></label>
         <label>Expected end date <input id="s-end_date" type="date" required></label>
-        <label>Days and hours <input id="s-hours" maxlength="100" placeholder="e.g. Mon to Fri, 7:30 to 4:30" required></label>
+        <label>Days <select id="s-days">
+          <option value="Mon–Fri">Monday to Friday</option>
+          <option value="Mon–Sat">Monday to Saturday</option>
+          <option value="Mon–Sun">Monday to Sunday</option>
+          <option value="Sat and Sun">Weekend</option>
+          <option value="Saturday">Saturday only</option>
+          <option value="Sunday">Sunday only</option>
+          <option value="">Other (type it)</option>
+        </select></label>
+        <label id="s-days-other-label" hidden>Which days? <input id="s-days-other" maxlength="60" placeholder="e.g. Tue to Thu"></label>
+        <div class="times">
+          <label>Start time <select id="s-from"></select></label>
+          <label>Finish time <select id="s-to"></select></label>
+        </div>
         <label>Number of places <input id="s-places" type="number" inputmode="numeric" min="1" max="500" required></label>
-        <label>Cards and qualifications needed <textarea id="s-requirements" rows="2" maxlength="500" placeholder="e.g. Green CSCS card, Manual Handling" required></textarea></label>
+        <div class="picker" id="picker">
+          <label for="s-requirements">Cards and qualifications needed</label>
+          <div class="picked" id="picked"></div>
+          <input id="s-requirements" maxlength="60" autocomplete="off" placeholder="Tap or type, e.g. green CSCS">
+          <div class="options" id="options" hidden></div>
+        </div>
         <label>What the work involves <textarea id="s-duties" rows="2" maxlength="1000" placeholder="" required></textarea></label>
         <label>Health and safety risks, and how they are controlled <textarea id="s-safety_risks" rows="2" maxlength="1000" placeholder="Write None known if there are none" required></textarea></label>
         <label>Expenses (paid to or by the worker) <textarea id="s-expenses" rows="2" maxlength="500" placeholder="Write None if there are none" required></textarea></label>
@@ -663,11 +689,93 @@
       [...$('dots').children].forEach((dot, i) => dot.className = i === current ? 'on' : '');
     };
 
+    // Start and finish time drop-downs, every half hour
+    const clockName = half => {
+      const hour = Math.floor(half / 2);
+      return `${hour % 12 || 12}${half % 2 ? ':30' : ''}${hour < 12 ? 'am' : 'pm'}`;
+    };
+    for (const [id, usual] of [['s-from', '7:30am'], ['s-to', '4:30pm']]) {
+      for (let half = 0; half < 48; half++) {
+        const name = clockName(half);
+        // The second "true" makes this the choice the form goes back to after publishing
+        $(id).add(new Option(name, name, name === usual, name === usual));
+      }
+    }
+    $('s-days').onchange = () => {
+      const other = !$('s-days').value;
+      $('s-days-other-label').hidden = !other;
+      $('s-days-other').required = other;
+    };
+
+    // Cards and qualifications: type a few letters, tap to add
+    const qualifications = ['Green CSCS card (Labourer)', 'Blue CSCS card (Skilled Worker)',
+      'Gold CSCS card (Supervisor or Advanced Craft)', 'Black CSCS card (Manager)', 'Red CSCS card (Trainee or Experienced)',
+      'White CSCS card (Professionally Qualified)', 'Manual Handling', 'Health and Safety Awareness', 'Asbestos Awareness',
+      'Working at Height', 'First Aid at Work', 'Emergency First Aid', 'Fire Marshal', 'Traffic Marshal / Banksman',
+      'CPCS Slinger and Signaller', 'CPCS plant card', 'NPORS plant card', 'PASMA (scaffold towers)',
+      'IPAF (powered access)', 'SSSTS (site supervisor)', 'SMSTS (site manager)', 'NVQ Level 2', 'NVQ Level 3',
+      'ECS card (electrical)', 'Confined Spaces', 'Abrasive Wheels', 'Face Fit Test', 'Own PPE'];
+    let picked = [];
+
+    function drawPicked() {
+      $('picked').replaceChildren(...picked.map(name => {
+        const chip = actionButton(`${name} ✕`, '', () => { picked = picked.filter(p => p !== name); drawPicked(); });
+        chip.setAttribute('aria-label', `Remove ${name}`);
+        return chip;
+      }));
+    }
+    function addPicked(name) {
+      if (!picked.includes(name)) picked.push(name);
+      $('s-requirements').value = '';
+      $('options').hidden = true;
+      drawPicked();
+    }
+    function drawOptions() {
+      const typed = $('s-requirements').value.replace(/,/g, ' ').trim();
+      const words = typed.toLowerCase().split(/\s+/);
+      const found = qualifications.filter(q => !picked.includes(q) && words.every(w => q.toLowerCase().includes(w)));
+      const rows = found.map(name => actionButton(name, '', () => addPicked(name)));
+      // Anything not on the list can still be added
+      if (typed && !found.some(q => q.toLowerCase() === typed.toLowerCase()))
+        rows.push(actionButton(`Add "${typed}"`, '', () => addPicked(typed)));
+      // Stops the box losing focus before the tap registers
+      rows.forEach(row => row.onmousedown = e => e.preventDefault());
+      $('options').replaceChildren(...rows);
+      $('options').scrollTop = 0;
+      $('options').hidden = !rows.length;
+    }
+    $('s-requirements').onfocus = $('s-requirements').onclick = $('s-requirements').oninput = drawOptions;
+    $('s-requirements').onkeydown = event => {
+      if (event.key === 'Escape') $('options').hidden = true;
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      if ($('s-requirements').value.trim()) $('options').querySelector('button')?.click();
+    };
+    $('picker').onfocusout = event => { if (!$('picker').contains(event.relatedTarget)) $('options').hidden = true; };
+
+    // After publishing, put the form back to how it started
+    $('post').onreset = () => {
+      picked = [];
+      drawPicked();
+      $('options').hidden = $('s-days-other-label').hidden = true;
+      $('s-days-other').required = false;
+    };
+
     $('post').onsubmit = async event => {
       event.preventDefault();
       if ($('s-end_date').value < $('s-start_date').value) return say('The end date is before the start date.'), scrollTo(0, 0);
+      if ($('s-requirements').value.trim()) return say('Tap a suggestion to add it, or clear the cards box.');
+      if (!picked.length) return say('Add at least one card or qualification.');
+      const needs = picked.join(', ');
+      if (needs.length > 500) return say('Too many cards. Please remove a few.');
+      const days = $('s-days').value || $('s-days-other').value.trim();
+      if (!days) return say('Say which days.');
       $('publish').disabled = true;
-      const shift = Object.fromEntries(fields.map(f => [f, $('s-' + f).value.trim()]));
+      // Hours and cards come from the drop-downs, everything else straight from its box
+      const shift = Object.fromEntries(fields.map(f => [f,
+        f === 'hours' ? `${days}, ${$('s-from').value} – ${$('s-to').value}`
+        : f === 'requirements' ? needs
+        : $('s-' + f).value.trim()]));
       const { error } = await db.from('shifts').insert(shift);
       $('publish').disabled = false;
       if (error) say("Couldn't publish the shift. Please check the details and try again.");
