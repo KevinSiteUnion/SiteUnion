@@ -8,17 +8,75 @@
   <link rel="manifest" href="manifest.webmanifest?v=3">
   <link rel="apple-touch-icon" href="icon-180.png?v=4">
   <meta name="theme-color" content="#ffffff">
+  <script>
+    // Applies the saved look (dark mode, text size) before anything is drawn, so there is no white flash.
+    // Choices are kept on this device only. If the browser blocks that, they last until the page is closed.
+    (function () {
+      const memory = {};
+      window.suPref = (key, fallback) => {
+        if (key in memory) return memory[key];
+        try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+      };
+      window.suSetPref = (key, value) => {
+        memory[key] = value;
+        try { localStorage.setItem(key, value); } catch (e) {}
+      };
+      const phone = matchMedia('(prefers-color-scheme: dark)');
+      window.applyLook = () => {
+        const theme = window.suPref('su-theme', 'auto');
+        const dark = theme === 'dark' || (theme === 'auto' && phone.matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.dataset.size = window.suPref('su-size', 'normal');
+        const bar = document.querySelector('meta[name=theme-color]');
+        if (bar) bar.setAttribute('content', dark ? '#0b1626' : '#ffffff');
+      };
+      window.applyLook();
+      if (phone.addEventListener) phone.addEventListener('change', window.applyLook);
+    })();
+  </script>
   <meta name="apple-mobile-web-app-title" content="SiteUnion">
   <link rel="icon" href="icon-192.png?v=4">
   <title>SiteUnion - Log in</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    /* Colours live here, so dark mode only has to swap this list */
+    :root {
+      color-scheme: light;
+      --bg: #fbfdff; --surface: #fff; --text: #0c1d38;
+      --line: #dbe4ee; --line2: #e6edf5; --chip: #eef3f9; --chip-text: #24344f;
+      --tint: #e3f5fd; --tint-text: #0a6fa8; --tint-line: #c3dfee;
+      --link: #069ed3; --link2: #06a3da;
+      --muted: #5c6b82; --muted2: #7d8ba1; --nav-text: #46566f;
+      --warn-bg: #fff4dc; --warn-text: #7a5200;
+      --ok-bg: #dcf6e4; --ok-text: #14663a;
+      --bad-bg: #fde5e5; --bad-text: #9b1c1c;
+      --toast: #0c1d38; --toast-text: #fff;
+    }
+    :root[data-theme=dark] {
+      color-scheme: dark;
+      --bg: #0b1626; --surface: #14233a; --text: #e8eef6;
+      --line: #2c405c; --line2: #243750; --chip: #1d2f49; --chip-text: #d5deea;
+      --tint: #14324b; --tint-text: #8fd6f7; --tint-line: #2a5576;
+      --link: #4cc4f2; --link2: #4cc4f2;
+      --muted: #a2b2c8; --muted2: #8b9cb4; --nav-text: #a9b8cc;
+      --warn-bg: #3b2e0e; --warn-text: #f5cf7a;
+      --ok-bg: #12351f; --ok-text: #86e2a8;
+      --bad-bg: #3d1a1a; --bad-text: #ff9f9f;
+      --toast: #e8eef6; --toast-text: #0c1d38;
+    }
+    :root[data-size=large] { font-size: 118%; }
+    /* With larger text the welcome card stacks, so the name isn't squeezed */
+    :root[data-size=large] .logo { font-size: 1.57rem; white-space: nowrap; }
+    :root[data-size=large] .welcome { flex-wrap: wrap; }
+    :root[data-size=large] .welcome > svg { display: none; }
+    :root[data-size=large] .welcome .who { flex: 1 0 100%; }
+    :root[data-size=large] .score { flex: 1 0 100%; border-left: 0; padding-left: 0; border-top: 1.5px solid var(--tint-line); padding-top: 10px; white-space: normal; }
     * { box-sizing: border-box; margin: 0; }
     [hidden] { display: none !important; }
-    body { font-family: Inter, system-ui, sans-serif; background: #fbfdff; color: #0c1d38; line-height: 1.45; }
+    body { font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
     .wrap, main { max-width: 440px; margin: 0 auto; padding-left: 18px; padding-right: 18px; }
     header { display: flex; justify-content: space-between; align-items: center; max-width: 440px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 18px 16px; }
-    .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.85rem; letter-spacing: -.03em; color: #0c1d38; text-decoration: none; }
+    .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.85rem; letter-spacing: -.03em; color: var(--text); text-decoration: none; }
     .logo img { width: 48px; height: 48px; border-radius: 12px; } .logo b { color: #06b0ea; }
     b .man { width: .4em; height: 1em; margin: 0 .02em; vertical-align: baseline; overflow: visible; }
     #intro b .man { position: static; }
@@ -27,7 +85,7 @@
     h2 { font-size: 1.4rem; margin: 6px 0 14px; }
     .i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
     label { display: block; font-weight: 600; margin-bottom: 14px; }
-    input, select, textarea { display: block; width: 100%; margin-top: 6px; padding: 13px 14px; font: inherit; border: 1.5px solid #dbe4ee; border-radius: 14px; background: #fff; color: #0c1d38; }
+    input, select, textarea { display: block; width: 100%; margin-top: 6px; padding: 13px 14px; font: inherit; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); }
     button { font: 600 1rem Inter, system-ui, sans-serif; border: 0; border-radius: 14px; background: #06b0ea; color: #fff; padding: 14px 18px; cursor: pointer; }
     button:disabled { opacity: .5; }
     form button { width: 100%; }
@@ -36,24 +94,24 @@
     .picker > label { margin: 0; }
     .picked { display: flex; flex-wrap: wrap; gap: 8px; }
     .picked:not(:empty) { margin-top: 8px; }
-    .picked button { width: auto; background: #e3f5fd; color: #0a6fa8; border-radius: 999px; padding: 8px 14px; font-size: .88rem; }
-    .options { margin-top: 6px; max-height: 250px; overflow-y: auto; border: 1.5px solid #dbe4ee; border-radius: 14px; background: #fff; }
-    .options button { display: block; text-align: left; background: none; color: #0c1d38; border-radius: 0; font-weight: 500; border-bottom: 1px solid #eef3f9; }
-    button.link { background: none; color: #069ed3; padding: 10px 0; }
+    .picked button { width: auto; background: var(--tint); color: var(--tint-text); border-radius: 999px; padding: 8px 14px; font-size: .88rem; }
+    .options { margin-top: 6px; max-height: 250px; overflow-y: auto; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); }
+    .options button { display: block; text-align: left; background: none; color: var(--text); border-radius: 0; font-weight: 500; border-bottom: 1px solid var(--chip); }
+    button.link { background: none; color: var(--link); padding: 10px 0; }
     fieldset { border: 0; padding: 0; margin-bottom: 14px; }
     legend { font-weight: 600; margin-bottom: 8px; }
     fieldset label { display: flex; align-items: center; gap: 10px; font-weight: 400; margin-bottom: 8px; }
     fieldset input { width: 22px; height: 22px; margin: 0; accent-color: #06b0ea; }
-    .welcome { display: flex; align-items: center; gap: 14px; background: #e3f5fd; border-radius: 20px; padding: 16px 18px; margin-bottom: 16px; }
+    .welcome { display: flex; align-items: center; gap: 14px; background: var(--tint); border-radius: 20px; padding: 16px 18px; margin-bottom: 16px; }
     .welcome > svg { width: 40px; height: 40px; fill: #38bdf0; stroke: none; }
     .welcome .who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .welcome strong { display: block; font-size: 1.35rem; line-height: 1.2; }
-    .score { border-left: 1.5px solid #c3dfee; padding-left: 16px; font-size: .85rem; white-space: nowrap; }
+    .score { border-left: 1.5px solid var(--tint-line); padding-left: 16px; font-size: .85rem; white-space: nowrap; }
     #details { margin-bottom: 14px; }
-    .search { display: flex; align-items: center; gap: 10px; border: 1.5px solid #dbe4ee; border-radius: 999px; padding: 0 18px; background: #fff; color: #7d8ba1; margin-bottom: 12px; }
+    .search { display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 18px; background: var(--surface); color: var(--muted2); margin-bottom: 12px; }
     .search input { border: 0; margin: 0; padding: 15px 0; background: none; outline: none; }
     .chips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; }
-    .chips button { display: flex; align-items: center; gap: 4px; white-space: nowrap; background: #eef3f9; color: #24344f; border-radius: 999px; padding: 10px 8px; font-size: .82rem; font-weight: 500; flex: 1 0 auto; justify-content: center; }
+    .chips button { display: flex; align-items: center; gap: 4px; white-space: nowrap; background: var(--chip); color: var(--chip-text); border-radius: 999px; padding: 10px 8px; font-size: .82rem; font-weight: 500; flex: 1 0 auto; justify-content: center; }
     .chips button[aria-expanded=true], .chips button:first-child { background: #06b0ea; color: #fff; }
     .chips button .i { width: 15px; height: 15px; }
     .slides { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -63,40 +121,40 @@
     .slide button { background: #fff; color: #0c1d38; border-radius: 999px; padding: 10px 22px; position: relative; z-index: 1; }
     .slide > svg { position: absolute; right: -8px; bottom: 16px; width: 41%; }
     .dots { display: flex; justify-content: center; gap: 10px; margin: 12px 0 18px; }
-    .dots i { width: 10px; height: 10px; border-radius: 50%; background: #dbe4ee; } .dots i.on { background: #06b0ea; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); } .dots i.on { background: #06b0ea; }
     .row { display: flex; justify-content: space-between; align-items: center; }
-    article { display: grid; grid-template-columns: 76px 1fr; column-gap: 12px; background: #fff; border: 1.5px solid #e6edf5; border-radius: 20px; padding: 16px; margin-bottom: 14px; overflow-wrap: anywhere; }
+    article { display: grid; grid-template-columns: 76px 1fr; column-gap: 12px; background: var(--surface); border: 1.5px solid var(--line2); border-radius: 20px; padding: 16px; margin-bottom: 14px; overflow-wrap: anywhere; }
     .agency { text-align: center; font-size: .75rem; font-weight: 600; }
-    .agency span { display: grid; place-items: center; width: 56px; height: 56px; margin: 4px auto 6px; border-radius: 16px; background: #e3f5fd; color: #0a6fa8; font-size: 1.25rem; font-weight: 800; }
+    .agency span { display: grid; place-items: center; width: 56px; height: 56px; margin: 4px auto 6px; border-radius: 16px; background: var(--tint); color: var(--tint-text); font-size: 1.25rem; font-weight: 800; }
     article h3 { font-size: 1.2rem; }
     .top { display: flex; justify-content: space-between; align-items: start; gap: 8px; margin-bottom: 4px; }
-    .spots { white-space: nowrap; background: #dcf6e4; color: #14663a; border-radius: 999px; padding: 5px 10px; font-size: .75rem; }
+    .spots { white-space: nowrap; background: var(--ok-bg); color: var(--ok-text); border-radius: 999px; padding: 5px 10px; font-size: .75rem; }
     .line { display: flex; gap: 8px; align-items: start; font-size: .9rem; margin-top: 3px; }
-    .line .i { color: #06a3da; width: 17px; height: 17px; margin-top: 2px; }
+    .line .i { color: var(--link2); width: 17px; height: 17px; margin-top: 2px; }
     .wide { grid-column: 1 / -1; }
     .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .tags span { background: #eef3f9; border-radius: 999px; padding: 5px 11px; font-size: .78rem; }
-    details { margin-top: 10px; font-size: .88rem; white-space: pre-line; } summary { color: #069ed3; font-weight: 600; cursor: pointer; }
+    .tags span { background: var(--chip); border-radius: 999px; padding: 5px 11px; font-size: .78rem; }
+    details { margin-top: 10px; font-size: .88rem; white-space: pre-line; } summary { color: var(--link); font-weight: 600; cursor: pointer; }
     article .action { display: flex; justify-content: flex-end; margin-top: 10px; }
-    .info { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #e3f5fd; font-size: .88rem; }
-    .person { margin-top: 10px; padding-top: 10px; border-top: 1.5px solid #e6edf5; font-size: .9rem; white-space: pre-line; }
+    .info { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--tint); font-size: .88rem; }
+    .person { margin-top: 10px; padding-top: 10px; border-top: 1.5px solid var(--line2); font-size: .9rem; white-space: pre-line; }
     article .action button { padding: 12px 26px; }
     .person details { margin-top: 4px; }
-    .record { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #fff4dc; }
+    .record { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--warn-bg); }
     .person .link { margin-right: 18px; }
     div.record > .link { display: block; }
     .person div.record > .link { display: inline-block; }
-    .doc { background: #fff; border: 1.5px solid #e6edf5; border-radius: 16px; padding: 14px; margin-bottom: 10px; overflow-wrap: anywhere; }
+    .doc { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 16px; padding: 14px; margin-bottom: 10px; overflow-wrap: anywhere; }
     .doc .link { margin-right: 18px; }
     .doc label { margin: 10px 0 0; }
-    .state { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: .78rem; font-weight: 600; background: #fff4dc; color: #7a5200; margin: 4px 0; }
-    .state.ok { background: #dcf6e4; color: #14663a; } .state.bad { background: #fde5e5; color: #9b1c1c; }
+    .state { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: .78rem; font-weight: 600; background: var(--warn-bg); color: var(--warn-text); margin: 4px 0; }
+    .state.ok { background: var(--ok-bg); color: var(--ok-text); } .state.bad { background: var(--bad-bg); color: var(--bad-text); }
     #viewer img { display: block; max-width: 100%; max-height: 65vh; margin: 0 auto 14px; border-radius: 12px; }
     #upload, #cards { margin-top: 24px; } #upload { margin-top: 12px; }
-    .how { color: #5c6b82; font-size: .88rem; margin: 6px 0 14px; } .how a { color: #069ed3; }
-    .empty { background: #fff; border: 1.5px dashed #dbe4ee; border-radius: 20px; padding: 28px 18px; text-align: center; color: #5c6b82; }
-    #tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: #fff; border-top: 1.5px solid #e6edf5; padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); z-index: 5; }
-    #tabs button { flex: 1; max-width: 110px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; color: #46566f; font-size: .76rem; padding: 6px 0; }
+    .how { color: var(--muted); font-size: .88rem; margin: 6px 0 14px; } .how a { color: var(--link); }
+    .empty { background: var(--surface); border: 1.5px dashed var(--line); border-radius: 20px; padding: 28px 18px; text-align: center; color: var(--muted); }
+    #tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: var(--surface); border-top: 1.5px solid var(--line2); padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); z-index: 5; }
+    #tabs button { flex: 1; max-width: 110px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; color: var(--nav-text); font-size: .76rem; padding: 6px 0; }
     #tabs button .i { width: 26px; height: 26px; }
     #tabs button, #bell { position: relative; }
     .badge { position: absolute; top: 0; left: calc(50% + 6px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #d92d20; color: #fff; font-size: .72rem; font-weight: 700; line-height: 20px; text-align: center; }
@@ -107,18 +165,18 @@
     #rtw label.tick input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: #06b0ea; }
     .person .rtw label { margin: 8px 0 0; } .person .rtw button:not(.link) { width: 100%; margin-top: 10px; }
     header { position: relative; }
-    #notes { position: absolute; top: calc(100% - 4px); right: 14px; width: min(300px, calc(100% - 28px)); min-height: 120px; padding: 14px; background: #fff; border: 1.5px solid #dbe4ee; border-radius: 18px; box-shadow: 0 12px 32px rgba(12, 29, 56, .2); z-index: 6; }
-    #notes::before { content: ''; position: absolute; top: -8px; right: 14px; width: 13px; height: 13px; background: #fff; border: solid #dbe4ee; border-width: 1.5px 0 0 1.5px; transform: rotate(45deg); }
+    #notes { position: absolute; top: calc(100% - 4px); right: 14px; width: min(300px, calc(100% - 28px)); min-height: 120px; padding: 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; box-shadow: 0 12px 32px rgba(12, 29, 56, .2); z-index: 6; }
+    #notes::before { content: ''; position: absolute; top: -8px; right: 14px; width: 13px; height: 13px; background: var(--surface); border: solid var(--line); border-width: 1.5px 0 0 1.5px; transform: rotate(45deg); }
     #note-list { max-height: 50vh; overflow-y: auto; }
-    #note-list button { display: block; width: 100%; margin-top: 10px; text-align: left; background: #e3f5fd; color: #0c1d38; font-weight: 500; font-size: .92rem; }
-    #tabs button[aria-pressed=true] { color: #06a3da; }
-    #message { position: fixed; left: 18px; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 90px); max-width: 404px; margin: 0 auto; z-index: 10; background: #0c1d38; color: #fff; padding: 14px 16px; border-radius: 14px; }
-    dialog { width: min(92vw, 400px); margin: auto; border: 0; border-radius: 20px; padding: 22px; color: #0c1d38; }
+    #note-list button { display: block; width: 100%; margin-top: 10px; text-align: left; background: var(--tint); color: var(--text); font-weight: 500; font-size: .92rem; }
+    #tabs button[aria-pressed=true] { color: var(--link2); }
+    #message { position: fixed; left: 18px; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 90px); max-width: 404px; margin: 0 auto; z-index: 10; background: var(--toast); color: var(--toast-text); padding: 14px 16px; border-radius: 14px; }
+    dialog { width: min(92vw, 400px); margin: auto; border: 0; border-radius: 20px; padding: 22px; color: var(--text); background: var(--surface); }
     dialog::backdrop { background: rgba(12, 29, 56, .55); }
     dialog h2 { margin-top: 0; }
     dialog .buttons { display: flex; gap: 10px; margin-top: 18px; }
     dialog .buttons button { flex: 1; }
-    dialog button.back { background: #eef3f9; color: #24344f; }
+    dialog button.back { background: var(--chip); color: var(--chip-text); }
     /* Opening animation: stick man, digger, then smoke */
     #intro { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #38b6ff; animation: intro-out .5s 4.5s forwards; }
     #intro svg { position: absolute; left: 0; bottom: 34%; }
@@ -142,7 +200,18 @@
     .brand img { display: block; width: 190px; height: 190px; margin: 0 auto 10px; border-radius: 26px; }
     .brand b { color: #06b0ea; }
     @keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
-    .note { margin-top: 24px; color: #7d8ba1; font-size: .8rem; text-align: center; } .note a { color: #069ed3; }
+    .note { margin-top: 24px; color: var(--muted2); font-size: .8rem; text-align: center; } .note a { color: var(--link); }
+    #intro { color: #0c1d38; }
+    .tools { display: flex; align-items: center; gap: 4px; }
+    #bell, #cog { color: var(--text); padding: 8px; }
+    #cog[aria-pressed=true] { color: var(--link2); }
+    .seg { display: flex; gap: 6px; margin-bottom: 18px; }
+    .seg button { flex: 1; padding: 12px 6px; font-weight: 500; font-size: .92rem; background: var(--chip); color: var(--chip-text); }
+    .seg button[aria-pressed=true] { background: #06b0ea; color: #fff; font-weight: 600; }
+    #prefs h3 { font-size: 1.05rem; margin: 20px 0 8px; }
+    #prefs h3:first-of-type { margin-top: 0; }
+    #prefs .links { margin: 14px 0; font-size: .92rem; } #prefs .links a { color: var(--link); margin-right: 16px; }
+    #pw { margin: 10px 0; }
     #hidden-note { margin: 0 0 14px; } #availability, #join, #team, #alerts { margin-top: 24px; } #history { margin: 14px 0; }
     #code-box { user-select: all; -webkit-user-select: all; }
   </style>
@@ -198,7 +267,7 @@
     <div class="brand"><img src="logo-main.png?v=2" alt="">Site<b>Un<svg class="man" viewBox="0 0 40 100"><use href="#hat-man"/></svg>on</b></div>
   </div>
 
-  <header><a class="logo" href="index.html" aria-label="SiteUnion"><img src="logo-header.png?v=2" alt=""><span aria-hidden="true">Site<b>Un<svg class="man" viewBox="0 0 40 100"><use href="#hat-man"/></svg>on</b></span></a><button type="button" class="link" id="bell" aria-label="Notifications" style="color:#0c1d38"><svg class="i" style="width:30px;height:30px" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button><div id="notes" role="dialog" aria-label="Notifications" hidden><strong>Notifications</strong><div id="note-list"></div></div></header>
+  <header><a class="logo" href="index.html" aria-label="SiteUnion"><img src="logo-header.png?v=2" alt=""><span aria-hidden="true">Site<b>Un<svg class="man" viewBox="0 0 40 100"><use href="#hat-man"/></svg>on</b></span></a><div class="tools"><button type="button" class="link" id="cog" aria-label="Settings" aria-pressed="false" hidden><svg class="i" style="width:28px;height:28px" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 10.5L21.9 10.7L21.9 13.3L19.4 13.5L18.3 16.2L19.9 18.1L18.1 19.9L16.2 18.3L13.5 19.4L13.3 21.9L10.7 21.9L10.5 19.4L7.8 18.3L5.9 19.9L4.1 18.1L5.7 16.2L4.6 13.5L2.1 13.3L2.1 10.7L4.6 10.5L5.7 7.8L4.1 5.9L5.9 4.1L7.8 5.7L10.5 4.6L10.7 2.1L13.3 2.1L13.5 4.6L16.2 5.7L18.1 4.1L19.9 5.9L18.3 7.8ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z"/></svg></button><button type="button" class="link" id="bell" aria-label="Notifications"><svg class="i" style="width:30px;height:30px" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button></div><div id="notes" role="dialog" aria-label="Notifications" hidden><strong>Notifications</strong><div id="note-list"></div></div></header>
 
   <main>
     <p id="message" role="status" hidden></p>
@@ -283,6 +352,43 @@
       </div>
       <div id="messages" hidden><h2>Messages</h2><p class="empty">Messaging is coming later.</p></div>
 
+      <!-- Opened by the cog at the top -->
+      <div id="prefs" hidden>
+        <div class="row"><h2>Settings</h2><button type="button" class="link" id="prefs-done">Done</button></div>
+        <h3>Appearance</h3>
+        <p class="how">Kept on this phone or computer.</p>
+        <div class="seg" id="seg-theme" role="group" aria-label="Colours">
+          <button type="button" data-value="auto">Match my phone</button><button type="button" data-value="light">Light</button><button type="button" data-value="dark">Dark</button>
+        </div>
+        <p class="how">Text size</p>
+        <div class="seg" id="seg-size" role="group" aria-label="Text size">
+          <button type="button" data-value="normal">Normal</button><button type="button" data-value="large">Large</button>
+        </div>
+        <p class="how">Opening animation</p>
+        <div class="seg" id="seg-intro" role="group" aria-label="Opening animation">
+          <button type="button" data-value="on">On</button><button type="button" data-value="off">Off</button>
+        </div>
+        <div id="alerts" hidden>
+          <h2>Phone alerts</h2>
+          <p class="how" id="alerts-text"></p>
+          <button id="alerts-button" type="button" hidden>Turn on alerts</button>
+          <button id="alerts-test" class="link" type="button" hidden>Send me a test alert</button>
+        </div>
+        <h3>Account</h3>
+        <p class="how" id="signed-in"></p>
+        <details id="pw"><summary>Change password</summary>
+          <form id="pw-form">
+            <label>New password <input id="pw-new" type="password" autocomplete="new-password" minlength="8" required></label>
+            <button>Save password</button>
+          </form>
+        </details>
+        <p class="links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></p>
+        <div class="row">
+          <button id="logout" class="link" type="button">Log out</button>
+          <button id="delete-account" class="link" type="button" hidden>Delete my account</button>
+        </div>
+      </div>
+
       <div id="settings" hidden>
       <!-- Only shown to the person who checks cards -->
       <div id="checks" hidden><h2>Card checks</h2>
@@ -336,12 +442,6 @@
           </form>
         </div>
 
-        <div id="alerts" hidden>
-          <h2>Phone alerts</h2>
-          <p class="how" id="alerts-text"></p>
-          <button id="alerts-button" type="button" hidden>Turn on alerts</button>
-          <button id="alerts-test" class="link" type="button" hidden>Send me a test alert</button>
-        </div>
 
         <!-- For a colleague who has been given a team code -->
         <div id="join" hidden>
@@ -361,8 +461,6 @@
           <details id="history"><summary>Recent activity</summary><div id="history-list"></div></details>
         </div>
 
-        <button id="logout" class="link" type="button">Log out</button>
-        <button id="delete-account" class="link" type="button" style="float:right" hidden>Delete my account</button>
       </div>
 
       <!-- Posting form, only shown to approved agencies -->
@@ -480,7 +578,7 @@
       $('auth').hidden = !!session;
       $('account').hidden = !session || recovering;
       $('reset').hidden = !session || !recovering;
-      ['profile', 'post', 'shifts', 'tabs', 'mine', 'messages', 'settings', 'checks', 'cards', 'rtw',
+      ['profile', 'post', 'shifts', 'tabs', 'mine', 'messages', 'settings', 'prefs', 'cog', 'checks', 'cards', 'rtw',
         'availability', 'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'code-box'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
       ['team-list', 'history-list', 'off-list'].forEach(id => $(id).replaceChildren());
@@ -507,7 +605,9 @@
         $('hello').textContent = 'there';
         $('details').textContent = '';
         say("We couldn't load your profile. Has the database setup been run?");
-        $('settings').hidden = false;
+        // Settings holds Log out, so it must still be reachable
+        $('prefs').hidden = $('cog').hidden = false;
+        $('signed-in').textContent = `Signed in as ${session.user.email}`;
         return;
       }
       say('');
@@ -531,6 +631,8 @@
       // Stays false if the database step for documents hasn't been run yet
       const admin = (await db.rpc('is_admin')).data === true;
       setUpTabs(agency, approved);
+      $('cog').hidden = false;
+      $('signed-in').textContent = `Signed in as ${session.user.email}`;
       isAdmin = admin;
       $('checks').hidden = !admin;
       $('cards').hidden = agency;
@@ -547,7 +649,7 @@
     // Plays once each time the app is opened, while the home screen loads underneath
     let introPlayed = false, introTimer;
     function playIntro() {
-      if (introPlayed || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (introPlayed || suPref('su-intro', 'on') === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       introPlayed = true;
       $('intro').hidden = false;
       const end = () => $('intro').hidden = true;
@@ -1338,7 +1440,8 @@
     const icons = { home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' };
     let screens = [];
     function openTab(name) {
-      screens.forEach(([screen]) => $(screen).hidden = screen !== name);
+      [...screens.map(([screen]) => screen), 'prefs'].forEach(screen => $(screen).hidden = screen !== name);
+      $('cog').setAttribute('aria-pressed', name === 'prefs');
       showNotes(false);
       [...$('tabs').children].forEach(button => button.setAttribute('aria-pressed', button.dataset.screen === name));
       scrollTo(0, 0);
@@ -1360,6 +1463,38 @@
       $('tabs').hidden = false;
       openTab(screens[0][0]);
     }
+
+    // The cog opens Settings. Tapping it again, or Done, goes back to where you were.
+    let beforePrefs = null;
+    $('cog').onclick = () => {
+      showNotes(false);
+      if (!$('prefs').hidden) return $('prefs-done').click();
+      const here = screens.find(([screen]) => !$(screen).hidden) || screens[0];
+      beforePrefs = here ? here[0] : null;
+      openTab('prefs');
+    };
+    $('prefs-done').onclick = () => { if (beforePrefs) openTab(beforePrefs); };
+
+    // Each choice is a row of buttons. The chosen one is lit up.
+    function segment(box, key, fallback, after) {
+      const buttons = [...$(box).children];
+      const draw = () => buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.value === suPref(key, fallback)));
+      buttons.forEach(b => b.onclick = () => { suSetPref(key, b.dataset.value); draw(); if (after) after(); });
+      draw();
+    }
+    segment('seg-theme', 'su-theme', 'auto', applyLook);
+    segment('seg-size', 'su-size', 'normal', applyLook);
+    segment('seg-intro', 'su-intro', 'on');
+
+    $('pw-form').onsubmit = async event => {
+      event.preventDefault();
+      const { error } = await db.auth.updateUser({ password: $('pw-new').value });
+      if (error) return say(/reauth|recent/i.test(error.message)
+        ? 'For safety, log out, log in again, then change your password.' : error.message);
+      $('pw-form').reset();
+      $('pw').open = false;
+      say('Password changed.');
+    };
 
     // The bell opens a bubble. Tapping a notification goes to where it needs doing.
     function drawNotes() {

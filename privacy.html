@@ -9,7 +9,17 @@
     body { font-family: system-ui, sans-serif; background: #fbfdff; color: #0c1d38; line-height: 1.55; max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 20px) 18px 60px; }
     h1 { line-height: 1.2; } h2 { font-size: 1.2rem; margin-top: 28px; } a { color: #0a6fa8; }
     .draft { background: #fff4dc; border-radius: 12px; padding: 12px 14px; }
+    :root[data-theme=dark] body { background: #0b1626; color: #e8eef6; } :root[data-theme=dark] a { color: #8fd6f7; }
+    :root[data-theme=dark] .draft { background: #3b2e0e; } :root[data-theme=dark] { color-scheme: dark; }
   </style>
+  <script>
+    // Follows the choice made under Settings in the app
+    try {
+      const pick = localStorage.getItem('su-theme') || 'auto';
+      const dark = pick === 'dark' || (pick === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <p><a href="app.html">← Back to the app</a></p>
