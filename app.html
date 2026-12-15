@@ -51,7 +51,7 @@
       --ok-bg: #dcf6e4; --ok-text: #14663a;
       --bad-bg: #fde5e5; --bad-text: #9b1c1c;
       --toast: #0c1d38; --toast-text: #fff;
-      --wall: #e8f1f8; --dot: rgba(6, 163, 218, .13); --sent: #d3effb; --sent-text: #0c1d38;
+      --wall: #e8f1f8; --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%2306a3da' stroke-opacity='.12' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%0A%3Cg transform='translate%288 10%29 scale%281.1%29'%3E%3Cpath d='M2 17h20M4 17a8 8 0 0 1 16 0M12 5v4M9 17v-4M15 17v-4'/%3E%3C/g%3E%0A%3Cg transform='translate%2870 8%29 rotate%2820 12 12%29 scale%281.1%29'%3E%3Cpath d='M13 3l7 7-3 3-7-7zM11 8L3 16l3 3 8-8'/%3E%3C/g%3E%0A%3Cg transform='translate%2868 66%29 scale%281.1%29'%3E%3Cpath d='M12 3l5 15H7zM4 21h16M9.5 11h5'/%3E%3C/g%3E%0A%3Cg transform='translate%2810 68%29 rotate%28-12 12 12%29 scale%281.1%29'%3E%3Crect x='2' y='5' width='20' height='14' rx='1'/%3E%3Cpath d='M2 12h20M8 5v7M16 12v7'/%3E%3C/g%3E%0A%3C/svg%3E"); --sent: #d3effb; --sent-text: #0c1d38;
     }
     :root[data-theme=dark] {
       color-scheme: dark;
@@ -64,7 +64,7 @@
       --ok-bg: #12351f; --ok-text: #86e2a8;
       --bad-bg: #3d1a1a; --bad-text: #ff9f9f;
       --toast: #e8eef6; --toast-text: #0c1d38;
-      --wall: #0a1422; --dot: rgba(76, 196, 242, .08); --sent: #0f4a6c; --sent-text: #e8eef6;
+      --wall: #0a1422; --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%234cc4f2' stroke-opacity='.11' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%0A%3Cg transform='translate%288 10%29 scale%281.1%29'%3E%3Cpath d='M2 17h20M4 17a8 8 0 0 1 16 0M12 5v4M9 17v-4M15 17v-4'/%3E%3C/g%3E%0A%3Cg transform='translate%2870 8%29 rotate%2820 12 12%29 scale%281.1%29'%3E%3Cpath d='M13 3l7 7-3 3-7-7zM11 8L3 16l3 3 8-8'/%3E%3C/g%3E%0A%3Cg transform='translate%2868 66%29 scale%281.1%29'%3E%3Cpath d='M12 3l5 15H7zM4 21h16M9.5 11h5'/%3E%3C/g%3E%0A%3Cg transform='translate%2810 68%29 rotate%28-12 12 12%29 scale%281.1%29'%3E%3Crect x='2' y='5' width='20' height='14' rx='1'/%3E%3Cpath d='M2 12h20M8 5v7M16 12v7'/%3E%3C/g%3E%0A%3C/svg%3E"); --sent: #0f4a6c; --sent-text: #e8eef6;
     }
     :root[data-size=large] { font-size: 118%; }
     /* With larger text the welcome card stacks, so the name isn't squeezed */
@@ -228,12 +228,12 @@
     #chat-search { margin: 0 0 4px; border: 0; background: var(--chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8ba1' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 14px center / 20px; border-radius: 14px; padding: 12px 16px 12px 44px; }
     #chat-filter { margin: 10px 0 6px; }
     .chat-section { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted2); margin: 20px 4px 4px; }
-    .chat-row { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: none; color: var(--text); border-radius: 0; border-bottom: 1px solid var(--line2); padding: 12px 2px; font-weight: 400; }
+    .chat-row { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: none; color: var(--text); border-radius: 0; border-bottom: 1px solid var(--line2); padding: 12px 2px; font-weight: 600; }
     .chat-row .avatar { border-radius: 50%; width: 54px; height: 54px; font-size: 1.15rem; }
     .chat-row .mid { flex: 1; min-width: 0; }
-    .chat-row .name { font-weight: 700; font-size: 1.08rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .chat-row .preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; color: var(--muted); margin-top: 2px; }
-    .chat-row.new .preview { color: var(--text); font-weight: 600; }
+    .chat-row .name { font-weight: 800; font-size: 1.08rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chat-row .preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .chat-row.new .preview { color: var(--text); font-weight: 700; }
     .chat-row .side { display: grid; gap: 6px; justify-items: end; font-size: .75rem; color: var(--muted2); flex: none; }
     .chat-row.new .side .when { color: var(--link); font-weight: 600; }
     .chat-row .count { background: #06b0ea; }
@@ -241,7 +241,7 @@
     .count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #d92d20; color: #fff; font-size: .75rem; font-weight: 700; line-height: 22px; text-align: center; }
     .tick { color: var(--muted2); font-size: .8em; letter-spacing: -.18em; margin-right: 6px; } .tick.seen { color: var(--link2); }
     body.chatting { overflow: hidden; }
-    #thread { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100dvh; max-width: 520px; margin: 0 auto; z-index: 20; display: flex; flex-direction: column; background: radial-gradient(var(--dot) 1.2px, transparent 1.6px) 0 0 / 22px 22px, var(--wall); box-shadow: 0 0 0 1px var(--line2); }
+    #thread { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100dvh; max-width: 520px; margin: 0 auto; z-index: 20; display: flex; flex-direction: column; background: var(--pattern) 0 0 / 120px 120px, var(--wall); box-shadow: 0 0 0 1px var(--line2); }
     #thread-top { flex: none; display: flex; align-items: center; gap: 4px; background: var(--surface); border-bottom: 1.5px solid var(--line2); padding: calc(env(safe-area-inset-top) + 8px) 10px 8px 2px; }
     #thread-back { width: 40px; height: 44px; padding: 0; background: none; color: var(--link2); display: grid; place-items: center; flex: none; }
     #thread-back svg { width: 26px; height: 26px; }
@@ -249,6 +249,9 @@
     #thread-who.tap { cursor: pointer; }
     #thread-who .avatar { width: 42px; height: 42px; border-radius: 50%; font-size: 1rem; }
     #thread-who .tw { min-width: 0; }
+    #thread-who strong { font-weight: 800; font-size: 1.05rem; }
+    #thread-who small, #thread-card span { font-weight: 600; }
+    #thread-card strong { font-weight: 800; }
     #thread-who strong, #thread-who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #thread-who small { color: var(--muted); font-size: .8rem; }
     #thread-card { flex: none; display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 16px; box-shadow: 0 1px 4px rgba(12, 29, 56, .14); margin: 10px 12px 0; padding: 10px 14px; font-size: .9rem; z-index: 1; }
@@ -258,22 +261,22 @@
     #thread-card span { color: var(--muted); font-size: .8rem; }
     #thread-card button { width: auto; background: none; color: var(--link2); padding: 6px 4px; font-size: .95rem; }
     #bubbles { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; padding: 12px; margin: 0; }
-    .bubble { max-width: 80%; align-self: flex-start; padding: 7px 11px 5px; border-radius: 14px 14px 14px 4px; background: var(--surface); color: var(--text); box-shadow: 0 1px 1px rgba(12, 29, 56, .1); overflow-wrap: anywhere; white-space: pre-wrap; }
+    .bubble { font-weight: 600; max-width: 80%; align-self: flex-start; padding: 7px 11px 5px; border-radius: 14px 14px 14px 4px; background: var(--surface); color: var(--text); box-shadow: 0 1px 1px rgba(12, 29, 56, .1); overflow-wrap: anywhere; white-space: pre-wrap; }
     .bubble.first { margin-top: 6px; }
     .bubble.mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--sent); color: var(--sent-text); }
     .bubble.pending { opacity: .65; }
-    .bubble .who { font-size: .75rem; font-weight: 700; color: var(--link2); margin-bottom: 2px; }
+    .bubble .who { font-size: .78rem; font-weight: 800; color: var(--link2); margin-bottom: 2px; }
     .bubble .txt { display: inline; }
-    .bubble .meta { float: right; margin: 8px 0 -3px 12px; font-size: .68rem; color: var(--muted); white-space: nowrap; }
+    .bubble .meta { font-weight: 600; float: right; margin: 8px 0 -3px 12px; font-size: .68rem; color: var(--muted); white-space: nowrap; }
     .bubble::after { content: ''; display: block; clear: both; }
     .bubble .meta .tick { margin: 0 0 0 4px; }
-    .day { align-self: center; background: var(--surface); color: var(--muted); font-size: .75rem; border-radius: 999px; padding: 4px 12px; margin: 10px 0 6px; box-shadow: 0 1px 1px rgba(12, 29, 56, .1); }
+    .day { font-weight: 700; align-self: center; background: var(--surface); color: var(--muted); font-size: .75rem; border-radius: 999px; padding: 4px 12px; margin: 10px 0 6px; box-shadow: 0 1px 1px rgba(12, 29, 56, .1); }
     .chat-empty { align-self: center; margin: auto; text-align: center; color: var(--muted); font-size: .9rem; background: var(--surface); border-radius: 14px; padding: 10px 16px; }
     #thread-closed { flex: none; margin: 0; padding: 14px; background: var(--surface); border-top: 1.5px solid var(--line2); text-align: center; color: var(--muted); font-size: .9rem; }
     #thread-note { flex: none; margin: 0; padding: 6px 14px 0; background: var(--surface); border-top: 1.5px solid var(--line2); text-align: center; font-size: .72rem; color: var(--muted2); }
     #composer { flex: none; display: flex; gap: 8px; align-items: flex-end; background: var(--surface); padding: 6px 10px calc(env(safe-area-inset-bottom) + 8px); }
     #thread.kb #composer { padding-bottom: 8px; }
-    #composer textarea { flex: 1; margin: 0; resize: none; height: 44px; max-height: 120px; padding: 10px 16px; line-height: 1.35; border-radius: 22px; }
+    #composer textarea { font-weight: 600; flex: 1; margin: 0; resize: none; height: 44px; max-height: 120px; padding: 10px 16px; line-height: 1.35; border-radius: 22px; }
     #compose-send { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; flex: none; }
     #compose-send svg { width: 22px; height: 22px; fill: #fff; stroke: none; margin-left: 2px; }
     .pro-head { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; } .pro-head h2 { margin: 0; overflow-wrap: anywhere; }
