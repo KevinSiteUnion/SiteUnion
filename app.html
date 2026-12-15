@@ -2,6 +2,8 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
+  <!-- The page may only load from, and send data to, the places listed here -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://uspkpccqkyuqxuzvdxcl.supabase.co https://api.postcodes.io; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="manifest" href="manifest.webmanifest?v=3">
   <link rel="apple-touch-icon" href="icon-180.png?v=4">
@@ -29,7 +31,7 @@
     button { font: 600 1rem Inter, system-ui, sans-serif; border: 0; border-radius: 14px; background: #06b0ea; color: #fff; padding: 14px 18px; cursor: pointer; }
     button:disabled { opacity: .5; }
     form button { width: 100%; }
-    .times { display: flex; gap: 12px; } .times label { flex: 1; }
+    .times { display: flex; gap: 12px; } .times label { flex: 1; min-width: 0; }
     .picker { margin-bottom: 14px; }
     .picker > label { margin: 0; }
     .picked { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -140,7 +142,9 @@
     .brand img { display: block; width: 190px; height: 190px; margin: 0 auto 10px; border-radius: 26px; }
     .brand b { color: #06b0ea; }
     @keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
-    .note { margin-top: 24px; color: #7d8ba1; font-size: .8rem; text-align: center; }
+    .note { margin-top: 24px; color: #7d8ba1; font-size: .8rem; text-align: center; } .note a { color: #069ed3; }
+    #hidden-note { margin: 0 0 14px; } #availability, #join, #team { margin-top: 24px; } #history { margin: 14px 0; }
+    #code-box { user-select: all; -webkit-user-select: all; }
   </style>
 </head>
 <body>
@@ -217,6 +221,16 @@
         <button id="submit">Log in</button>
       </form>
       <button id="switch" class="link" type="button">New here? Create an account</button>
+      <button id="forgot" class="link" type="button" style="float:right">Forgot password?</button>
+    </section>
+
+    <!-- Shown after tapping the link in a password email -->
+    <section id="reset" hidden>
+      <h1>New password</h1>
+      <form id="reset-form">
+        <label>New password <input id="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button>Save password</button>
+      </form>
     </section>
 
     <!-- Shown after logging in -->
@@ -249,10 +263,24 @@
           <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
         </div>
         <div class="row"><h2 id="shifts-title"></h2><button type="button" class="link" id="see-all">See all →</button></div>
+        <div id="hidden-note" class="info" hidden></div>
         <div id="list"></div>
       </div>
 
-      <div id="mine" hidden><h2>My Shifts</h2><div id="my-list"></div></div>
+      <div id="mine" hidden><h2>My Shifts</h2><div id="my-list"></div>
+        <div id="availability" hidden>
+          <h2>Days you can't work</h2>
+          <p class="how">An agency you book with sees these only if they clash with its shift.</p>
+          <div id="off-list"></div>
+          <form id="off">
+            <div class="times">
+              <label>From <input id="off-from" type="date" required></label>
+              <label>To <input id="off-to" type="date" required></label>
+            </div>
+            <button>Add days off</button>
+          </form>
+        </div>
+      </div>
       <div id="messages" hidden><h2>Messages</h2><p class="empty">Messaging is coming later.</p></div>
 
       <div id="settings" hidden>
@@ -307,7 +335,26 @@
           </form>
         </div>
 
+        <!-- For a colleague who has been given a team code -->
+        <div id="join" hidden>
+          <h2>Join your agency's team</h2>
+          <p class="how">Only if a colleague gave you a code.</p>
+          <form id="join-form">
+            <label>Team code <input id="join-code" maxlength="10" autocomplete="off" autocapitalize="characters" required></label>
+            <button>Join team</button>
+          </form>
+        </div>
+
+        <!-- Approved agencies and their staff -->
+        <div id="team" hidden>
+          <h2>Your team</h2>
+          <div id="team-list"></div>
+          <div id="invite"><button id="new-code" type="button">Add a staff member</button><div id="code-box" class="info" hidden></div></div>
+          <details id="history"><summary>Recent activity</summary><div id="history-list"></div></details>
+        </div>
+
         <button id="logout" class="link" type="button">Log out</button>
+        <button id="delete-account" class="link" type="button" style="float:right" hidden>Delete my account</button>
       </div>
 
       <!-- Posting form, only shown to approved agencies -->
@@ -345,6 +392,7 @@
           <div class="picked" id="picked"></div>
           <input id="s-requirements" maxlength="60" autocomplete="off" placeholder="Tap or type, e.g. green CSCS">
           <div class="options" id="options" hidden></div>
+          <p class="how">Workers need every card you pick from the list, or they won't see the shift. "Own PPE" and anything you type yourself are shown, but not checked.</p>
         </div>
         <label>What the work involves <textarea id="s-duties" rows="2" maxlength="1000" placeholder="" required></textarea></label>
         <label>Health and safety risks, and how they are controlled <textarea id="s-safety_risks" rows="2" maxlength="1000" placeholder="Write None known if there are none" required></textarea></label>
@@ -356,7 +404,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -374,7 +422,7 @@
       <label id="popup-kind-label">Is this an emergency?
         <select id="popup-kind"><option value="">No</option><option value="Illness">Yes, illness</option><option value="Family emergency">Yes, family emergency</option><option value="Other emergency">Yes, something else unexpected</option></select>
       </label>
-      <label id="popup-label">Reason <textarea id="popup-reason" rows="3" maxlength="500"></textarea></label>
+      <label id="popup-label"><span id="popup-label-text">Reason</span> <textarea id="popup-reason" rows="3" maxlength="500"></textarea></label>
       <div class="buttons">
         <button class="back" value="back" formnovalidate>Go back</button>
         <button id="popup-ok" value="ok"></button>
@@ -382,8 +430,12 @@
     </form>
   </dialog>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <!-- Supabase library (MIT licence), kept here so no other site can change it -->
+  <script src="supabase-2.119.2.js"></script>
   <script>
+    // Set if the page was opened from a password reset email
+    let recovering = location.hash.includes('type=recovery');
+    const badLink = location.hash.includes('error_description');
     // These two values are public by design. The database rules protect the data.
     const db = supabase.createClient(
       'https://uspkpccqkyuqxuzvdxcl.supabase.co',
@@ -409,6 +461,7 @@
       $('title').textContent = signup ? 'Create account' : 'Log in';
       $('submit').textContent = signup ? 'Create account' : 'Log in';
       $('switch').textContent = signup ? 'Already have an account? Log in' : 'New here? Create an account';
+      $('forgot').hidden = signup;
       $('password').autocomplete = signup ? 'new-password' : 'current-password';
     }
 
@@ -416,9 +469,14 @@
     async function show() {
       const { data: { session } } = await db.auth.getSession();
       $('auth').hidden = !!session;
-      $('account').hidden = !session;
-      ['profile', 'post', 'shifts', 'tabs', 'mine', 'messages', 'settings', 'checks', 'cards', 'rtw'].forEach(id => $(id).hidden = true);
+      $('account').hidden = !session || recovering;
+      $('reset').hidden = !session || !recovering;
+      ['profile', 'post', 'shifts', 'tabs', 'mine', 'messages', 'settings', 'checks', 'cards', 'rtw',
+        'availability', 'join', 'team', 'delete-account', 'hidden-note', 'code-box'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
+      ['team-list', 'history-list', 'off-list'].forEach(id => $(id).replaceChildren());
+      unavailable = [];
+      clashes = [];
       // Clear anything left from the last person who was logged in
       isAdmin = false;
       lastChecks = '';
@@ -429,7 +487,7 @@
       $('rtw-form').reset();
       refreshBadges();
       showNotes(false);
-      if (!session) return;
+      if (!session || recovering) return;
       playIntro();
 
       const { data, error } = await db.from('profiles')
@@ -445,24 +503,34 @@
       }
       say('');
       const agency = data.account_type === 'agency';
+      // Staff work under their agency owner. Stays empty until more_features.sql has been run.
+      const team = agency ? (await db.rpc('my_agency_info')).data : null;
+      const approved = team ? team.approved : data.approved;
       // Workers see their first name. The score is filled in by loadScore.
       $('hello').textContent = agency ? data.full_name : data.full_name.split(' ')[0] + ' 👋';
       $('score-label').textContent = agency ? 'Your shifts' : 'Reliability Score';
       $('score').textContent = '–';
       $('score-note').textContent = '';
       $('how-score').hidden = agency;
-      $('details').textContent = agency && !data.approved ? 'Your agency account is waiting for approval.' : '';
+      $('details').textContent = !agency ? ''
+        : !approved ? 'Your agency account is waiting for approval.' + (team ? ' Joining a colleague? Enter their code under Account.' : '')
+        : team && !team.owner ? `Staff at ${team.name}` : '';
       $('worker-tools').hidden = $('see-all').hidden = $('profile-title').hidden = agency;
       if (!agency) await loadProfile(session.user.id);
-      if (!agency || data.approved) await loadShifts(agency);
+      if (!agency) await loadAvailability();
+      if (!agency || approved) await loadShifts(agency);
       // Stays false if the database step for documents hasn't been run yet
       const admin = (await db.rpc('is_admin')).data === true;
-      setUpTabs(agency, data.approved);
+      setUpTabs(agency, approved);
       isAdmin = admin;
       $('checks').hidden = !admin;
       $('cards').hidden = agency;
       if (!agency) await loadDocuments();
       if (admin) await loadChecks();
+      $('join').hidden = !team || approved;
+      $('team').hidden = !team || !approved;
+      if (team && approved) await loadTeam(team.owner);
+      $('delete-account').hidden = !!(await db.rpc('delete_blocker')).error;
       refreshBadges();
     }
 
@@ -530,10 +598,12 @@
       if (agency) {
         $('score').textContent = shifts.length;
         verified = (await db.rpc('booking_cards')).data;
+        clashes = (await db.rpc('booking_unavailability')).data || [];
         await loadAgencyRtw();
       } else {
         await loadScore();
         await loadRtw();
+        await loadHidden();
       }
       drawShifts();
       refreshBadges();
@@ -591,7 +661,8 @@
     const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
     // Opens the pop-up. Gives back null if the person goes back,
     // otherwise the typed reason (or true when no reason is needed).
-    function ask(title, text, okLabel, needsReason, canBeEmergency) {
+    function ask(title, text, okLabel, needsReason, canBeEmergency, label = 'Reason') {
+      $('popup-label-text').textContent = label;
       $('popup-title').textContent = title;
       $('popup-text').textContent = text;
       $('popup-ok').textContent = okLabel;
@@ -680,7 +751,9 @@
         const state = booking && booking.status;
         const label = state === 'booked' ? 'Booked ✓' : state === 'rejected' ? 'Not available' : left ? 'Join Shift' : 'Full';
         const button = actionButton(label, '', async () => {
+          const clash = unavailable.some(u => u.from_date <= s.end_date && u.to_date >= s.start_date);
           if (await ask('Join this shift?', 'The agency will see your name, email and profile.' +
+            (clash ? " Careful: you marked some of these dates as days you can't work." : '') +
             (isLate(s) ? ' It starts very soon, so cancelling would count as late.' : ''), 'Join Shift', false))
             act('join_shift', { p_shift: s.id }, 'Your place is reserved. See My Shifts.');
         });
@@ -724,7 +797,14 @@
       if (b.status === 'booked' && verified) {
         const cards = verified.filter(c => c.booking_id === b.id).map(c => c.kind);
         row.append(el('div', '', cards.length ? `Verified: ${cards.join(', ')}` : 'No verified cards yet'));
+        // For anyone whose card has run out or been withdrawn since they booked
+        const have = cards.map(c => c.toLowerCase());
+        const missing = requiredCards(s.requirements).filter(c => !have.includes(c.toLowerCase()));
+        if (missing.length && s.end_date >= today()) row.append(el('div', 'record', `Missing required card: ${missing.join(', ')}`));
       }
+
+      for (const c of clashes.filter(c => c.booking_id === b.id))
+        row.append(el('div', 'record', `Says they can't work: ${niceDate(c.from_date)}${c.to_date === c.from_date ? '' : ` to ${niceDate(c.to_date)}`}`));
 
       if (b.score) {
         row.append(el('div', '', `Reliability ${b.score.score}/100 · ${hasHistory(b.score) ? summary(b.score) : 'No history yet'}`));
@@ -830,6 +910,9 @@
       'IPAF (powered access)', 'SSSTS (site supervisor)', 'SMSTS (site manager)', 'NVQ Level 2', 'NVQ Level 3',
       'ECS card (electrical)', 'Confined Spaces', 'Abrasive Wheels', 'Face Fit Test', 'Own PPE'];
     let picked = [];
+    // The cards in a shift that a worker must actually hold
+    const requiredCards = text => text.split(',').map(t => t.trim()).filter(t =>
+      qualifications.some(q => q !== 'Own PPE' && q.toLowerCase() === t.toLowerCase()));
 
     function drawPicked() {
       $('picked').replaceChildren(...picked.map(name => {
@@ -1067,6 +1150,7 @@
             const gone = await db.from('documents').delete().eq('id', d.id);
             if (!gone.error) await db.storage.from('documents').remove([d.file_path]);
             await loadDocuments();
+            await loadShifts(false);
             say(gone.error ? "Couldn't delete it. Please try again." : 'Deleted.');
           }));
         return box;
@@ -1149,7 +1233,7 @@
       const review = async (values, done) => {
         const result = await db.rpc('review_document', values);
         await loadChecks();
-        if (!isAgency) await loadDocuments();
+        if (!isAgency) { await loadDocuments(); await loadShifts(false); }
         say(result.error ? result.error.message : done);
       };
       fill('check-list', data.map(d => {
@@ -1214,7 +1298,8 @@
         button.type = 'button';
         button.dataset.screen = screen;
         button.innerHTML = `<svg class="i" viewBox="0 0 24 24">${icons[picture]}</svg>${label}`;
-        button.onclick = () => { say(''); openTab(screen); };
+        // Home reloads, so newly verified cards and new shifts show up
+        button.onclick = () => { say(''); openTab(screen); if (screen === 'shifts') loadShifts(isAgency); };
         return button;
       }));
       $('profile').hidden = agency;
@@ -1274,7 +1359,134 @@
       $('submit').disabled = false;
     };
 
-    $('logout').onclick = async () => {
+    // ---- Card matching: say why the list is short ----
+    async function loadHidden() {
+      const { data, error } = await db.rpc('hidden_shifts');
+      const count = error ? 0 : data?.count || 0;
+      $('hidden-note').hidden = !count;
+      if (!count) return;
+      $('hidden-note').replaceChildren(
+        el('div', '', `${plural(count, 'more shift')} need${count === 1 ? 's' : ''} cards you haven't had verified: ${data.missing.join(', ')}.`),
+        actionButton('Add your cards →', 'link', () => { openTab('settings'); $('cards').scrollIntoView({ behavior: 'smooth' }); }));
+    }
+
+    // ---- Days a worker can't work ----
+    let unavailable = [], clashes = [];
+    async function loadAvailability() {
+      const { data, error } = await db.from('unavailability').select('*').order('from_date');
+      $('availability').hidden = !!error;
+      if (error) return;
+      unavailable = data.filter(u => u.to_date >= today());
+      $('off-from').min = $('off-to').min = today();
+      fill('off-list', unavailable.map(u => {
+        const box = el('div', 'doc', u.from_date === u.to_date ? shortDate(u.from_date) : `${shortDate(u.from_date)} to ${shortDate(u.to_date)}`);
+        box.append(el('br'), actionButton('Remove', 'link', async () => {
+          const gone = await db.from('unavailability').delete().eq('id', u.id);
+          await loadAvailability();
+          if (gone.error) say("Couldn't remove it. Please try again.");
+        }));
+        return box;
+      }), 'None added.');
+    }
+    $('off-from').onchange = () => {
+      $('off-to').min = $('off-from').value;
+      if (!$('off-to').value || $('off-to').value < $('off-from').value) $('off-to').value = $('off-from').value;
+    };
+    $('off').onsubmit = async event => {
+      event.preventDefault();
+      if ($('off-to').value < $('off-from').value) return say('The "To" date is before the "From" date.');
+      const { error } = await db.from('unavailability').insert({ from_date: $('off-from').value, to_date: $('off-to').value });
+      if (error) return say("Couldn't save those dates. One block can be a year at most.");
+      $('off').reset();
+      await loadAvailability();
+      say('Saved.');
+    };
+
+    // ---- Staff logins ----
+    async function loadTeam(owner) {
+      const people = await db.rpc('team');
+      if (people.error) return;
+      $('invite').hidden = !owner;
+      $('team-list').replaceChildren(...people.data.map(person => {
+        const box = el('div', 'doc');
+        box.append(el('strong', '', person.full_name), el('div', 'how', `${person.is_owner ? 'Owner' : 'Staff'} · ${person.email}`));
+        if (owner && !person.is_owner) box.append(actionButton('Remove', 'link', async () => {
+          if (!await ask(`Remove ${person.full_name}?`, "They will no longer see your agency's shifts or bookings.", 'Remove', false)) return;
+          const { error } = await db.rpc('remove_staff', { p_id: person.id });
+          await loadTeam(owner);
+          say(error ? error.message : 'Removed.');
+        }));
+        return box;
+      }));
+      const past = await db.rpc('team_activity');
+      fill('history-list', (past.data || []).map(a => el('div', 'how',
+        `${new Date(a.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}: ${a.actor} ${a.action}${a.worker ? ` (${a.worker})` : ''}`)),
+        'Nothing yet.');
+    }
+    $('new-code').onclick = async () => {
+      const { data, error } = await db.rpc('create_staff_code');
+      if (error) return say(error.message);
+      $('code-box').textContent = `Code: ${data}\nGive it to one colleague. It works once and lasts 7 days. They create an account as "An agency", open Account and type it in.`;
+      $('code-box').style.whiteSpace = 'pre-line';
+      $('code-box').hidden = false;
+    };
+    $('join-form').onsubmit = async event => {
+      event.preventDefault();
+      const { error } = await db.rpc('join_team', { p_code: $('join-code').value });
+      if (error) return say(error.message);
+      $('join-form').reset();
+      await show();
+      say("You've joined the team.");
+    };
+
+    // ---- Forgotten password ----
+    db.auth.onAuthStateChange(event => {
+      // Waits a tick, because Supabase can't be called from inside this
+      if (event === 'PASSWORD_RECOVERY') { recovering = true; setTimeout(show); }
+    });
+    $('forgot').onclick = async () => {
+      const email = $('email').value.trim();
+      if (!email) return say('Type your email first, then tap Forgot password.');
+      $('forgot').disabled = true;
+      const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      $('forgot').disabled = false;
+      say(error ? "We couldn't send the email just now. Please try again later."
+        : "If that email has an account, we've sent a link. Check your inbox.");
+    };
+    $('reset-form').onsubmit = async event => {
+      event.preventDefault();
+      const { error } = await db.auth.updateUser({ password: $('new-password').value });
+      if (error) return say(error.message);
+      recovering = false;
+      $('reset-form').reset();
+      history.replaceState(null, '', location.pathname);
+      await show();
+      say('Password changed.');
+    };
+
+    // ---- Deleting your account ----
+    $('delete-account').onclick = async () => {
+      const blocker = await db.rpc('delete_blocker');
+      if (blocker.error) return say("Couldn't check your account. Please try again.");
+      if (blocker.data) return say(blocker.data);
+      const typed = await ask('Delete your account?', 'This removes your account and details for good. It cannot be undone.', 'Delete', true, false, 'Type DELETE to confirm');
+      if (typed === null) return;
+      if (typed.toUpperCase() !== 'DELETE') return say('Not deleted. Type DELETE to confirm.');
+      const { data: { session } } = await db.auth.getSession();
+      const me = session.user.id;
+      // Uploaded files go first: each record, then its file
+      const files = db.storage.from('documents');
+      const records = await db.from('documents').delete().eq('worker_id', me);
+      const stored = await files.list(me, { limit: 1000 });
+      if (records.error || stored.error) return say("Couldn't remove your files, so nothing else was deleted. Please try again.");
+      if (stored.data.length) await files.remove(stored.data.map(f => `${me}/${f.name}`));
+      const { error } = await db.rpc('delete_account');
+      if (error) return say(error.message);
+      await logOut();
+      say('Your account has been deleted.');
+    };
+
+    async function logOut() {
       await db.auth.signOut();
       $('form').reset();
       introPlayed = false;
@@ -1286,9 +1498,11 @@
       setMode(false);
       say('');
       await show();
-    };
+    }
+    $('logout').onclick = logOut;
 
     show();
+    if (badLink) say('That link is out of date. Tap Forgot password to get a new one.');
   </script>
 </body>
 </html>
