@@ -78,6 +78,8 @@
     header { display: flex; justify-content: space-between; align-items: center; max-width: 440px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 18px 16px; }
     .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.85rem; letter-spacing: -.03em; color: var(--text); text-decoration: none; }
     .logo img { width: 48px; height: 48px; border-radius: 12px; } .logo b { color: #06b0ea; }
+    .logo { white-space: nowrap; }
+    @media (max-width: 350px) { header { padding-left: 12px; padding-right: 12px; } .logo { font-size: 1.5rem; gap: 6px; } .logo img { width: 40px; height: 40px; } }
     b .man { width: .4em; height: 1em; margin: 0 .02em; vertical-align: baseline; overflow: visible; }
     #intro b .man { position: static; }
     main { padding-bottom: calc(env(safe-area-inset-bottom) + 110px); }
@@ -243,6 +245,11 @@
     .pro-card .big { font-size: 2rem; font-weight: 800; line-height: 1.1; }
     .pro-card .tags { margin-top: 6px; } .pro-card .record { margin-top: 8px; } .pro-card .how { margin: 4px 0 0; white-space: pre-line; }
     .pro-actions { display: flex; gap: 10px; margin-top: 4px; } .pro-actions button { flex: 1; }
+    .cat { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .cat button { width: auto; background: var(--chip); color: var(--chip-text); border-radius: 999px; padding: 8px 14px; font-size: .82rem; font-weight: 500; }
+    .cat button[aria-pressed=true] { background: #06b0ea; color: #fff; }
+    .pro-head.mini { margin-bottom: 8px; } .pro-head.mini .avatar { width: 44px; height: 44px; border-radius: 14px; font-size: 1rem; }
+    .pro-card .how + .how, .pro-card .tags + .how { margin-top: 6px; }
     #intro { color: #0c1d38; }
     .tools { display: flex; align-items: center; gap: 4px; }
     #bell, #cog { color: var(--text); padding: 8px; }
@@ -381,7 +388,9 @@
         <div id="list"></div>
       </div>
 
-      <div id="mine" hidden><h2>My Shifts</h2><div id="my-list"></div>
+      <div id="mine" hidden>
+        <div id="offers" hidden><h2>Offers for you</h2><div id="offer-list"></div></div>
+        <h2>My Shifts</h2><div id="my-list"></div>
         <div id="availability" hidden>
           <h2>Days you can't work</h2>
           <p class="how">An agency you book with sees these only if they clash with its shift.</p>
@@ -396,6 +405,15 @@
         </div>
       </div>
       <div id="messages" hidden><h2>Messages</h2><div id="threads"></div></div>
+
+      <!-- Agency: saved workers and the offers sent to them -->
+      <div id="workers" hidden>
+        <h2>Saved workers</h2>
+        <div class="cat" id="saved-filter" role="group" aria-label="Show saved workers by label"></div>
+        <div id="saved-list"></div>
+        <h2>Offers you've sent</h2>
+        <div id="sent-list"></div>
+      </div>
 
       <!-- One conversation. Opened from Messages, a shift, or a worker's profile. -->
       <div id="thread" hidden>
@@ -529,7 +547,8 @@
 
       <!-- Posting form, only shown to approved agencies -->
       <form id="post" hidden>
-        <h2>Post a shift</h2>
+        <h2 id="post-title">Post a shift</h2>
+        <div id="offer-banner" class="info" hidden><span id="offer-text"></span> <button type="button" class="link" id="offer-cancel">Cancel</button></div>
         <label>Job role <select id="s-role"><option>Labourer</option><option>Banksman</option><option>Traffic marshal</option><option>Skilled trade</option><option>Plant operator</option><option>Supervisor</option><option>Site manager</option></select></label>
         <label>Client (the company the work is for) <input id="s-client_name" maxlength="100" required></label>
         <div class="picker" id="location-picker">
@@ -556,7 +575,7 @@
           <label>Start time <select id="s-from"></select></label>
           <label>Finish time <select id="s-to"></select></label>
         </div>
-        <label>Number of places <input id="s-places" type="number" inputmode="numeric" min="1" max="500" required></label>
+        <label id="s-places-label">Number of places <input id="s-places" type="number" inputmode="numeric" min="1" max="500" required></label>
         <div class="picker" id="picker">
           <label for="s-requirements">Cards and qualifications needed</label>
           <div class="picked" id="picked"></div>
@@ -567,6 +586,7 @@
         <label>What the work involves <textarea id="s-duties" rows="2" maxlength="1000" placeholder="" required></textarea></label>
         <label>Health and safety risks, and how they are controlled <textarea id="s-safety_risks" rows="2" maxlength="1000" placeholder="Write None known if there are none" required></textarea></label>
         <label>Expenses (paid to or by the worker) <textarea id="s-expenses" rows="2" maxlength="500" placeholder="Write None if there are none" required></textarea></label>
+        <label id="s-note-label" hidden>Message to the worker (optional) <textarea id="s-note" rows="2" maxlength="500" placeholder="e.g. Good to have you back, same site as last time"></textarea></label>
         <button id="publish">Publish shift</button>
       </form>
 
@@ -642,13 +662,14 @@
       $('auth').hidden = !!session;
       $('account').hidden = !session || recovering;
       $('reset').hidden = !session || !recovering;
-      ['profile', 'post', 'shifts', 'tabs', 'mine', 'messages', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'cards', 'rtw',
+      ['profile', 'post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'cards', 'rtw',
         'availability', 'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'code-box'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
       ['team-list', 'history-list', 'off-list'].forEach(id => $(id).replaceChildren());
       unavailable = [];
       clashes = [];
       threads = []; unread = 0; messagesReady = false; openBooking = null; navStack = []; profileFor = null; shownLast = null; shownCount = 0;
+      saved = []; sent = []; offersIn = []; proposalsReady = false; savedFilter = 'All'; setOfferMode(null);
       $('bubbles').replaceChildren(); $('compose-text').value = '';
       // Clear anything left from the last person who was logged in
       isAdmin = false;
@@ -695,6 +716,7 @@
       if (!agency) await loadAvailability();
       isAgency = agency;
       if (!agency || approved) await loadThreads(); // first, so shifts know whether messaging is on
+      if (!agency || approved) await loadProposals();
       if (!agency || approved) await loadShifts(agency);
       // Stays false if the database step for documents hasn't been run yet
       const admin = (await db.rpc('is_admin')).data === true;
@@ -762,6 +784,7 @@
     };
 
     let shifts = [], bookings = [], records = [], verified = null, rtw = [], declared = null, isAgency = false;
+    let saved = [], sent = [], offersIn = [], proposalsReady = false, offerTo = null, offerBack = null, savedFilter = 'All';
     let threads = [], messagesReady = false, unread = 0, openBooking = null, navStack = [], profileFor = null, shownLast = null, shownCount = 0;
     const fields = ['role', 'client_name', 'location', 'pay_rate', 'pay_frequency', 'job_type',
       'start_date', 'end_date', 'hours', 'places', 'requirements', 'duties', 'safety_risks', 'expenses'];
@@ -876,7 +899,7 @@
 
       const left = Math.max(s.places - (s.booked || 0), 0);
       const top = el('div', 'top');
-      top.append(el('h3', '', s.role), el('div', 'spots', left ? `${left} spot${left > 1 ? 's' : ''} left` : 'Full'));
+      top.append(el('h3', '', s.role), el('div', 'spots', s.visibility === 'direct' ? 'Direct offer' : left ? `${left} spot${left > 1 ? 's' : ''} left` : 'Full'));
       const day = new Date(s.start_date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
       const info = el('div');
       info.append(top, line(pound, `£${Number(s.pay_rate).toFixed(2)}/hr`), line('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>', s.location),
@@ -1437,6 +1460,7 @@
         waiting && { count: waiting, text: `${waiting} card${s(waiting)} waiting to be checked`, tab: 'settings', target: '#checks' },
         rtwDue && { count: rtwDue, text: `${rtwDue} worker${s(rtwDue)} need${rtwDue === 1 ? 's' : ''} a right to work check`, tab: 'shifts', target: '.rtw-due' },
         rtwMissing && { count: 1, text: 'Confirm your right to work to join shifts', tab: 'settings', target: '#rtw' },
+        offersOpen() && { count: offersOpen(), text: `${offersOpen()} job offer${offersOpen() === 1 ? '' : 's'} waiting for your answer`, tab: 'mine', target: '#offers' },
         unread && { count: unread, text: `${unread} new message${s(unread)}`, tab: 'messages', target: '#threads' }
       ].filter(Boolean);
     }
@@ -1506,6 +1530,21 @@
         f === 'hours' ? `${days}, ${$('s-from').value} – ${$('s-to').value}`
         : f === 'requirements' ? needs
         : $('s-' + f).value.trim()]));
+      if (offerTo) {
+        const sentTo = offerTo.name;
+        const { error: offerError } = await db.rpc('send_proposal', {
+          p_worker: offerTo.id, p_role: shift.role, p_client_name: shift.client_name, p_location: shift.location,
+          p_pay_rate: shift.pay_rate, p_pay_frequency: shift.pay_frequency, p_job_type: shift.job_type,
+          p_start_date: shift.start_date, p_end_date: shift.end_date, p_hours: shift.hours,
+          p_requirements: shift.requirements, p_duties: shift.duties, p_safety_risks: shift.safety_risks,
+          p_expenses: shift.expenses, p_note: $('s-note').value.trim() || null });
+        $('publish').disabled = false;
+        if (offerError) return say(offerError.message), scrollTo(0, 0);
+        setOfferMode(null);
+        await loadProposals();
+        openTab('workers');
+        return say(`Offer sent to ${sentTo}. They can accept or decline.`), scrollTo(0, 0);
+      }
       const { error } = await db.from('shifts').insert(shift);
       $('publish').disabled = false;
       if (error) say("Couldn't publish the shift. Please check the details and try again.");
@@ -1514,7 +1553,7 @@
     };
 
     // Bottom menu: [screen, label, icon]
-    const icons = { home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' };
+    const icons = { people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.7 3.5 2.7 3.5 6"/>', home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' };
     let screens = [];
     // Screens that aren't in the bottom menu: Settings, a conversation, a worker's profile
     const extras = ['prefs', 'thread', 'wprofile'];
@@ -1537,7 +1576,7 @@
     function setUpTabs(agency, approved) {
       screens = !agency
         ? [['shifts', 'Home', 'home'], ['mine', 'My Shifts', 'cal'], ['messages', 'Messages', 'chat'], ['settings', 'Profile', 'user']]
-        : [...(approved ? [['shifts', 'Home', 'home'], ['post', 'Post', 'plus'], ['messages', 'Messages', 'chat']] : []), ['settings', 'Account', 'user']];
+        : [...(approved ? [['shifts', 'Home', 'home'], ['post', 'Post', 'plus'], ['workers', 'Workers', 'people'], ['messages', 'Messages', 'chat']] : []), ['settings', 'Account', 'user']];
       $('tabs').replaceChildren(...screens.map(([screen, label, picture]) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -1641,8 +1680,10 @@
     // Checks for new messages while the app is open and on screen
     let beat = 0;
     setInterval(async () => {
-      if (document.hidden || $('tabs').hidden || !messagesReady) return;
+      if (document.hidden || $('tabs').hidden) return;
       beat++;
+      if (proposalsReady && beat % 4 === 0) loadProposals();
+      if (!messagesReady) return;
       if (!$('thread').hidden) {
         const id = openBooking;
         const { data, error } = await db.rpc('thread', { p_booking: id });
@@ -1652,71 +1693,286 @@
       } else if (!$('messages').hidden || beat % 4 === 0) loadThreads();
     }, 8000);
 
+    // ---- Saved workers and direct offers ----
+    const offersOpen = () => offersIn.filter(o => o.status === 'pending').length;
+    const dayRange = c => c.from_date === c.to_date ? niceDate(c.from_date) : `${niceDate(c.from_date)} to ${niceDate(c.to_date)}`;
+    const categories = ['Favourite', 'Reliable', 'Banksman', 'Regular', 'Emergency cover'];
+    const pin = '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>';
+    const calendar = '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>';
+
+    async function loadProposals() {
+      if (isAgency) {
+        const [list, offers] = await Promise.all([db.rpc('saved_workers'), db.rpc('agency_proposals')]);
+        proposalsReady = !list.error && !offers.error && Array.isArray(list.data);
+        saved = proposalsReady ? list.data : [];
+        sent = proposalsReady ? offers.data : [];
+      } else {
+        const result = await db.rpc('my_proposals');
+        proposalsReady = !result.error && Array.isArray(result.data);
+        offersIn = proposalsReady ? result.data : [];
+      }
+      drawWorkers();
+      drawOffers();
+      refreshBadges();
+    }
+
+    // -- A worker's offers, at the top of My Shifts --
+    function offerCard(o) {
+      const card = el('article');
+      const agency = el('div', 'agency');
+      agency.append(el('span', '', initials(o.agency_name)), o.agency_name);
+      const top = el('div', 'top');
+      top.append(el('h3', '', o.role), el('div', 'spots', o.status === 'pending' ? 'Job offer' : { accepted: 'Accepted', declined: 'Declined', expired: 'Expired' }[o.status]));
+      const day = new Date(o.start_date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+      const info = el('div');
+      info.append(top, line(pound, `£${Number(o.pay_rate).toFixed(2)}/hr`), line(pin, o.location),
+        line(calendar, `${day} • ${length(o)}`), line(clock, o.hours));
+      const tags = el('div', 'tags wide');
+      tags.append(...o.requirements.split(',').filter(t => t.trim()).map(t => el('span', '', t.trim())));
+      const more = el('details', 'wide');
+      more.append(el('summary', '', 'Offer details'), [
+        `Client: ${o.client_name}`, `${o.job_type}, paid ${o.pay_frequency.toLowerCase()}`,
+        `Ends: ${niceDate(o.end_date)}`, `Work: ${o.duties}`, `Safety: ${o.safety_risks}`, `Expenses: ${o.expenses}`
+      ].join('\n'));
+      card.append(agency, info, tags, more);
+      if (o.note) card.append(el('div', 'info wide', `${o.agency_name}: ${o.note}`));
+      const note = text => card.append(el('div', 'info wide', text));
+      if (o.status === 'accepted') note('You accepted this. It is in My Shifts below.');
+      else if (o.status === 'declined') note('You declined this offer.');
+      else if (o.status === 'expired') note('This offer has expired.');
+      else {
+        if (o.missing && o.missing.length) note(`To accept, you need a verified card first: ${o.missing.join(', ')}. Add it in your Profile.`);
+        else note('Accepting reserves the place straight away. It is only offered to you.');
+        const action = el('div', 'action wide');
+        action.append(actionButton('Accept offer', '', async () => {
+          const { error } = await db.rpc('accept_proposal', { p_id: o.id });
+          await loadProposals();
+          await loadShifts(false);
+          say(error ? error.message : 'Offer accepted. The shift is in My Shifts.');
+        }), actionButton('Decline', 'link', async () => {
+          if (!await ask('Decline this offer?', `${o.agency_name} will be told. Declining doesn't affect your score.`, 'Decline', false)) return;
+          const { error } = await db.rpc('decline_proposal', { p_id: o.id });
+          await loadProposals();
+          say(error ? error.message : 'Offer declined.');
+        }));
+        card.append(action);
+      }
+      return card;
+    }
+    function drawOffers() {
+      $('offers').hidden = isAgency || !proposalsReady || !offersIn.length;
+      if (!$('offers').hidden) $('offer-list').replaceChildren(...offersIn.map(offerCard));
+    }
+
+    // -- An agency's Workers tab --
+    function savedCard(w) {
+      const card = el('div', 'pro-card');
+      const head = el('div', 'pro-head mini');
+      const names = el('div');
+      names.append(el('strong', '', w.full_name), el('div', 'how', `${w.category} · ${w.postcode_area || 'Area not given'}`));
+      head.append(el('span', 'avatar', initials(w.full_name)), names);
+      const tags = el('div', 'tags');
+      tags.append(...(w.job_roles || []).map(r => el('span', '', r)));
+      card.append(head, tags);
+      if (w.score) card.append(el('div', 'how', `Reliability ${w.score.score}/100 · ${hasHistory(w.score) ? summary(w.score) : 'no history yet'}`));
+      card.append(el('div', 'how', w.next_shift
+        ? `Next shift with you: ${w.next_shift.role} in ${w.next_shift.location}, ${niceDate(w.next_shift.start_date)}`
+        : 'No upcoming shift with you'));
+      if (w.days_off && w.days_off.length) card.append(el('div', 'record', `Can't work: ${w.days_off.map(dayRange).join(', ')}`));
+      const bar = el('div', 'pro-actions');
+      bar.append(actionButton('View profile', 'link', () => openWorker(w.worker_id)),
+        actionButton('Offer work', '', () => startOffer(w.worker_id, w.full_name, w.job_roles)));
+      card.append(bar);
+      return card;
+    }
+    function sentCard(o) {
+      const card = el('div', 'pro-card');
+      const dates = o.end_date === o.start_date ? niceDate(o.start_date) : `${niceDate(o.start_date)} to ${niceDate(o.end_date)}`;
+      card.append(el('h3', '', o.worker_name),
+        el('div', 'how', `${o.role} · ${o.location} · £${Number(o.pay_rate).toFixed(2)}/hr · ${dates}`));
+      const [style, text] = {
+        pending: ['state', 'Waiting for their answer'], accepted: ['state ok', 'Accepted ✓ It is now one of your shifts'],
+        declined: ['state bad', `Declined${o.reply ? `: ${o.reply}` : ''}`], expired: ['state bad', 'Expired, no answer']
+      }[o.status];
+      const status = el('div', 'record');
+      status.append(el('span', style, text));
+      card.append(status);
+      if (o.sent_by_name) card.append(el('div', 'how', `Sent by ${o.sent_by_name}`));
+      if (o.status === 'pending') {
+        const bar = el('div');
+        bar.append(actionButton('Take back offer', 'link', async () => {
+          if (!await ask('Take back this offer?', `${o.worker_name} won't be able to accept it any more.`, 'Take back', false)) return;
+          const { error } = await db.rpc('withdraw_proposal', { p_id: o.id });
+          await loadProposals();
+          say(error ? error.message : 'Offer taken back.');
+        }));
+        card.append(bar);
+      }
+      return card;
+    }
+    function drawWorkers() {
+      if (!isAgency) return;
+      const names = new Set(saved.map(w => w.category));
+      const filters = ['All', ...categories.filter(c => names.has(c))];
+      if (!filters.includes(savedFilter)) savedFilter = 'All';
+      $('saved-filter').hidden = filters.length < 3;
+      $('saved-filter').replaceChildren(...filters.map(name => {
+        const chip = actionButton(name, '', () => { savedFilter = name; drawWorkers(); });
+        chip.setAttribute('aria-pressed', name === savedFilter);
+        return chip;
+      }));
+      if (!proposalsReady) {
+        $('saved-list').replaceChildren(el('p', 'empty', "Saved workers and offers aren't switched on yet."));
+        return $('sent-list').replaceChildren();
+      }
+      fill('saved-list', saved.filter(w => savedFilter === 'All' || w.category === savedFilter).map(savedCard),
+        'Nobody saved yet. On Home, tap View profile under a booked worker, then pick a label to save them.');
+      fill('sent-list', sent.map(sentCard), 'Offers you send show here.');
+    }
+
+    // The Post form doubles as the offer form. Only the worker named sees an offer.
+    function setOfferMode(who) {
+      offerTo = who;
+      $('post-title').textContent = who ? `Offer work to ${who.name}` : 'Post a shift';
+      $('offer-banner').hidden = !who;
+      $('offer-text').textContent = who ? `Only ${who.name} will see this. It isn't a public shift, and they can accept or decline.` : '';
+      $('s-note-label').hidden = !who;
+      $('s-places-label').hidden = !!who;
+      $('s-places').required = !who;
+      $('publish').textContent = who ? 'Send offer' : 'Publish shift';
+    }
+    function startOffer(id, name, roles) {
+      offerBack = visibleScreen() || 'workers';
+      $('post').reset();
+      setOfferMode({ id, name });
+      $('s-note').value = '';
+      const role = (roles || []).find(r => [...$('s-role').options].some(o => o.value === r));
+      if (role) $('s-role').value = role;
+      openTab('post');
+    }
+    $('offer-cancel').onclick = () => { setOfferMode(null); $('post').reset(); openTab(offerBack || 'workers'); };
+
     // ---- A worker's profile, for the agency they are booked with ----
     const monthYear = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    // From a booked worker on Home
     async function openProfile(s, b) {
-      profileFor = { s, b };
+      profileFor = { kind: 'booking', s, b, extra: null };
       go('wprofile');
-      drawProfile(null);
+      drawProfile();
       const { data } = await db.rpc('worker_profile', { p_booking: b.id });
-      if (profileFor && profileFor.b.id === b.id) drawProfile(data);
+      if (profileFor && profileFor.b && profileFor.b.id === b.id) { profileFor.extra = data; drawProfile(); }
     }
-    function drawProfile(extra) {
-      const { s, b } = profileFor;
+    // From the Workers tab
+    async function openWorker(id) {
+      const { data, error } = await db.rpc('worker_overview', { p_worker: id });
+      if (error) return say(error.message);
+      profileFor = { kind: 'worker', id, ov: data };
+      go('wprofile');
+      drawProfile();
+    }
+    // Pick a label to save, pick the same label again to take them off the list
+    async function setSaved(workerId, category) {
+      const { error } = category
+        ? await db.rpc('save_worker', { p_worker: workerId, p_category: category })
+        : await db.rpc('unsave_worker', { p_worker: workerId });
+      if (error) return say(error.message);
+      if (profileFor.kind === 'worker') profileFor.ov.saved = category;
+      else if (profileFor.extra) profileFor.extra.saved = category;
+      drawProfile();
+      loadProposals();
+      say(category ? `Saved as ${category.toLowerCase()}.` : 'Removed from your saved workers.');
+    }
+
+    // Both ways in end up as the same picture
+    function profileView() {
+      if (profileFor.kind === 'booking') {
+        const { s, b, extra } = profileFor;
+        const mine = (verified || []).filter(c => c.booking_id === b.id);
+        const have = mine.map(c => c.kind.toLowerCase());
+        const check = rtw.find(c => c.booking_id === b.id);
+        return {
+          name: b.full_name, sub: `Booked: ${s.role} in ${s.location}, ${niceDate(s.start_date)}`,
+          since: extra && extra.member_since, score: b.score, area: b.postcode_area, miles: extra && extra.travel_miles,
+          email: b.email, roles: b.job_roles, cards: mine,
+          missing: s.end_date >= today() ? requiredCards(s.requirements).filter(c => !have.includes(c.toLowerCase())) : [],
+          check: check || null, daysOffTitle: 'Availability',
+          daysOff: clashes.filter(c => c.booking_id === b.id).map(c => ({ ...c, text: `Says they can't work: ${dayRange(c)}` })),
+          withYou: extra && extra.with_you, history: b.history, workerId: extra && extra.worker_id,
+          saved: extra ? extra.saved : null, messageId: b.id, roleHint: [s.role]
+        };
+      }
+      const o = profileFor.ov;
+      return {
+        name: o.full_name, since: o.member_since, score: o.score, area: o.postcode_area, miles: o.travel_miles,
+        sub: o.next_shift ? `Next shift with you: ${o.next_shift.role} in ${o.next_shift.location}, ${niceDate(o.next_shift.start_date)}` : 'No upcoming shift with you',
+        email: o.email, roles: o.job_roles, cards: o.cards, missing: [], check: null,
+        daysOffTitle: 'Days they can\'t work (next 30 days)',
+        daysOff: (o.days_off || []).map(c => ({ ...c, text: dayRange(c) })),
+        withYou: o.with_you, history: o.history, workerId: o.worker_id, saved: o.saved,
+        messageId: o.message_booking, roleHint: o.job_roles
+      };
+    }
+
+    function drawProfile() {
+      const v = profileView();
       const head = el('div', 'pro-head');
       const names = el('div');
-      names.append(el('h2', '', b.full_name), el('div', 'how', `Booked: ${s.role} in ${s.location}, ${niceDate(s.start_date)}`));
-      if (extra && extra.member_since) names.append(el('div', 'how', `On SiteUnion since ${monthYear(extra.member_since)}`));
-      head.append(el('span', 'avatar', initials(b.full_name)), names);
+      names.append(el('h2', '', v.name), el('div', 'how', v.sub));
+      if (v.since) names.append(el('div', 'how', `On SiteUnion since ${monthYear(v.since)}`));
+      head.append(el('span', 'avatar', initials(v.name)), names);
       const parts = [head];
       const card = (title, ...children) => { const c = el('div', 'pro-card'); c.append(el('h3', '', title), ...children); parts.push(c); return c; };
 
-      if (b.score) {
-        const flagged = b.score.flagged ? [el('div', 'record', 'Several emergency cancellations in the last 90 days.')] : [];
-        card('Reliability Score', el('div', 'big', `${b.score.score}/100`),
-          el('div', 'how', hasHistory(b.score) ? summary(b.score) : 'No history yet'), ...flagged);
+      if (v.score) {
+        const flagged = v.score.flagged ? [el('div', 'record', 'Several emergency cancellations in the last 90 days.')] : [];
+        card('Reliability Score', el('div', 'big', `${v.score.score}/100`),
+          el('div', 'how', hasHistory(v.score) ? summary(v.score) : 'No history yet'), ...flagged);
       }
       const about = card('About');
-      about.append(line('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
-        `${b.postcode_area || 'Area not given'}${extra && extra.travel_miles ? ` · will travel up to ${extra.travel_miles} miles` : ''}`),
-        line('<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>', b.email));
+      about.append(line(pin, `${v.area || 'Area not given'}${v.miles ? ` · will travel up to ${v.miles} miles` : ''}`),
+        line('<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>', v.email || ''));
       const roles = el('div', 'tags');
-      roles.append(...(b.job_roles || []).map(r => el('span', '', r)));
+      roles.append(...(v.roles || []).map(r => el('span', '', r)));
       about.append(roles);
 
-      const mine = (verified || []).filter(c => c.booking_id === b.id);
       const cards = card('Verified cards');
-      if (mine.length) {
+      if (v.cards.length) {
         const tags = el('div', 'tags');
-        tags.append(...mine.map(c => el('span', '', c.expires_on ? `${c.kind} · expires ${expiryText(c.expires_on)}` : c.kind)));
+        tags.append(...v.cards.map(c => el('span', '', c.expires_on ? `${c.kind} · expires ${expiryText(c.expires_on)}` : c.kind)));
         cards.append(tags);
       } else cards.append(el('div', 'how', 'No verified cards yet'));
-      const have = mine.map(c => c.kind.toLowerCase());
-      const missing = requiredCards(s.requirements).filter(c => !have.includes(c.toLowerCase()));
-      if (missing.length && s.end_date >= today()) cards.append(el('div', 'record', `Missing required card: ${missing.join(', ')}`));
+      if (v.missing.length) cards.append(el('div', 'record', `Missing required card: ${v.missing.join(', ')}`));
 
-      const check = rtw.find(c => c.booking_id === b.id);
-      if (check) {
-        card('Right to work', rtwBadge(rtwState(check)),
-          el('div', 'how', check.checked_on ? `${check.method}, ${shortDate(check.checked_on)}` : check.proof ? `They plan to show: ${check.proof}` : ''),
+      if (v.check) {
+        card('Right to work', rtwBadge(rtwState(v.check)),
+          el('div', 'how', v.check.checked_on ? `${v.check.method}, ${shortDate(v.check.checked_on)}` : v.check.proof ? `They plan to show: ${v.check.proof}` : ''),
           el('div', 'how', 'Record or change the check from their shift on Home.'));
       }
-      const off = clashes.filter(c => c.booking_id === b.id);
-      if (off.length) card('Availability', ...off.map(c => el('div', 'record',
-        `Says they can't work: ${niceDate(c.from_date)}${c.to_date === c.from_date ? '' : ` to ${niceDate(c.to_date)}`}`)));
+      if (v.daysOff.length) card(v.daysOffTitle, ...v.daysOff.map(c => el('div', 'record', c.text)));
 
-      if (extra && extra.with_you) {
-        const w = extra.with_you;
+      if (v.withYou) {
+        const w = v.withYou;
         card('With your agency', el('div', 'how', [plural(w.booked, 'shift') + ' booked', plural(w.completed, 'completed shift'),
           plural(w.no_shows, 'no-show'), plural(w.late_cancels, 'late cancellation')].join('\n')));
       }
-      if (b.history && b.history.length) card('Recent attendance', el('div', 'how', b.history.map(h => `${niceDate(h.day)}: ${describe(h)}`).join('\n')));
+      if (v.history && v.history.length) card('Recent attendance', el('div', 'how', v.history.map(h => `${niceDate(h.day)}: ${describe(h)}`).join('\n')));
 
-      if (messagesReady) {
-        const bar = el('div', 'pro-actions');
-        bar.append(actionButton(unreadFor(b.id) ? `Message (${unreadFor(b.id)})` : 'Message', '', () => openThread(b.id)));
-        parts.push(bar);
+      // Save with a label, and offer work directly
+      if (v.workerId && proposalsReady) {
+        const box = card('Saved workers');
+        box.append(el('div', 'how', v.saved ? `Saved as ${v.saved.toLowerCase()}. Tap a label to change it, or tap it again to remove.` : 'Save workers you trust. Pick a label.'));
+        const labels = el('div', 'cat');
+        labels.append(...categories.map(name => {
+          const chip = actionButton(name, '', () => setSaved(v.workerId, v.saved === name ? null : name));
+          chip.setAttribute('aria-pressed', v.saved === name);
+          return chip;
+        }));
+        box.append(labels);
       }
+      const bar = el('div', 'pro-actions');
+      if (v.workerId && proposalsReady) bar.append(actionButton('Offer work', '', () => startOffer(v.workerId, v.name, v.roleHint)));
+      if (messagesReady && v.messageId) bar.append(actionButton(unreadFor(v.messageId) ? `Message (${unreadFor(v.messageId)})` : 'Message', '', () => openThread(v.messageId)));
+      if (bar.children.length) parts.push(bar);
       $('wprofile-body').replaceChildren(...parts);
     }
     $('wprofile-back').onclick = () => { profileFor = null; goBack(); };
