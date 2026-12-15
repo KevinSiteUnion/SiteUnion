@@ -224,13 +224,14 @@
     .note { margin-top: 24px; color: var(--muted2); font-size: .8rem; text-align: center; } .note a { color: var(--link); }
     .avatar { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 16px; background: var(--tint); color: var(--tint-text); font-weight: 800; font-size: 1.1rem; }
     /* Messages: a list of chats, then one full-screen chat */
-    #chat-search { margin: 0 0 4px; border-radius: 999px; padding: 11px 18px; }
+    #messages h2 { font-size: 2rem; font-weight: 800; margin: 4px 0 14px; }
+    #chat-search { margin: 0 0 4px; border: 0; background: var(--chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8ba1' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 14px center / 20px; border-radius: 14px; padding: 12px 16px 12px 44px; }
     #chat-filter { margin: 10px 0 6px; }
     .chat-section { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted2); margin: 20px 4px 4px; }
     .chat-row { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: none; color: var(--text); border-radius: 0; border-bottom: 1px solid var(--line2); padding: 12px 2px; font-weight: 400; }
-    .chat-row .avatar { border-radius: 50%; }
+    .chat-row .avatar { border-radius: 50%; width: 54px; height: 54px; font-size: 1.15rem; }
     .chat-row .mid { flex: 1; min-width: 0; }
-    .chat-row .name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chat-row .name { font-weight: 700; font-size: 1.08rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .chat-row .preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; color: var(--muted); margin-top: 2px; }
     .chat-row.new .preview { color: var(--text); font-weight: 600; }
     .chat-row .side { display: grid; gap: 6px; justify-items: end; font-size: .75rem; color: var(--muted2); flex: none; }
@@ -240,7 +241,7 @@
     .count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #d92d20; color: #fff; font-size: .75rem; font-weight: 700; line-height: 22px; text-align: center; }
     .tick { color: var(--muted2); font-size: .8em; letter-spacing: -.18em; margin-right: 6px; } .tick.seen { color: var(--link2); }
     body.chatting { overflow: hidden; }
-    #thread { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100dvh; max-width: 520px; margin: 0 auto; z-index: 20; display: flex; flex-direction: column; background: var(--wall); box-shadow: 0 0 0 1px var(--line2); }
+    #thread { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100dvh; max-width: 520px; margin: 0 auto; z-index: 20; display: flex; flex-direction: column; background: radial-gradient(var(--dot) 1.2px, transparent 1.6px) 0 0 / 22px 22px, var(--wall); box-shadow: 0 0 0 1px var(--line2); }
     #thread-top { flex: none; display: flex; align-items: center; gap: 4px; background: var(--surface); border-bottom: 1.5px solid var(--line2); padding: calc(env(safe-area-inset-top) + 8px) 10px 8px 2px; }
     #thread-back { width: 40px; height: 44px; padding: 0; background: none; color: var(--link2); display: grid; place-items: center; flex: none; }
     #thread-back svg { width: 26px; height: 26px; }
@@ -250,18 +251,21 @@
     #thread-who .tw { min-width: 0; }
     #thread-who strong, #thread-who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #thread-who small { color: var(--muted); font-size: .8rem; }
-    #thread-card { flex: none; display: flex; align-items: center; gap: 10px; background: var(--surface); border-bottom: 1.5px solid var(--line2); padding: 8px 14px; font-size: .85rem; }
+    #thread-card { flex: none; display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 16px; box-shadow: 0 1px 4px rgba(12, 29, 56, .14); margin: 10px 12px 0; padding: 10px 14px; font-size: .9rem; z-index: 1; }
+    #thread-card .ico { width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--tint-text); display: grid; place-items: center; flex: none; }
     #thread-card .t { flex: 1; min-width: 0; }
     #thread-card strong, #thread-card span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #thread-card span { color: var(--muted); font-size: .8rem; }
-    #thread-card button { width: auto; background: var(--tint); color: var(--tint-text); padding: 7px 16px; border-radius: 999px; font-size: .85rem; }
-    #bubbles { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; padding: 12px; margin: 0; background: radial-gradient(var(--dot) 1.2px, transparent 1.6px) 0 0 / 22px 22px, var(--wall); }
+    #thread-card button { width: auto; background: none; color: var(--link2); padding: 6px 4px; font-size: .95rem; }
+    #bubbles { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; padding: 12px; margin: 0; }
     .bubble { max-width: 80%; align-self: flex-start; padding: 7px 11px 5px; border-radius: 14px 14px 14px 4px; background: var(--surface); color: var(--text); box-shadow: 0 1px 1px rgba(12, 29, 56, .1); overflow-wrap: anywhere; white-space: pre-wrap; }
     .bubble.first { margin-top: 6px; }
     .bubble.mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--sent); color: var(--sent-text); }
     .bubble.pending { opacity: .65; }
     .bubble .who { font-size: .75rem; font-weight: 700; color: var(--link2); margin-bottom: 2px; }
-    .bubble .meta { display: flex; justify-content: flex-end; align-items: baseline; gap: 2px; margin-top: 1px; font-size: .68rem; color: var(--muted); white-space: normal; }
+    .bubble .txt { display: inline; }
+    .bubble .meta { float: right; margin: 8px 0 -3px 12px; font-size: .68rem; color: var(--muted); white-space: nowrap; }
+    .bubble::after { content: ''; display: block; clear: both; }
     .bubble .meta .tick { margin: 0 0 0 4px; }
     .day { align-self: center; background: var(--surface); color: var(--muted); font-size: .75rem; border-radius: 999px; padding: 4px 12px; margin: 10px 0 6px; box-shadow: 0 1px 1px rgba(12, 29, 56, .1); }
     .chat-empty { align-self: center; margin: auto; text-align: center; color: var(--muted); font-size: .9rem; background: var(--surface); border-radius: 14px; padding: 10px 16px; }
@@ -460,7 +464,7 @@
           <button type="button" id="thread-back" aria-label="Back to messages"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
           <button type="button" id="thread-who"><span class="avatar" id="thread-avatar" aria-hidden="true"></span><span class="tw"><strong id="thread-name"></strong><small id="thread-shift"></small></span></button>
         </div>
-        <div id="thread-card" hidden><div class="t"><strong id="thread-card-title"></strong><span id="thread-card-sub"></span></div><button type="button" id="thread-card-view">View</button></div>
+        <div id="thread-card" hidden><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg></span><div class="t"><strong id="thread-card-title"></strong><span id="thread-card-sub"></span></div><button type="button" id="thread-card-view">View</button></div>
         <div id="bubbles" role="log" aria-label="Messages"></div>
         <p id="thread-closed" hidden>This shift is no longer booked, so you can't reply here.</p>
         <p id="thread-note">Text only. Don't send ID, passports or bank details. For anything urgent on site, call.</p>
@@ -1613,6 +1617,7 @@
       [...screens.map(([screen]) => screen), ...extras].forEach(screen => $(screen).hidden = screen !== name);
       $('cog').setAttribute('aria-pressed', name === 'prefs');
       showNotes(false);
+      document.querySelector('.welcome').hidden = name !== screens[0][0];
       document.body.classList.toggle('chatting', name === 'thread');
       if (name === 'thread') { fitChat(); const box = $('bubbles'); box.scrollTop = box.scrollHeight; }
       [...$('tabs').children].forEach(button => button.setAttribute('aria-pressed', button.dataset.screen === name));
@@ -1730,8 +1735,9 @@
       $('thread-shift').textContent = sh ? `${sh.role} · ${sh.location}, ${niceDate(sh.start_date)}` : '';
       $('thread-card').hidden = !sh;
       if (sh) {
-        $('thread-card-title').textContent = `${sh.role} · ${sh.location}`;
-        $('thread-card-sub').textContent = `${sh.start_date === sh.end_date ? niceDate(sh.start_date) : `${niceDate(sh.start_date)} to ${niceDate(sh.end_date)}`} · £${Number(sh.pay_rate).toFixed(2)}/hr`;
+        const wd = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+        $('thread-card-title').textContent = `${sh.role} · £${Number(sh.pay_rate).toFixed(2)}/hr`;
+        $('thread-card-sub').textContent = `${sh.location} · ${sh.start_date === sh.end_date ? wd(sh.start_date) : `${wd(sh.start_date)} – ${wd(sh.end_date)}`}`;
       }
       $('composer').hidden = !t.can_reply;
       $('thread-note').hidden = !t.can_reply;
@@ -1751,7 +1757,7 @@
         if (!m.mine && sender !== lastSender) bubble.append(el('div', 'who', m.name));
         const meta = el('div', 'meta', pending ? 'Sending…' : clockOf(m.at));
         if (m.mine && !pending) meta.append(tick(m.seen));
-        bubble.append(el('div', '', m.body), meta);
+        bubble.append(el('span', 'txt', m.body), meta);
         nodes.push(bubble);
         lastSender = sender;
       };
