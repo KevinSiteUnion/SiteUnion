@@ -18,6 +18,8 @@
     header { display: flex; justify-content: space-between; align-items: center; max-width: 440px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 18px 16px; }
     .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.85rem; letter-spacing: -.03em; color: #0c1d38; text-decoration: none; }
     .logo img { width: 48px; height: 48px; border-radius: 12px; } .logo b { color: #06b0ea; }
+    b .man { width: .4em; height: 1em; margin: 0 .02em; vertical-align: baseline; overflow: visible; }
+    #intro b .man { position: static; }
     main { padding-bottom: calc(env(safe-area-inset-bottom) + 110px); }
     h1 { font-size: 1.9rem; margin-bottom: 18px; }
     h2 { font-size: 1.4rem; margin: 6px 0 14px; }
@@ -142,6 +144,18 @@
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="hat-man" viewBox="0 0 40 100">
+      <g stroke="#3d4a60" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#fff" d="M20 45C29 45 34 51 34.5 61L35.5 74Q35.5 79 31 78L29.5 77 28 93 33.5 96Q36 98.5 32 98.5H8Q4 98.5 6.5 96L12 93 10.500 77 9 78Q4.500 79 4.500 74L5.500 61C6 51 11 45 20 45Z"/>
+        <path fill="none" d="M20 79V98M11 61V74M29 61V74"/>
+        <circle fill="#fff" cx="20" cy="31" r="12"/>
+        <path fill="#ffc400" d="M7.500 24Q8 5 20 4.500Q32 5 32.500 24Z"/>
+        <path fill="none" d="M20 5V15"/>
+        <rect fill="#ffc400" x="2.500" y="22" width="35" height="6.500" rx="3"/>
+      </g>
+    </symbol>
+  </svg>
   <!-- Opening animation. Tap to skip. -->
   <div id="intro" aria-hidden="true" hidden>
     <div class="earth"></div>
@@ -177,10 +191,10 @@
     <i class="puff" style="left:68%;top:-1%;animation-delay:3.01s"></i>
     <i class="puff" style="left:88%;top:0%;animation-delay:3.04s"></i>
     <div class="white"></div>
-    <div class="brand"><img src="logo-main.png?v=2" alt="">Site<b>Union</b></div>
+    <div class="brand"><img src="logo-main.png?v=2" alt="">Site<b>Un<svg class="man" viewBox="0 0 40 100"><use href="#hat-man"/></svg>on</b></div>
   </div>
 
-  <header><a class="logo" href="index.html"><img src="logo-header.png?v=2" alt=""><span>Site<b>Union</b></span></a><button type="button" class="link" id="bell" aria-label="Notifications" style="color:#0c1d38"><svg class="i" style="width:30px;height:30px" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button><div id="notes" role="dialog" aria-label="Notifications" hidden><strong>Notifications</strong><div id="note-list"></div></div></header>
+  <header><a class="logo" href="index.html" aria-label="SiteUnion"><img src="logo-header.png?v=2" alt=""><span aria-hidden="true">Site<b>Un<svg class="man" viewBox="0 0 40 100"><use href="#hat-man"/></svg>on</b></span></a><button type="button" class="link" id="bell" aria-label="Notifications" style="color:#0c1d38"><svg class="i" style="width:30px;height:30px" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button><div id="notes" role="dialog" aria-label="Notifications" hidden><strong>Notifications</strong><div id="note-list"></div></div></header>
 
   <main>
     <p id="message" role="status" hidden></p>
