@@ -82,7 +82,14 @@
     .person .link { margin-right: 18px; }
     div.record > .link { display: block; }
     .person div.record > .link { display: inline-block; }
-    .how { color: #5c6b82; font-size: .88rem; }
+    .doc { background: #fff; border: 1.5px solid #e6edf5; border-radius: 16px; padding: 14px; margin-bottom: 10px; overflow-wrap: anywhere; }
+    .doc .link { margin-right: 18px; }
+    .doc label { margin: 10px 0 0; }
+    .state { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: .78rem; font-weight: 600; background: #fff4dc; color: #7a5200; margin: 4px 0; }
+    .state.ok { background: #dcf6e4; color: #14663a; } .state.bad { background: #fde5e5; color: #9b1c1c; }
+    #viewer img { display: block; max-width: 100%; max-height: 65vh; margin: 0 auto 14px; border-radius: 12px; }
+    #upload, #cards { margin-top: 24px; } #upload { margin-top: 12px; }
+    .how { color: #5c6b82; font-size: .88rem; margin: 6px 0 14px; } .how a { color: #069ed3; }
     .empty { background: #fff; border: 1.5px dashed #dbe4ee; border-radius: 20px; padding: 28px 18px; text-align: center; color: #5c6b82; }
     #tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: #fff; border-top: 1.5px solid #e6edf5; padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); z-index: 5; }
     #tabs button { flex: 1; max-width: 110px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; color: #46566f; font-size: .76rem; padding: 6px 0; }
@@ -242,7 +249,26 @@
       </form>
         <p id="how-score" class="how">Your Reliability Score starts at 100. A completed shift adds 5 (up to 100). Cancelling the day before or later takes off 10. Not turning up takes off 15. Approved emergencies and agency cancellations never count.</p>
 
+        <!-- Cards and certificates, only shown to workers -->
+        <div id="cards" hidden>
+          <h2>Cards and certificates</h2>
+          <p class="how">SiteUnion checks each one. Agencies you book with see that it's verified, not your photo. Only add work cards and certificates, never a passport or other ID. This is a test version, so use made-up cards.</p>
+          <div id="doc-list"></div>
+          <form id="upload">
+            <label>What is it? <select id="d-kind"></select></label>
+            <label>Expiry date <input id="d-expires" type="date"></label>
+            <label>Photo or PDF <input id="d-file" type="file" accept="image/*,application/pdf" required></label>
+            <button id="d-send">Upload for checking</button>
+          </form>
+        </div>
+
         <button id="logout" class="link" type="button">Log out</button>
+      </div>
+
+      <!-- Only shown to the person who checks cards -->
+      <div id="checks" hidden><h2>Card checks</h2>
+        <p class="how">For CSCS cards, type the surname and registration number into <a href="https://www.cscssmartcheck.co.uk" target="_blank" rel="noopener">CSCS Smart Check</a> before you tap Verify. A photo on its own can be faked.</p>
+        <div id="check-list"></div>
       </div>
 
       <!-- Posting form, only shown to approved agencies -->
@@ -293,6 +319,13 @@
 
     <p class="note">This is a test version. Please don't enter real documents or sensitive information.</p>
   </main>
+
+  <dialog id="viewer" aria-label="Your file">
+    <form method="dialog">
+      <div id="viewer-body"></div>
+      <button class="back" style="width:100%">Close</button>
+    </form>
+  </dialog>
 
   <!-- SiteUnion's own pop-up, used instead of the browser's -->
   <dialog id="popup" aria-labelledby="popup-title">
@@ -345,7 +378,7 @@
       const { data: { session } } = await db.auth.getSession();
       $('auth').hidden = !!session;
       $('account').hidden = !session;
-      ['profile', 'post', 'shifts', 'tabs', 'mine', 'messages', 'settings'].forEach(id => $(id).hidden = true);
+      ['profile', 'post', 'shifts', 'tabs', 'mine', 'messages', 'settings', 'checks', 'cards'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
       if (!session) return;
       playIntro();
@@ -373,7 +406,12 @@
       $('worker-tools').hidden = $('see-all').hidden = $('profile-title').hidden = agency;
       if (!agency) await loadProfile(session.user.id);
       if (!agency || data.approved) await loadShifts(agency);
-      setUpTabs(agency, data.approved);
+      // Stays false if the database step for documents hasn't been run yet
+      const admin = (await db.rpc('is_admin')).data === true;
+      setUpTabs(agency, data.approved, admin);
+      $('cards').hidden = agency;
+      if (!agency) await loadDocuments();
+      if (admin) await loadChecks();
     }
 
     // Plays once each time the app is opened, while the home screen loads underneath
@@ -423,7 +461,7 @@
       $('save').disabled = false;
     };
 
-    let shifts = [], bookings = [], records = [], isAgency = false;
+    let shifts = [], bookings = [], records = [], verified = null, isAgency = false;
     const fields = ['role', 'client_name', 'location', 'pay_rate', 'pay_frequency', 'job_type',
       'start_date', 'end_date', 'hours', 'places', 'requirements', 'duties', 'safety_risks', 'expenses'];
     const niceDate = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -437,8 +475,10 @@
       bookings = result.data || [];
       if (result.error) say("We couldn't load bookings. Has booking.sql been run?");
       $('shifts-title').textContent = agency ? 'Your shifts' : 'Available Shifts';
-      if (agency) $('score').textContent = shifts.length;
-      else await loadScore();
+      if (agency) {
+        $('score').textContent = shifts.length;
+        verified = (await db.rpc('booking_cards')).data;
+      } else await loadScore();
       drawShifts();
     }
 
@@ -615,6 +655,11 @@
         ? `${b.full_name}, booked\n${b.email}\n${b.postcode_area || ''} · ${(b.job_roles || []).join(', ')}`
         : `${b.full_name}, ${b.status}\nReason: ${b.reason}`);
       const button = (label, onclick) => row.append(actionButton(label, 'link', onclick));
+
+      if (b.status === 'booked' && verified) {
+        const cards = verified.filter(c => c.booking_id === b.id).map(c => c.kind);
+        row.append(el('div', '', cards.length ? `Verified: ${cards.join(', ')}` : 'No verified cards yet'));
+      }
 
       if (b.score) {
         row.append(el('div', '', `Reliability ${b.score.score}/100 · ${hasHistory(b.score) ? summary(b.score) : 'No history yet'}`));
@@ -811,6 +856,135 @@
       $('s-days-other').required = false;
     };
 
+    // ---- Cards and certificates ----
+    for (const name of qualifications.filter(q => q !== 'Own PPE')) $('d-kind').add(new Option(name));
+    const chooseExpiry = () => $('d-expires').required = $('d-kind').value.includes('CSCS');
+    $('d-kind').onchange = chooseExpiry;
+    chooseExpiry();
+
+    function stateLabel(d) {
+      if (d.status === 'rejected') return el('span', 'state bad', 'Not accepted');
+      if (d.status === 'pending') return el('span', 'state', 'Pending');
+      if (!d.expires_on) return el('span', 'state ok', 'Verified ✓');
+      const days = Math.round((new Date(d.expires_on) - new Date(today())) / 864e5);
+      return days < 0 ? el('span', 'state bad', 'Expired')
+        : days <= 30 ? el('span', 'state', 'Expiring soon') : el('span', 'state ok', 'Verified ✓');
+    }
+
+    // Fetches the file with the signed-in person's permission, so there's no link anyone else could use
+    async function viewFile(path) {
+      const { data, error } = await db.storage.from('documents').download(path);
+      if (error) return say("Couldn't open that file.");
+      const url = URL.createObjectURL(data);
+      let shown;
+      if (path.endsWith('.pdf')) {
+        shown = el('a', '', 'Open the PDF');
+        shown.href = url;
+        shown.download = 'document.pdf';
+        shown.style.cssText = 'display:block;margin-bottom:14px';
+      } else {
+        shown = el('img');
+        shown.src = url;
+        shown.alt = 'Uploaded card';
+      }
+      $('viewer-body').replaceChildren(shown);
+      $('viewer').onclose = () => URL.revokeObjectURL(url);
+      $('viewer').showModal();
+    }
+
+    async function loadDocuments() {
+      const { data, error } = await db.from('documents').select('*').eq('worker_id', userId).order('created_at');
+      $('upload').hidden = !!error;
+      if (error) return $('doc-list').replaceChildren(el('p', 'empty', "Uploads aren't switched on yet."));
+      fill('doc-list', data.map(d => {
+        const box = el('div', 'doc');
+        box.append(el('strong', '', d.kind), el('br'), stateLabel(d));
+        if (d.expires_on) box.append(el('div', 'how', `Expires ${new Date(d.expires_on + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`));
+        if (d.note) box.append(el('div', '', `Why: ${d.note}`));
+        box.append(actionButton('View', 'link', () => viewFile(d.file_path)),
+          actionButton('Delete', 'link', async () => {
+            if (!await ask(`Delete ${d.kind}?`, 'The photo will be removed.', 'Delete', false)) return;
+            // Record first, then the file: the database only allows that order
+            const gone = await db.from('documents').delete().eq('id', d.id);
+            if (!gone.error) await db.storage.from('documents').remove([d.file_path]);
+            await loadDocuments();
+            say(gone.error ? "Couldn't delete it. Please try again." : 'Deleted.');
+          }));
+        return box;
+      }), 'Nothing uploaded yet.');
+    }
+
+    // Shrinks photos before sending. This also removes hidden details such as where it was taken.
+    async function prepare(file) {
+      if (file.type === 'application/pdf') return file;
+      const picture = await createImageBitmap(file);
+      const scale = Math.min(1, 1600 / Math.max(picture.width, picture.height));
+      const canvas = el('canvas');
+      canvas.width = Math.round(picture.width * scale);
+      canvas.height = Math.round(picture.height * scale);
+      const paint = canvas.getContext('2d');
+      paint.fillStyle = '#fff';
+      paint.fillRect(0, 0, canvas.width, canvas.height);
+      paint.drawImage(picture, 0, 0, canvas.width, canvas.height);
+      return new Promise(done => canvas.toBlob(done, 'image/jpeg', .85));
+    }
+
+    $('upload').onsubmit = async event => {
+      event.preventDefault();
+      if ($('d-expires').value && $('d-expires').value < today()) return say('That card has expired.');
+      $('d-send').disabled = true;
+      const failed = text => { $('d-send').disabled = false; say(text); };
+      let blob;
+      try { blob = await prepare($('d-file').files[0]); }
+      catch { return failed("Couldn't read that file. Use a normal photo (JPG or PNG) or a PDF."); }
+      if (blob.size > 5 * 1024 * 1024) return failed('That file is too big. The limit is 5MB.');
+      const pdf = blob.type === 'application/pdf';
+      const path = `${userId}/${crypto.randomUUID()}.${pdf ? 'pdf' : 'jpg'}`;
+      const files = db.storage.from('documents');
+      const sent = await files.upload(path, blob, { contentType: blob.type });
+      if (sent.error) return failed("Upload didn't work. Please try again.");
+      const saved = await db.from('documents').insert({ kind: $('d-kind').value, file_path: path, expires_on: $('d-expires').value || null });
+      if (saved.error) { await files.remove([path]); return failed("Upload didn't work. Please try again."); }
+      $('upload').reset();
+      chooseExpiry();
+      $('d-send').disabled = false;
+      await loadDocuments();
+      if ($('tabs').querySelector('[data-screen=checks]')) await loadChecks();
+      say('Uploaded. It will show as Pending until it has been checked.');
+    };
+
+    // ---- The checker's screen ----
+    async function loadChecks() {
+      const { data, error } = await db.rpc('admin_documents');
+      if (error) return say("Couldn't load the card checks.");
+      const review = async (values, done) => {
+        const result = await db.rpc('review_document', values);
+        await loadChecks();
+        if (!isAgency) await loadDocuments();
+        say(result.error ? result.error.message : done);
+      };
+      fill('check-list', data.map(d => {
+        const box = el('div', 'doc');
+        const expiry = el('input');
+        expiry.type = 'date';
+        expiry.value = d.expires_on || '';
+        const label = el('label', '', 'Expiry date on the card');
+        label.append(expiry);
+        box.append(el('strong', '', `${d.full_name}: ${d.kind}`), el('br'), stateLabel(d), label,
+          actionButton('View', 'link', () => viewFile(d.file_path)));
+        if (d.status === 'pending') box.append(actionButton('Verify', 'link', async () => {
+          if (d.kind.includes('CSCS') && !expiry.value) return say('Enter the expiry date on the card.');
+          if (await ask(`Verify ${d.kind}?`, `Only do this if you have checked it really belongs to ${d.full_name}.`, 'Verify', false))
+            review({ p_id: d.id, p_ok: true, p_expires: expiry.value || null }, 'Verified.');
+        }));
+        box.append(actionButton('Reject', 'link', async () => {
+          const reason = await ask(`Reject ${d.kind}?`, `${d.full_name} will see your reason.`, 'Reject', true);
+          if (reason) review({ p_id: d.id, p_ok: false, p_note: reason }, 'Rejected.');
+        }));
+        return box;
+      }), 'Nothing waiting to be checked.');
+    }
+
     $('post').onsubmit = async event => {
       event.preventDefault();
       if ($('s-end_date').value < $('s-start_date').value) return say('The end date is before the start date.'), scrollTo(0, 0);
@@ -834,17 +1008,18 @@
     };
 
     // Bottom menu: [screen, label, icon]
-    const icons = { home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' };
+    const icons = { home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>', tick: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"/>' };
     let screens = [];
     function openTab(name) {
       screens.forEach(([screen]) => $(screen).hidden = screen !== name);
       [...$('tabs').children].forEach(button => button.setAttribute('aria-pressed', button.dataset.screen === name));
       scrollTo(0, 0);
     }
-    function setUpTabs(agency, approved) {
+    function setUpTabs(agency, approved, admin) {
       screens = !agency
         ? [['shifts', 'Home', 'home'], ['mine', 'My Shifts', 'cal'], ['messages', 'Messages', 'chat'], ['settings', 'Profile', 'user']]
         : [...(approved ? [['shifts', 'Home', 'home'], ['post', 'Post', 'plus']] : []), ['settings', 'Account', 'user']];
+      if (admin) screens.push(['checks', 'Checks', 'tick']);
       $('tabs').replaceChildren(...screens.map(([screen, label, picture]) => {
         const button = document.createElement('button');
         button.type = 'button';
