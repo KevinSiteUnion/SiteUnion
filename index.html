@@ -2,52 +2,73 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png?v=4">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#06b0ea">
   <meta name="apple-mobile-web-app-title" content="SiteUnion">
   <link rel="icon" href="icon-192.png?v=4">
   <title>SiteUnion</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <script>
+    // Someone who is already logged in has no use for this page: send them straight to the app.
+    // The login is kept by the app under this name. If the browser blocks storage, this page just shows.
+    try { if (localStorage.getItem('sb-uspkpccqkyuqxuzvdxcl-auth-token')) location.replace('app.html'); } catch (e) {}
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; }
-    body { font-family: Inter, system-ui, sans-serif; background: #fbfdff; color: #0c1d38; line-height: 1.5; }
-    .wrap { max-width: 640px; margin: 0 auto; padding: 0 20px; }
+    body { font-family: Inter, system-ui, sans-serif; background: #fbfdff; color: #0c1d38; line-height: 1.4; -webkit-text-size-adjust: 100%; }
+    .wrap { max-width: 480px; margin: 0 auto; padding: 0 18px; }
 
-    /* Yellow top area with the main message */
-    header { background: #06b0ea; padding: 24px 0 40px; }
-    .logo { font: 800 1.6rem Inter, sans-serif; }
-    h1 { font: 800 clamp(2.4rem, 11vw, 3.6rem)/1.05 Inter, sans-serif; margin: 40px 0 16px; }
-    header p { font-size: 1.1rem; }
+    /* Blue top with the slogan */
+    .top { background: #06b0ea; color: #fff; padding: calc(env(safe-area-inset-top) + 20px) 0 96px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.7rem; letter-spacing: -.03em; }
+    .logo img { width: 46px; height: 46px; border-radius: 12px; background: #fff; }
+    h1 { font-weight: 800; font-size: clamp(2.1rem, 10.5vw, 3rem); line-height: 1.05; letter-spacing: -.03em; margin: 30px 0 14px; }
+    .top p { font-weight: 600; font-size: 1.1rem; }
 
-    main { padding: 28px 0; }
-    section { background: #fff; border-radius: 16px; padding: 22px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.07); }
-    section.dark { background: #0c1d38; color: #fff; }
-    h2 { font: 800 1.8rem Inter, sans-serif; margin-bottom: 6px; }
-    .button { display: block; text-align: center; background: #0c1d38; color: #fff; text-decoration: none; font-weight: 600; padding: 15px; border-radius: 10px; margin-bottom: 14px; }
-    footer { padding: 0 0 32px; color: #666; font-size: .9rem; }
+    /* The three steps sit over the edge of the blue */
+    .how { background: #fff; border-radius: 24px; padding: 18px 18px 8px; margin: -70px 0 16px; box-shadow: 0 8px 28px rgba(12, 29, 56, .14); position: relative; }
+    .how h2 { font-size: .8rem; font-weight: 800; letter-spacing: .08em; color: #5c6b82; margin-bottom: 6px; }
+    .step { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid #eef3f9; font-size: 1.15rem; font-weight: 800; }
+    .step:last-child { border: 0; }
+    .step i { width: 38px; height: 38px; border-radius: 50%; background: #e3f5fd; color: #0a6fa8; display: grid; place-items: center; font-style: normal; font-weight: 800; flex: none; }
+    .step small { display: block; font-size: .88rem; font-weight: 600; color: #5c6b82; }
+
+    .button { display: block; text-align: center; background: #06b0ea; color: #fff; text-decoration: none; font-weight: 800; font-size: 1.2rem; padding: 18px; border-radius: 18px; margin-bottom: 12px; }
+    .button.dark { background: #0c1d38; }
+    .login { display: block; text-align: center; color: #0a86b5; font-weight: 800; font-size: 1.05rem; padding: 14px 0; text-decoration: none; }
+    footer { padding: 14px 0 32px; color: #5c6b82; font-size: .9rem; text-align: center; }
+    footer a { color: #0a86b5; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #0b1626; color: #e8eef6; }
+      .how { background: #14233a; box-shadow: none; } .how h2, .step small, footer { color: #a9b7ca; }
+      .step { border-color: #243750; } .step i { background: #14324b; color: #8fd6f7; }
+      .button.dark { background: #e8eef6; color: #0c1d38; } .login, footer a { color: #6fd0f5; }
+    }
   </style>
 </head>
 <body>
-  <header>
+  <div class="top">
     <div class="wrap">
-      <div class="logo"><img src="logo-main.png?v=2" alt="" width="60" height="60" style="border-radius:10px;vertical-align:middle;margin-right:8px;border:2px solid #fff">SiteUnion</div>
-      <h1>Stop chasing.<br>Start working.</h1>
-      <p>Finding work shouldn't be harder than doing the work.</p>
+      <div class="logo"><img src="logo-main.png?v=2" alt="">SiteUnion</div>
+      <h1>Finding work shouldn't be harder than doing the work.</h1>
+      <p>Book construction shifts in a few taps.</p>
     </div>
-  </header>
+  </div>
 
   <main class="wrap">
-    <a class="button" href="app.html">Log in or sign up</a>
-    <section>
-      <h2>For workers</h2>
-      <p>Find construction shifts in one place, without chasing agencies.</p>
+    <section class="how" aria-label="How it works">
+      <h2>HOW IT WORKS</h2>
+      <div class="step"><i>1</i><div>Make your profile<small>2 minutes</small></div></div>
+      <div class="step"><i>2</i><div>Tap a shift to book it<small>No waiting for a reply</small></div></div>
+      <div class="step"><i>3</i><div>Turn up and get paid</div></div>
     </section>
-    <section class="dark">
-      <h2>For agencies</h2>
-      <p>Post shifts and manage bookings without endless calls and messages.</p>
-    </section>
+
+    <a class="button" href="app.html?join=worker">I'm looking for work</a>
+    <a class="button dark" href="app.html?join=agency">I'm an agency</a>
+    <a class="login" href="app.html">I already have an account · Log in</a>
   </main>
 
   <footer class="wrap">We're still building. This is a test version.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>

@@ -362,6 +362,78 @@
     #pw { margin: 10px 0; }
     #hidden-note { margin: 0 0 14px; } #availability, #join, #team, #alerts { margin-top: 24px; } #history { margin: 14px 0; }
     #code-box { user-select: all; -webkit-user-select: all; }
+
+    /* ---- Profile, right to work, cards and days off ---- */
+    body.sub header, body.sub #tabs { display: none; }
+    .prompt { font-weight: 700; font-size: 1.05rem; margin: 6px 0 12px; }
+    .cardlinks { margin-top: 6px; } .cardlinks .link { margin-right: 18px; }
+    .subhead { display: flex; align-items: center; gap: 4px; margin: 0 0 8px -8px; padding-top: calc(env(safe-area-inset-top) + 12px); }
+    .subhead h2 { margin: 0; font-size: 1.4rem; overflow-wrap: anywhere; }
+    .subhead .arrow { background: none; color: var(--text); width: 46px; height: 46px; padding: 0; border-radius: 14px; display: grid; place-items: center; flex: none; }
+    .subhead .arrow .i { width: 28px; height: 28px; stroke-width: 2.4; }
+    .hint { display: block; font-weight: 500; font-size: .85rem; color: var(--muted); margin: 2px 0 6px; }
+    legend .hint { display: inline; margin-left: 6px; }
+    .pbtn { display: block; width: 100%; text-align: center; font-weight: 800; font-size: 1.1rem; border-radius: 18px; padding: 16px; margin: 10px 0; }
+    .pbtn.ghost { background: var(--chip); color: var(--chip-text); }
+    .pbtn.green { background: #1fae5b; }
+    .pbtn .i { width: 22px; height: 22px; vertical-align: -4px; margin-right: 8px; }
+    .pbtn:disabled { opacity: .55; }
+    .phero { display: flex; align-items: center; gap: 14px; background: var(--tint); border-radius: 24px; padding: 16px; margin-bottom: 12px; }
+    .phero .av { width: 64px; height: 64px; border-radius: 50%; background: var(--surface); color: var(--tint-text); display: grid; place-items: center; font-weight: 800; font-size: 1.4rem; flex: none; }
+    .phero .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .phero .nm b { display: block; font-size: 1.3rem; line-height: 1.2; }
+    .phero .nm small { display: block; font-weight: 600; font-size: .92rem; margin-top: 2px; }
+    button.sc { margin-left: auto; text-align: center; background: var(--surface); color: var(--text); border-radius: 16px; padding: 8px 12px; min-width: 66px; flex: none; }
+    button.sc b { display: block; font-size: 1.45rem; line-height: 1.2; color: var(--tint-text); }
+    button.sc small { display: block; font-size: .72rem; font-weight: 700; color: var(--muted); }
+    .pcard { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 22px; padding: 4px 16px; margin-bottom: 12px; overflow-wrap: anywhere; }
+    .prow { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line2); font-size: 1.05rem; font-weight: 700; width: 100%; text-align: left; background: none; color: var(--text); border-radius: 0; }
+    .prow:last-child { border-bottom: 0; }
+    .prow > div:not(.ic):not(.dot) { min-width: 0; }
+    .prow small { display: block; color: var(--muted); font-size: .84rem; font-weight: 600; }
+    .prow .v { margin-left: auto; font-weight: 800; text-align: right; max-width: 55%; }
+    .prow .go { margin-left: auto; color: var(--link); font-weight: 800; font-size: .95rem; flex: none; }
+    .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--tint-text); display: grid; place-items: center; flex: none; }
+    .ic .i { width: 22px; height: 22px; }
+    .dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 800; background: var(--chip); color: var(--chip-text); }
+    .dot .i { width: 18px; height: 18px; stroke-width: 2.6; }
+    .dot.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .dot.todo { background: var(--warn-bg); color: var(--warn-text); }
+    button.pcard { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; color: var(--text); font-weight: 700; padding: 14px 16px; }
+    button.pcard.hl { border: 2px solid #06b0ea; background: var(--tint); }
+    button.pcard .go { margin-left: auto; color: var(--link); font-weight: 800; flex: none; }
+    button.pcard small { display: block; color: var(--muted); font-weight: 600; font-size: .85rem; }
+    .tile { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 2px solid var(--line); border-radius: 20px; padding: 14px 16px; margin-bottom: 10px; font-size: 1.1rem; font-weight: 800; width: 100%; text-align: left; color: var(--text); }
+    .tile.sel { border-color: #06b0ea; background: var(--tint); }
+    .tile .ic { width: 46px; height: 46px; border-radius: 14px; }
+    .tile small { display: block; font-weight: 600; color: var(--muted); font-size: .85rem; margin-top: 2px; }
+    .tile .state { margin: 0 0 0 auto; flex: none; }
+    .tile.have { border-color: #7fd6a0; }
+    .tile.have .ic { background: var(--ok-bg); color: var(--ok-text); }
+    .pnote { background: var(--warn-bg); color: var(--warn-text); border-radius: 14px; padding: 11px 13px; font-size: .88rem; font-weight: 600; line-height: 1.4; margin: 10px 0; }
+    .pnote.blue { background: var(--tint); color: var(--tint-text); }
+    .pnote.bad { background: var(--bad-bg); color: var(--bad-text); }
+    .pbox { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 22px; padding: 16px; margin-bottom: 12px; overflow-wrap: anywhere; }
+    .pbox h3 { margin: 0 0 8px; }
+    .rphoto { height: 230px; border-radius: 16px; background: var(--chip); display: flex; align-items: center; justify-content: center; flex-direction: column; color: var(--muted); font-weight: 700; position: relative; overflow: hidden; margin: 10px 0; text-align: center; }
+    .rphoto img { width: 100%; height: 100%; object-fit: contain; background: #000; }
+    .rphoto .tag { position: absolute; top: 10px; left: 10px; background: #0c1d38; color: #fff; font-size: .72rem; font-weight: 800; border-radius: 8px; padding: 4px 9px; z-index: 1; }
+    .rphoto button { background: var(--surface); color: var(--text); border: 1.5px solid var(--line); }
+    .rphoto .ic { width: 64px; height: 64px; margin: 0 auto 10px; }
+    .cal { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 22px; padding: 12px; margin-bottom: 12px; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .cal-head b { font-size: 1.15rem; }
+    .cal-head button { background: none; color: var(--text); width: 46px; height: 42px; padding: 0; }
+    .cal-head button:disabled { opacity: .25; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-grid span { font-size: .8rem; font-weight: 700; color: var(--muted); padding: 6px 0; }
+    .cal-grid button { background: none; color: var(--text); padding: 0; height: 42px; border-radius: 50%; font-weight: 600; font-size: 1rem; }
+    .cal-grid button.today { box-shadow: inset 0 0 0 2px #06b0ea; }
+    .cal-grid button.off { background: #e03a2f; color: #fff; font-weight: 800; }
+    .cal-grid button:disabled { color: var(--muted2); opacity: .4; }
+    .linkrow { text-align: center; margin: 6px 0 14px; }
+    .prow .lab { flex: none; white-space: nowrap; }
+    @media (max-width: 350px) { .phero { gap: 10px; padding: 14px 12px; } .phero .av { width: 52px; height: 52px; font-size: 1.15rem; } .phero .nm b { font-size: 1.15rem; } }
   </style>
 </head>
 <body>
@@ -489,19 +561,7 @@
 
       <div id="mine" hidden>
         <div id="offers" hidden><h2>Offers for you</h2><div id="offer-list"></div></div>
-        <h2>My Shifts</h2><div id="my-list"></div>
-        <div id="availability" hidden>
-          <h2>Days you can't work</h2>
-          <p class="how">An agency you book with sees these only if they clash with its shift.</p>
-          <div id="off-list"></div>
-          <form id="off">
-            <div class="times">
-              <label>From <input id="off-from" type="date" required></label>
-              <label>To <input id="off-to" type="date" required></label>
-            </div>
-            <button>Add days off</button>
-          </form>
-        </div>
+        <h2>My Shifts</h2><div id="off-card"></div><div id="my-list"></div>
       </div>
       <div id="messages" hidden>
         <h2>Messages</h2>
@@ -582,8 +642,65 @@
 
       <!-- A worker's profile, for the agency they are booked with -->
       <div id="wprofile" hidden>
-        <div class="row"><button type="button" class="link" id="wprofile-back">← Back</button></div>
+        <div class="subhead"><button type="button" class="arrow" id="wprofile-back" aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="wprofile-title">Worker</h2></div>
         <div id="wprofile-body"></div>
+      </div>
+
+      <!-- Worker screens, opened from Profile and My Shifts. Back goes to where you were. -->
+      <div id="s-details" hidden>
+        <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>My details</h2></div>
+        <form id="profile">
+          <label>Where do you live? <span class="hint">First half of your postcode, for example RM10</span>
+            <input id="area" placeholder="RM10" maxlength="4" pattern="[A-Za-z]{1,2}[0-9][A-Za-z0-9]?" required></label>
+          <label>How far will you travel? <span class="hint">In miles</span>
+            <input id="miles" type="number" inputmode="numeric" min="1" max="200" required></label>
+          <fieldset>
+            <legend>What work do you do? <span class="hint">Tick all that fit</span></legend>
+            <label><input type="checkbox" name="role" value="Labourer"> Labourer</label>
+            <label><input type="checkbox" name="role" value="Banksman"> Banksman</label>
+            <label><input type="checkbox" name="role" value="Traffic marshal"> Traffic marshal</label>
+            <label><input type="checkbox" name="role" value="Skilled trade"> Skilled trade</label>
+            <label><input type="checkbox" name="role" value="Plant operator"> Plant operator</label>
+            <label><input type="checkbox" name="role" value="Supervisor"> Supervisor</label>
+            <label><input type="checkbox" name="role" value="Site manager"> Site manager</label>
+          </fieldset>
+          <label>Lowest pay you will take <span class="hint">£ per hour. You can leave this empty.</span>
+            <input id="rate" type="number" inputmode="decimal" min="0" max="200" step="0.01"></label>
+          <button id="save" class="pbtn">Save</button>
+        </form>
+      </div>
+
+      <div id="s-rtw" hidden>
+        <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Right to work</h2></div>
+        <div id="rtw-body"></div>
+        <input id="rtw-file" type="file" accept="image/*" hidden>
+      </div>
+
+      <div id="s-cards" hidden>
+        <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>My cards</h2></div>
+        <div id="doc-list"></div>
+        <div id="add-card" hidden>
+          <h3 id="add-title">Add a card</h3>
+          <div id="card-tiles"></div>
+          <form id="upload" hidden>
+            <strong id="d-title"></strong>
+            <label id="d-kind-label">Which one? <select id="d-kind"></select></label>
+            <p class="how" style="margin-bottom:8px">Expiry date on the card. If it only shows a month and year, leave Day empty.</p>
+            <div id="d-expiry"></div>
+            <label>Photo or PDF <input id="d-file" type="file" accept="image/*,application/pdf" required></label>
+            <button id="d-send" class="pbtn">Upload for checking</button>
+            <button id="d-cancel" class="pbtn ghost" type="button">Cancel</button>
+          </form>
+          <p class="pnote blue">Right to work has its own place, so don't add a passport or other ID here.</p>
+        </div>
+      </div>
+
+      <div id="s-off" hidden>
+        <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Days I can't work</h2></div>
+        <p class="how" id="off-how">Tap the days you can't work. Agencies only see these if they clash with their shift.</p>
+        <div class="cal" id="cal"></div>
+        <p class="pnote" id="off-note">Red days: you can't work. Tap a red day again to remove it.</p>
+        <button id="off-save" class="pbtn" type="button">Save</button>
       </div>
 
       <!-- Opened by the cog at the top -->
@@ -631,51 +748,7 @@
       </div>
 
       <!-- Worker profile, only shown to workers -->
-      <h2 id="profile-title">Your profile</h2>
-      <form id="profile" hidden>
-        <label>First half of your postcode <input id="area" placeholder="e.g. RM10" maxlength="4" pattern="[A-Za-z]{1,2}[0-9][A-Za-z0-9]?" required></label>
-        <label>How far will you travel? (miles) <input id="miles" type="number" inputmode="numeric" min="1" max="200" required></label>
-        <fieldset>
-          <legend>Job roles</legend>
-          <label><input type="checkbox" name="role" value="Labourer"> Labourer</label>
-          <label><input type="checkbox" name="role" value="Banksman"> Banksman</label>
-          <label><input type="checkbox" name="role" value="Traffic marshal"> Traffic marshal</label>
-          <label><input type="checkbox" name="role" value="Skilled trade"> Skilled trade</label>
-          <label><input type="checkbox" name="role" value="Plant operator"> Plant operator</label>
-          <label><input type="checkbox" name="role" value="Supervisor"> Supervisor</label>
-          <label><input type="checkbox" name="role" value="Site manager"> Site manager</label>
-        </fieldset>
-        <label>Minimum hourly rate, £ (optional) <input id="rate" type="number" inputmode="decimal" min="0" max="200" step="0.01"></label>
-        <button id="save">Save profile</button>
-      </form>
-        <p id="how-score" class="how">Your Reliability Score starts at 100. A completed shift adds 5 (up to 100). Cancelling the day before or later takes off 10. Not turning up takes off 15. Approved emergencies and agency cancellations never count.</p>
-
-        <!-- Right to work, only shown to workers -->
-        <div id="rtw" hidden>
-          <h2>Right to work</h2>
-          <p class="how">By law this must be checked before you start. Don't upload your passport here. The agency will ask to see it, or ask for your Home Office share code.</p>
-          <div id="rtw-state"></div>
-          <form id="rtw-form">
-            <label>How will you prove it? <select id="rtw-kind"><option>British or Irish passport</option><option>Home Office share code</option><option>Other documents</option></select></label>
-            <label class="tick"><input type="checkbox" id="rtw-yes" required> I have the right to work in the UK</label>
-            <button>Confirm</button>
-          </form>
-        </div>
-
-        <!-- Cards and certificates, only shown to workers -->
-        <div id="cards" hidden>
-          <h2>Cards and certificates</h2>
-          <p class="how">SiteUnion checks each one. Agencies you book with see that it's verified, not your photo. Only add work cards and certificates, never a passport or other ID. This is a test version, so use made-up cards.</p>
-          <div id="doc-list"></div>
-          <form id="upload">
-            <label>What is it? <select id="d-kind"></select></label>
-            <p class="how" style="margin-bottom:8px">Expiry date on the card. If it only shows a month and year, leave Day empty.</p>
-            <div id="d-expiry"></div>
-            <label>Photo or PDF <input id="d-file" type="file" accept="image/*,application/pdf" required></label>
-            <button id="d-send">Upload for checking</button>
-          </form>
-        </div>
-
+      <div id="wprof" hidden></div>
 
         <!-- For a colleague who has been given a team code -->
         <div id="join" hidden>
@@ -814,10 +887,14 @@
       $('auth').hidden = !!session;
       $('account').hidden = !session || recovering;
       $('reset').hidden = !session || !recovering;
-      ['profile', 'post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'cards', 'rtw',
-        'availability', 'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'code-box'].forEach(id => $(id).hidden = true);
+      ['post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'wprof', 's-details', 's-rtw', 's-cards', 's-off',
+        'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'code-box'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
-      ['team-list', 'history-list', 'off-list'].forEach(id => $(id).replaceChildren());
+      ['team-list', 'history-list', 'wprof', 'off-card', 'rtw-body', 'doc-list', 'cal'].forEach(id => $(id).replaceChildren());
+      document.body.classList.remove('sub');
+      myName = ''; wp = null; myRel = null; workerMode = false; scoreOpen = false; docs = []; docsReady = false; declared = null; photosReady = false;
+      rtwViews = []; rtwKind = ''; rtwPending = null; rtwChange = false; rtwShown = null; rtwReady = false;
+      offSet = new Set(); offIds = []; offSaved = ''; offReady = false; calMonth = null;
       unavailable = [];
       clashes = [];
       chats = []; unread = 0; messagesReady = false; openWith = null; navStack = []; profileFor = null; shownKey = null; chatData = null; pendingMsgs = []; sending = false; chatFilter = 'All';
@@ -832,7 +909,6 @@
       waiting = rtwDue = 0;
       rtwMissing = false;
       rtw = [];
-      $('rtw-form').reset();
       refreshBadges();
       showNotes(false);
       if (!session || recovering) return;
@@ -861,11 +937,12 @@
       $('score-label').textContent = agency ? 'Your shifts' : 'Reliability Score';
       $('score').textContent = '–';
       $('score-note').textContent = '';
-      $('how-score').hidden = agency;
+      myName = data.full_name;
+      workerMode = !agency;
       $('details').textContent = !agency ? ''
         : !approved ? 'Your agency account is waiting for approval.' + (team ? ' Joining a colleague? Enter their code under Account.' : '')
         : team && !team.owner ? `Staff at ${team.name}` : '';
-      $('worker-tools').hidden = $('see-all').hidden = $('profile-title').hidden = agency;
+      $('worker-tools').hidden = $('see-all').hidden = agency;
       if (!agency) await loadProfile(session.user.id);
       if (!agency) await loadAvailability();
       isAgency = agency;
@@ -879,7 +956,6 @@
       $('signed-in').textContent = `Signed in as ${session.user.email}`;
       isAdmin = admin;
       $('checks').hidden = !admin;
-      $('cards').hidden = agency;
       if (!agency) await loadDocuments();
       if (admin) await loadChecks();
       $('join').hidden = !team || approved;
@@ -887,6 +963,7 @@
       if (team && approved) await loadTeam(team.owner);
       $('delete-account').hidden = !!(await db.rpc('delete_blocker')).error;
       loadAlerts(); // not awaited: it mustn't hold up the rest of the screen
+      drawWProf(); drawOffCard();
       refreshBadges();
     }
 
@@ -904,8 +981,40 @@
 
     let userId;
     const roleBoxes = () => [...document.querySelectorAll('[name=role]')];
+    let myName = '', wp = null, myRel = null, workerMode = false, scoreOpen = false;
 
-    // Fills the profile form with what was saved before
+    // Small pictures used on the worker screens
+    const paths = {
+      pin: '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+      car: '<path d="M3 13l2-6h14l2 6v5h-3v-2H6v2H3zM3 13h18"/>',
+      tool: '<path d="M14 6l4 4M4 20l9-9M12 4l8 8-3 3-8-8z"/>',
+      pound: '<circle cx="12" cy="12" r="9"/><path d="M14.500 8.500a3 3 0 0 0-5 1.500v3.500M8 13.500h6M8 16.500h7"/>',
+      check: '<path d="M5 12l5 5L20 7"/>',
+      passport: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.500"/><path d="M8.500 16.500h7"/>',
+      code: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 6l-3 12"/>',
+      file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+      card: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M3 10h18M7 15h4"/>',
+      hat: '<path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 6v4"/>',
+      shield: '<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+      cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>',
+      camera: '<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.500" r="3.500"/>',
+      pencil: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
+      lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+    };
+    const ico = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
+    const icon = (name, cls = 'ic') => { const box = el('span', cls); box.innerHTML = ico(name); return box; };
+    const money = n => `£${Number(n) % 1 ? Number(n).toFixed(2) : Number(n)}`;
+    // A button with a picture and words, used for steps and the like
+    function bigButton(label, picture, cls, onclick) {
+      const button = el('button', `pbtn ${cls || ''}`.trim());
+      button.type = 'button';
+      if (picture) button.insertAdjacentHTML('afterbegin', ico(picture));
+      button.append(label);
+      button.onclick = onclick;
+      return button;
+    }
+
+    // Fills the details form with what was saved before
     async function loadProfile(id) {
       userId = id;
       $('profile').reset();
@@ -913,6 +1022,8 @@
       // Keep saving switched off if loading failed, so saved details can't be overwritten with blanks
       $('save').disabled = !!error;
       if (error) return say("We couldn't load your worker profile. Has profile.sql been run?");
+      wp = data || null;
+      drawWProf();
       if (!data) return;
       $('area').value = data.postcode_area;
       $('miles').value = data.travel_miles;
@@ -932,10 +1043,90 @@
         job_roles: roles,
         min_rate: $('rate').value === '' ? null : Number($('rate').value)
       });
-      say(error ? "Couldn't save your profile. Please try again." : 'Profile saved.');
-      scrollTo(0, 0);
       $('save').disabled = false;
+      if (error) return say("Couldn't save your details. Please try again."), scrollTo(0, 0);
+      await loadProfile(userId);
+      goBack();
+      say('Saved.');
     };
+
+    // ---- The Profile tab: everything in one clear picture ----
+    const SCORE_TEXT = 'Your Reliability Score starts at 100. A completed shift adds 5 (up to 100). Cancelling the day before or later takes off 10. Not turning up takes off 15. Approved emergencies and agency cancellations never count.';
+    // One line in a list. With onclick it is a button.
+    function stepRow(dot, title, sub, go, onclick) {
+      const row = el(onclick ? 'button' : 'div', 'prow');
+      if (onclick) row.type = 'button', row.onclick = onclick;
+      const mark = el('span', `dot ${dot.cls || ''}`.trim());
+      if (dot.icon) mark.innerHTML = ico(dot.icon); else mark.textContent = dot.text || '';
+      const words = el('div');
+      words.append(title);
+      if (sub) words.append(el('small', '', sub));
+      row.append(mark, words);
+      if (go) row.append(el('span', 'go', go));
+      return row;
+    }
+    function drawWProf() {
+      const box = $('wprof');
+      box.hidden = !workerMode;
+      if (!workerMode) return;
+      const first = myName.split(' ')[0];
+      const nVerified = docs.filter(d => d.status === 'verified').length;
+      const nPending = docs.filter(d => d.status === 'pending').length;
+      const finished = !!wp && !!declared;
+      const parts = [];
+
+      const hero = el('div', 'phero');
+      const who = el('div', 'nm');
+      if (finished) who.append(el('b', '', myName), el('small', '', wp.job_roles.slice(0, 2).join(', ') + (wp.job_roles.length > 2 ? ` +${wp.job_roles.length - 2}` : '')));
+      else who.append(el('b', '', `Welcome, ${first}`), el('small', '', "Let's get you ready for work"));
+      hero.append(el('div', 'av', initials(myName)), who);
+      if (finished) {
+        const score = actionButton('', 'sc', () => { scoreOpen = !scoreOpen; drawWProf(); });
+        score.append(el('b', '', myRel ? String(myRel.score) : '–'), el('small', '', 'Score'));
+        score.setAttribute('aria-label', 'Reliability Score. Tap to see how it works.');
+        hero.append(score);
+      }
+      parts.push(hero);
+      if (scoreOpen) parts.push(el('p', 'pnote blue', SCORE_TEXT));
+
+      const cardsSub = nVerified ? `${nVerified} checked${nPending ? `, ${nPending} waiting` : ''}` : nPending ? `${nPending} waiting to be checked` : 'None added yet';
+      const rtwSub = !declared ? 'Not added yet' : declared.problem ? 'Needs a new photo' : declared.photo_path ? 'Photo added' : 'You said yes, no photo';
+      if (finished) {
+        const list = el('div', 'pcard');
+        const row = (picture, title, sub, value) => {
+          const r = el('div', 'prow');
+          const words = el('div', 'lab');
+          words.append(title);
+          if (sub) words.append(el('small', '', sub));
+          r.append(icon(picture), words, el('span', 'v', value));
+          return r;
+        };
+        list.append(row('pin', 'Where I live', 'Postcode area', wp.postcode_area),
+          row('car', 'I will travel', 'From home', `${wp.travel_miles} miles`),
+          row('tool', 'My jobs', '', wp.job_roles.join(', ')),
+          row('pound', 'Lowest pay', 'Per hour', wp.min_rate == null ? 'Any' : money(wp.min_rate)));
+        parts.push(list, bigButton('Change my details', 'pencil', 'ghost', () => go('s-details')));
+        const checklist = el('div', 'pcard');
+        checklist.append(stepRow({ cls: 'ok', icon: 'check' }, 'My details'));
+        if (docsReady) checklist.append(stepRow(nVerified ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '+' }, 'My cards', cardsSub, 'Open', () => go('s-cards')));
+        if (rtwReady) checklist.append(stepRow(declared && !declared.problem ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '!' }, 'Right to work', rtwSub, 'Open', () => go('s-rtw')));
+        if (offReady) checklist.append(stepRow({ icon: 'cal' }, "Days I can't work", offSet.size ? `${plural(offSet.size, 'day')} added` : 'None added', 'Open', () => go('s-off')));
+        parts.push(checklist);
+        parts.push(actionButton('How my score works', 'link', () => { scoreOpen = !scoreOpen; drawWProf(); }));
+      } else {
+        const steps = el('div', 'pcard');
+        steps.append(stepRow(wp ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '1' }, '1. My details', wp ? 'Done' : 'Where you live, your work, your pay', '', () => go('s-details')));
+        if (rtwReady) steps.append(stepRow(declared ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '2' }, '2. Right to work', declared ? 'Done' : 'Needed before your first day', '', () => go('s-rtw')));
+        if (docsReady) steps.append(stepRow(nVerified ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '3' }, '3. My cards', nVerified ? cardsSub : 'CSCS card, tickets', '', () => go('s-cards')));
+        parts.push(steps);
+        const next = !wp ? ['Next: add my details', 's-details'] : ['Next: add my right to work', 's-rtw'];
+        parts.push(bigButton(next[0], '', '', () => go(next[1])));
+        const note = el('p', 'pnote blue');
+        note.append('Your Reliability Score is ', el('b', '', String(myRel ? myRel.score : 100)), ". It goes up when you turn up and down if you don't.");
+        parts.push(note);
+      }
+      box.replaceChildren(...parts);
+    }
 
     let shifts = [], bookings = [], records = [], verified = null, rtw = [], declared = null, isAgency = false;
     let saved = [], sent = [], offersIn = [], proposalsReady = false, offerTo = null, offerBack = null, savedFilter = 'All';
@@ -963,6 +1154,7 @@
         await loadScore();
         await loadRtw();
         await loadHidden();
+        drawWProf();
       }
       drawShifts();
       refreshBadges();
@@ -978,6 +1170,7 @@
       records = mine.data || [];
       const { data: r, error } = await db.rpc('my_reliability');
       if (error || !r) return;
+      myRel = r;
       $('score').textContent = `${r.score}/100`;
       $('score-note').textContent = !hasHistory(r) ? 'No history yet'
         : `${r.completed} done · ${r.no_shows + r.late_cancels} missed`;
@@ -1401,37 +1594,164 @@
       rtwDue = due.size;
     }
 
+    let photosReady = false, rtwViews = [], rtwKind = '', rtwPending = null, rtwChange = false, rtwShown = null;
+    const RTW = [
+      { key: 'British or Irish passport', title: 'Passport', sub: 'British or Irish', picture: 'passport' },
+      { key: 'Home Office share code', title: 'Share code', sub: 'From the Home Office', picture: 'code' },
+      { key: 'Other documents', title: 'Other', sub: 'Another document', picture: 'file' }];
+    const rtwTitle = key => (RTW.find(k => k.key === key) || { title: 'Document' }).title;
+
     async function loadRtw() {
       const mine = await db.from('rtw_declarations').select('*');
       const checks = await db.from('rtw_checks').select('*');
+      const views = await db.rpc('my_rtw_views');
       rtwReady = !mine.error;
+      // Stays false until rtw_photos.sql has been run
+      photosReady = !views.error && Array.isArray(views.data);
+      rtwViews = photosReady ? views.data : [];
       declared = mine.data?.[0] || null;
+      if (declared && !rtwKind) rtwKind = declared.proof;
       rtw = checks.data || [];
       rtwMissing = rtwReady && !declared;
-      drawRtw();
+      drawRtwScreen();
+      drawWProf();
     }
 
-    function drawRtw() {
-      $('rtw').hidden = !rtwReady;
-      if (!rtwReady) return;
-      const state = $('rtw-state');
-      state.replaceChildren();
-      $('rtw-form').hidden = !!declared;
-      if (!declared) return;
-      state.append(el('span', 'state ok', 'You confirmed it ✓'), el('div', 'how', `Proof: ${declared.proof}`),
-        actionButton('Change', 'link', () => { $('rtw-kind').value = declared.proof; $('rtw-form').hidden = false; }));
+    function privacyNote() {
+      const note = el('p', 'pnote blue');
+      note.append(el('b', '', 'Private. '), photosReady
+        ? 'Only agencies you are booked with can see it. You can delete it any time.'
+        : 'Agencies you book with will ask to see it. Never add it anywhere else.');
+      return note;
     }
 
-    $('rtw-form').onsubmit = async event => {
-      event.preventDefault();
-      const { error } = await db.rpc('declare_right_to_work', { p_proof: $('rtw-kind').value });
+    function drawRtwScreen() {
+      const body = $('rtw-body');
+      if (!workerMode) return;
+      if (!rtwReady) return body.replaceChildren(el('p', 'empty', "This part isn't switched on yet."));
+      const parts = [];
+      const hasPhoto = !!(declared && declared.photo_path);
+
+      if (hasPhoto && !rtwChange && !rtwPending) {
+        if (declared.problem) parts.push(el('p', 'pnote bad', `${declared.problem_by} says: ${declared.problem}. Please add a new photo.`));
+        const card = el('div', 'pbox');
+        card.append(el('h3', '', 'Right to work'), el('span', 'state ok', 'Photo added ✓'),
+          el('div', 'how', `${rtwTitle(declared.proof)}, added ${shortDate(declared.photo_at.slice(0, 10))}`));
+        const photo = el('div', 'rphoto');
+        if (rtwShown) { const img = el('img'); img.src = rtwShown; img.alt = 'Your right to work photo'; photo.append(img); }
+        else {
+          photo.append(el('span', 'tag', rtwTitle(declared.proof)));
+          const inner = el('div');
+          inner.append(icon(RTW.find(k => k.key === declared.proof)?.picture || 'file'), actionButton('Show my photo', '', showOwnRtw));
+          photo.append(inner);
+        }
+        card.append(photo,
+          bigButton('Take a new photo', 'camera', '', () => { rtwChange = true; rtwPending = null; drawRtwScreen(); }),
+          bigButton('Delete my photo', '', 'ghost', deleteRtwPhoto));
+        parts.push(card);
+        const looked = el('div', 'pbox');
+        looked.append(el('h3', '', 'Who has looked'));
+        if (!rtwViews.length) looked.append(el('div', 'how', 'No agency has opened it yet.'));
+        else looked.append(...rtwViews.slice(0, 6).map(v => el('div', 'how', `${v.agency}, ${new Date(v.viewed_at).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`)));
+        parts.push(looked, privacyNote());
+        return $('rtw-body').replaceChildren(...parts);
+      }
+
+      if (declared && !hasPhoto && !rtwPending) {
+        parts.push(el('span', 'state ok', 'You said you have the right to work ✓'),
+          el('p', 'pnote blue', photosReady ? "Add a photo so agencies don't have to ask you again." : 'Agencies you book with will ask to see your documents.'));
+      }
+      parts.push(el('p', 'prompt', 'What can you show?'));
+      for (const k of RTW) {
+        const tile = el('button', k.key === rtwKind ? 'tile sel' : 'tile');
+        tile.type = 'button';
+        const words = el('div');
+        words.append(k.title, el('small', '', k.sub));
+        tile.append(icon(k.picture), words);
+        tile.onclick = () => { rtwKind = k.key; drawRtwScreen(); };
+        parts.push(tile);
+      }
+      if (rtwPending) {
+        const photo = el('div', 'rphoto');
+        const img = el('img');
+        img.src = rtwPending.url;
+        img.alt = 'The photo you chose';
+        photo.append(img);
+        parts.push(photo, bigButton('Save my photo', 'check', '', saveRtwPhoto), bigButton('Choose another photo', '', 'ghost', () => $('rtw-file').click()));
+      } else if (photosReady) {
+        parts.push(bigButton('Take a photo', 'camera', '', () => {
+          if (!rtwKind) return say('Tap what you can show first.');
+          $('rtw-file').click();
+        }));
+        if (!declared) parts.push(el('div', 'linkrow')), parts[parts.length - 1].append(actionButton("I'd rather not add a photo", 'link', () => declareOnly()));
+      } else {
+        parts.push(bigButton('I have the right to work in the UK', 'check', '', () => declareOnly()));
+      }
+      if (rtwChange || rtwPending) parts.push(bigButton('Cancel', '', 'ghost', () => {
+        if (rtwPending) URL.revokeObjectURL(rtwPending.url);
+        rtwPending = null; rtwChange = false; drawRtwScreen();
+      }));
+      parts.push(privacyNote());
+      $('rtw-body').replaceChildren(...parts);
+    }
+
+    async function declareOnly() {
+      if (!rtwKind) return say('Tap what you can show first.');
+      const { error } = await db.rpc('declare_right_to_work', { p_proof: rtwKind });
       if (error) return say("Couldn't save that. Please try again.");
-      $('rtw-form').reset();
       await loadShifts(false);
+      goBack();
       say('Saved. You can now join shifts.');
+    }
+
+    $('rtw-file').onchange = async () => {
+      const file = $('rtw-file').files[0];
+      $('rtw-file').value = '';
+      if (!file) return;
+      if (!file.type.startsWith('image/')) return say('Please use a photo.');
+      let blob;
+      try { blob = await prepare(file); } catch { return say("Couldn't read that photo. Please try a normal photo."); }
+      if (blob.size > 5 * 1024 * 1024) return say('That photo is too big. The limit is 5MB.');
+      if (rtwPending) URL.revokeObjectURL(rtwPending.url);
+      rtwPending = { blob, url: URL.createObjectURL(blob) };
+      drawRtwScreen();
     };
 
-    // The agency's part of one person's row
+    async function saveRtwPhoto() {
+      if (!rtwPending || !rtwKind) return;
+      const path = `${userId}/${crypto.randomUUID()}.jpg`;
+      const files = db.storage.from('rtw-photos');
+      const sent = await files.upload(path, rtwPending.blob, { contentType: 'image/jpeg' });
+      if (sent.error) return say("Upload didn't work. Please try again.");
+      const { data: old, error } = await db.rpc('save_rtw', { p_proof: rtwKind, p_path: path });
+      if (error) { await files.remove([path]); return say("Couldn't save your photo. Please try again."); }
+      if (old) await files.remove([old]);
+      URL.revokeObjectURL(rtwPending.url);
+      rtwPending = null; rtwChange = false; rtwShown = null;
+      await loadShifts(false);
+      say('Saved. Agencies you are booked with can now see it.');
+    }
+
+    async function showOwnRtw() {
+      const { data, error } = await db.storage.from('rtw-photos').download(declared.photo_path);
+      if (error) return say("Couldn't open your photo.");
+      if (rtwShown) URL.revokeObjectURL(rtwShown);
+      rtwShown = URL.createObjectURL(data);
+      drawRtwScreen();
+    }
+
+    async function deleteRtwPhoto() {
+      if (!await ask('Delete your photo?', 'It will be removed for good. You can add a new one any time.', 'Delete', false)) return;
+      const { data: old, error } = await db.rpc('remove_rtw_photo');
+      if (error) return say("Couldn't delete it. Please try again.");
+      if (old) await db.storage.from('rtw-photos').remove([old]);
+      if (rtwShown) URL.revokeObjectURL(rtwShown);
+      rtwShown = null;
+      await loadShifts(false);
+      say('Deleted.');
+    }
+
+    // The agency's part of one person's row. The checking itself happens on the worker's profile.
     function rtwPanel(b) {
       const check = rtw.find(c => c.booking_id === b.id);
       if (!check) return null;
@@ -1439,28 +1759,11 @@
       const panel = el('div', state === 'ok' ? 'rtw' : 'rtw rtw-due');
       panel.append(rtwBadge(state));
       if (check.checked_on) panel.append(el('div', 'how', `${check.method}, ${shortDate(check.checked_on)}${check.recheck_on ? `. Check again by ${shortDate(check.recheck_on)}` : ''}`));
-      else if (check.proof) panel.append(el('div', 'how', `They plan to show: ${check.proof}`));
-
-      const form = el('details');
-      const method = el('select');
-      for (const name of ['Original documents', 'Home Office share code', 'Approved digital check']) method.add(new Option(name));
-      if (check.proof === 'Home Office share code') method.value = 'Home Office share code';
-      const methodLabel = el('label', '', 'How did you check?');
-      methodLabel.append(method);
-      const again = el('input');
-      again.type = 'date';
-      const againLabel = el('label', '', 'Check again on (only if their permission runs out)');
-      againLabel.append(again);
-      form.append(el('summary', '', check.checked_on ? 'Update the check' : 'Record the check'), methodLabel, againLabel,
-        actionButton('I have checked this person', '', async () => {
-          if (!await ask(`Record a check for ${b.full_name}?`, 'Only confirm if you have done the official right to work check and kept your own copy.', 'Confirm', false)) return;
-          act('mark_right_to_work', { p_booking: b.id, p_method: method.value, p_recheck: again.value || null }, 'Right to work recorded.');
-        }));
-      if (check.checked_on) form.append(actionButton('Remove this check', 'link', async () => {
-        if (await ask('Remove this check?', 'Use this if it was recorded by mistake.', 'Remove', false))
-          act('remove_right_to_work', { p_booking: b.id }, 'Check removed.');
+      else if (check.proof) panel.append(el('div', 'how', `They plan to show: ${check.proof}${check.has_photo ? ' (photo added)' : ''}`));
+      panel.append(actionButton(state === 'ok' ? 'See the check' : 'Check right to work', 'link', () => {
+        const s = shifts.find(x => x.id === b.shift_id);
+        if (s) openProfile(s, b);
       }));
-      panel.append(form);
       return panel;
     }
 
@@ -1505,13 +1808,52 @@
       return d === lastDay(y, m) ? new Date(date + 'T12:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : shortDate(date);
     };
 
-    for (const name of qualifications.filter(q => q !== 'Own PPE')) $('d-kind').add(new Option(name));
     const newExpiry = expiryPicker();
     $('d-expiry').append(newExpiry.box);
     const chooseExpiry = () => newExpiry.month.required = newExpiry.year.required = $('d-kind').value.includes('CSCS');
     $('d-kind').onchange = chooseExpiry;
-    chooseExpiry();
 
+    // Three big choices, then one small form
+    const BANKSMAN = 'Traffic Marshal / Banksman';
+    const cardTypes = () => [
+      { title: 'CSCS card', picture: 'card', list: qualifications.filter(q => q.includes('CSCS card')), ask: 'Which colour?' },
+      { title: 'Banksman / Marshal ticket', picture: 'hat', list: [BANKSMAN] },
+      { title: 'Other ticket', picture: 'shield', list: qualifications.filter(q => !q.includes('CSCS card') && q !== BANKSMAN && q !== 'Own PPE'), ask: 'Which ticket?' }];
+    function drawCardTiles() {
+      $('card-tiles').replaceChildren(...cardTypes().map(type => {
+        const tile = el('button', 'tile');
+        tile.type = 'button';
+        tile.append(icon(type.picture), type.title);
+        tile.onclick = () => openAdd(type);
+        return tile;
+      }));
+    }
+    function openAdd(type) {
+      $('d-kind').replaceChildren(...type.list.map(name => new Option(name)));
+      $('d-kind-label').hidden = type.list.length === 1;
+      $('d-kind-label').firstChild.textContent = `${type.ask || ''} `;
+      $('d-title').textContent = type.list.length === 1 ? type.list[0] : type.title;
+      chooseExpiry();
+      $('upload').hidden = $('add-title').hidden = false;
+      $('card-tiles').hidden = true;
+      $('add-title').textContent = 'Add a card';
+      $('upload').scrollIntoView({ block: 'nearest' });
+    }
+    function closeAdd() {
+      $('upload').reset();
+      newExpiry.month.value = newExpiry.year.value = '';
+      $('upload').hidden = true;
+      $('card-tiles').hidden = false;
+    }
+    $('d-cancel').onclick = closeAdd;
+    drawCardTiles();
+
+    function cardPill(d) {
+      if (d.status === 'rejected') return el('span', 'state bad', 'Not accepted');
+      if (d.status === 'pending') return el('span', 'state', 'Waiting');
+      if (d.expires_on && d.expires_on < today()) return el('span', 'state bad', 'Expired');
+      return el('span', 'state ok', 'Checked');
+    }
     function stateLabel(d) {
       if (d.status === 'rejected') return el('span', 'state bad', 'Not accepted');
       if (d.status === 'pending') return el('span', 'state', 'Pending');
@@ -1522,8 +1864,8 @@
     }
 
     // Fetches the file with the signed-in person's permission, so there's no link anyone else could use
-    async function viewFile(path) {
-      const { data, error } = await db.storage.from('documents').download(path);
+    async function viewFile(path, bucket = 'documents') {
+      const { data, error } = await db.storage.from(bucket).download(path);
       if (error) return say("Couldn't open that file.");
       const url = URL.createObjectURL(data);
       let shown;
@@ -1542,16 +1884,22 @@
       $('viewer').showModal();
     }
 
+    let docs = [], docsReady = false;
     async function loadDocuments() {
       const { data, error } = await db.from('documents').select('*').eq('worker_id', userId).order('created_at');
-      $('upload').hidden = !!error;
+      docsReady = !error;
+      docs = error ? [] : data;
+      $('add-card').hidden = !!error;
+      drawWProf();
       if (error) return $('doc-list').replaceChildren(el('p', 'empty', "Uploads aren't switched on yet."));
-      fill('doc-list', data.map(d => {
-        const box = el('div', 'doc');
-        box.append(el('strong', '', d.kind), el('br'), stateLabel(d));
-        if (d.expires_on) box.append(el('div', 'how', `Expires ${expiryText(d.expires_on)}`));
-        if (d.note) box.append(el('div', '', `Why: ${d.note}`));
-        box.append(actionButton('View', 'link', () => viewFile(d.file_path)),
+      $('doc-list').replaceChildren(...data.map(d => {
+        const box = el('div', d.status === 'rejected' ? 'tile' : 'tile have');
+        const words = el('div');
+        words.append(d.kind);
+        if (d.expires_on) words.append(el('small', '', `Expires ${expiryText(d.expires_on)}`));
+        if (d.note) words.append(el('small', '', `Why: ${d.note}`));
+        const links = el('div', 'cardlinks');
+        links.append(actionButton('View', 'link', () => viewFile(d.file_path)),
           actionButton('Delete', 'link', async () => {
             if (!await ask(`Delete ${d.kind}?`, 'The photo will be removed.', 'Delete', false)) return;
             // Record first, then the file: the database only allows that order
@@ -1561,8 +1909,11 @@
             await loadShifts(false);
             say(gone.error ? "Couldn't delete it. Please try again." : 'Deleted.');
           }));
+        words.append(links);
+        box.append(icon('card'), words, cardPill(d));
         return box;
-      }), 'Nothing uploaded yet.');
+      }));
+      if (!data.length) $('doc-list').append(el('p', 'how', 'No cards yet. Tap the one you have below.'));
     }
 
     // Shrinks photos before sending. This also removes hidden details such as where it was taken.
@@ -1598,12 +1949,11 @@
       if (sent.error) return failed("Upload didn't work. Please try again.");
       const saved = await db.from('documents').insert({ kind: $('d-kind').value, file_path: path, expires_on: expires || null });
       if (saved.error) { await files.remove([path]); return failed("Upload didn't work. Please try again."); }
-      $('upload').reset();
-      chooseExpiry();
+      closeAdd();
       $('d-send').disabled = false;
       await loadDocuments();
       if (isAdmin) await loadChecks();
-      say('Uploaded. It will show as Pending until it has been checked.');
+      say('Uploaded. It will show as Waiting until it has been checked.');
     };
 
     // ---- The checker's screen ----
@@ -1614,7 +1964,7 @@
       return [
         waiting && { count: waiting, text: `${waiting} card${s(waiting)} waiting to be checked`, tab: 'settings', target: '#checks' },
         rtwDue && { count: rtwDue, text: `${rtwDue} worker${s(rtwDue)} need${rtwDue === 1 ? 's' : ''} a right to work check`, tab: 'shifts', target: '.rtw-due' },
-        rtwMissing && { count: 1, text: 'Confirm your right to work to join shifts', tab: 'settings', target: '#rtw' },
+        rtwMissing && { count: 1, text: 'Confirm your right to work to join shifts', tab: 'settings', target: '#wprof', open: 's-rtw' },
         offersOpen() && { count: offersOpen(), text: `${offersOpen()} job offer${offersOpen() === 1 ? '' : 's'} waiting for your answer`, tab: 'mine', target: '#offers' },
         unread && { count: unread, text: `${unread} new message${s(unread)}`, tab: 'messages', target: '#threads' }
       ].filter(Boolean);
@@ -1711,7 +2061,9 @@
     const icons = { people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.7 3.5 2.7 3.5 6"/>', home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' };
     let screens = [];
     // Screens that aren't in the bottom menu: Settings, a conversation, a worker's profile
-    const extras = ['prefs', 'thread', 'wprofile'];
+    const extras = ['prefs', 'thread', 'wprofile', 's-details', 's-rtw', 's-cards', 's-off'];
+    // Full screens with their own back arrow: no logo bar, no bottom menu
+    const subs = ['wprofile', 's-details', 's-rtw', 's-cards', 's-off'];
     const visibleScreen = () => [...screens.map(([screen]) => screen), ...extras].find(id => !$(id).hidden);
     // Opens a screen and remembers where you were, so Back returns there
     function go(name) {
@@ -1720,6 +2072,7 @@
       openTab(name);
     }
     const goBack = () => openTab(navStack.pop() || screens[0][0]);
+    document.querySelectorAll('[data-back]').forEach(button => button.onclick = () => { say(''); goBack(); });
     function openTab(name) {
       if (!extras.includes(name)) navStack = [];
       [...screens.map(([screen]) => screen), ...extras].forEach(screen => $(screen).hidden = screen !== name);
@@ -1727,6 +2080,7 @@
       showNotes(false);
       document.querySelector('.welcome').hidden = name !== screens[0][0];
       document.body.classList.toggle('chatting', name === 'thread');
+      document.body.classList.toggle('sub', subs.includes(name));
       if (name === 'thread') { fitChat(); const box = $('bubbles'); box.scrollTop = box.scrollHeight; }
       [...$('tabs').children].forEach(button => button.setAttribute('aria-pressed', button.dataset.screen === name));
       scrollTo(0, 0);
@@ -2537,8 +2891,79 @@
       };
     }
 
+    // Right to work, as the agency sees it on a booked worker's profile
+    let rtwOpen = null;
+    function rtwCard(card, v) {
+      const check = v.check, b = profileFor.b;
+      const first = (v.name || 'They').split(' ')[0];
+      const state = rtwState(check);
+      const box = card('Right to work');
+      const [style, text] = { ok: ['state ok', `Checked ✓ ${check.checked_on ? shortDate(check.checked_on) : ''}`.trim()], needed: ['state', 'Not checked yet'],
+        soon: ['state', 'Check again soon'], expired: ['state bad', 'Check again now'] }[state];
+      box.append(el('span', style, text));
+      if (check.checked_on) box.append(el('div', 'how', `${check.method}${check.recheck_on ? `. Check again by ${shortDate(check.recheck_on)}` : ''}`));
+
+      if (check.has_photo) {
+        const photo = el('div', 'rphoto');
+        if (rtwOpen && rtwOpen.booking === b.id) { const img = el('img'); img.src = rtwOpen.url; img.alt = `${first}'s right to work photo`; photo.append(img); }
+        else {
+          photo.append(el('span', 'tag', rtwTitle(check.proof)));
+          const inner = el('div');
+          inner.append(icon(RTW.find(k => k.key === check.proof)?.picture || 'file'), actionButton('Show the photo', '', () => showWorkerRtw(b.id)));
+          photo.append(inner);
+        }
+        box.append(photo, el('div', 'how', `Added by ${first}${check.photo_at ? ` on ${niceDate(check.photo_at.slice(0, 10))}` : ''}. Only agencies they are booked with can see it. Each time it is opened, it is written down.`));
+      } else if (check.proof) {
+        box.append(el('p', 'pnote blue', `${first} plans to show: ${check.proof}. No photo has been added, so check it in person.`));
+      } else box.append(el('p', 'pnote blue', `${first} hasn't said yet how they will show it.`));
+
+      if (state === 'ok' && check.checked_on) {
+        box.append(bigButton('Remove this check', '', 'ghost', async () => {
+          if (!await ask('Remove this check?', 'Use this if it was recorded by mistake.', 'Remove', false)) return;
+          await act('remove_right_to_work', { p_booking: b.id }, 'Check removed.');
+          if (profileFor) drawProfile();
+        }));
+      } else {
+        const advice = check.proof === 'Home Office share code'
+          ? `Check the code on the GOV.UK right to work service, with ${first}'s date of birth. Then tap below.`
+          : `Check the photo matches ${first} and the document is in date. A photo on its own is not a legal check: see the original with them, or use an approved online check. Then tap below.`;
+        box.append(el('p', 'pnote', advice));
+        const method = el('select');
+        for (const name of ['Original documents', 'Home Office share code', 'Approved digital check']) method.add(new Option(name));
+        if (check.proof === 'Home Office share code') method.value = 'Home Office share code';
+        const methodLabel = el('label', '', 'How did you check?');
+        methodLabel.append(method);
+        const again = el('input');
+        again.type = 'date';
+        const againLabel = el('label', '', 'Check again on (only if their permission runs out)');
+        againLabel.append(again);
+        box.append(methodLabel, againLabel, bigButton('I checked it. Verify', 'check', 'green', async () => {
+          if (!await ask(`Record a check for ${v.name}?`, 'Only confirm if you have done the official right to work check and kept your own copy.', 'Confirm', false)) return;
+          await act('mark_right_to_work', { p_booking: b.id, p_method: method.value, p_recheck: again.value || null }, 'Right to work recorded.');
+          if (profileFor) drawProfile();
+        }));
+        if (check.has_photo) box.append(bigButton('Something is wrong', '', 'ghost', async () => {
+          const why = await ask('What is wrong?', `${first} will be told and asked to add a new photo.`, 'Send', true);
+          if (!why || why === true) return;
+          await act('flag_rtw_photo', { p_booking: b.id, p_reason: why }, `${first} has been asked to add a new photo.`);
+          if (profileFor) drawProfile();
+        }));
+      }
+    }
+    // Asks the database for the photo (which writes the view down), then opens it
+    async function showWorkerRtw(bookingId) {
+      const opened = await db.rpc('open_rtw_photo', { p_booking: bookingId });
+      if (opened.error) return say(opened.error.message);
+      const { data, error } = await db.storage.from('rtw-photos').download(opened.data.path);
+      if (error) return say("Couldn't open the photo.");
+      if (rtwOpen) URL.revokeObjectURL(rtwOpen.url);
+      rtwOpen = { booking: bookingId, url: URL.createObjectURL(data) };
+      if (profileFor) drawProfile();
+    }
+
     function drawProfile() {
       const v = profileView();
+      $('wprofile-title').textContent = v.name;
       const head = el('div', 'pro-head');
       const names = el('div');
       names.append(el('h2', '', v.name), el('div', 'how', v.sub));
@@ -2546,6 +2971,8 @@
       head.append(el('span', 'avatar', initials(v.name)), names);
       const parts = [head];
       const card = (title, ...children) => { const c = el('div', 'pro-card'); c.append(el('h3', '', title), ...children); parts.push(c); return c; };
+      // Right to work comes first: it is the thing the agency has to do
+      if (v.check) rtwCard(card, v);
 
       if (v.score) {
         const flagged = v.score.flagged ? [el('div', 'record', 'Several emergency cancellations in the last 90 days.')] : [];
@@ -2567,11 +2994,6 @@
       } else cards.append(el('div', 'how', 'No verified cards yet'));
       if (v.missing.length) cards.append(el('div', 'record', `Missing required card: ${v.missing.join(', ')}`));
 
-      if (v.check) {
-        card('Right to work', rtwBadge(rtwState(v.check)),
-          el('div', 'how', v.check.checked_on ? `${v.check.method}, ${shortDate(v.check.checked_on)}` : v.check.proof ? `They plan to show: ${v.check.proof}` : ''),
-          el('div', 'how', 'Record or change the check from their shift on Home.'));
-      }
       if (v.daysOff.length) card(v.daysOffTitle, ...v.daysOff.map(c => el('div', 'record', c.text)));
 
       if (v.withYou) {
@@ -2602,7 +3024,11 @@
       if (bar.children.length) parts.push(bar);
       $('wprofile-body').replaceChildren(...parts);
     }
-    $('wprofile-back').onclick = () => { profileFor = null; goBack(); };
+    $('wprofile-back').onclick = () => {
+      profileFor = null;
+      if (rtwOpen) { URL.revokeObjectURL(rtwOpen.url); rtwOpen = null; }
+      goBack();
+    };
 
     // The cog opens Settings. Tapping it again, or Done, goes back to where you were.
     let beforePrefs = null;
@@ -2640,7 +3066,8 @@
       $('note-list').replaceChildren(...notifications().map(n => actionButton(`${n.text} →`, '', () => {
         showNotes(false);
         openTab(n.tab);
-        document.querySelector(n.target)?.scrollIntoView({ behavior: 'smooth' });
+        if (n.open) go(n.open);
+        else document.querySelector(n.target)?.scrollIntoView({ behavior: 'smooth' });
       })));
     }
     function showNotes(open) {
@@ -2663,6 +3090,15 @@
     setInterval(refreshChecks, 60000);
     document.addEventListener('visibilitychange', refreshChecks);
     $('switch').onclick = () => { say(''); setMode(!signingUp); };
+    // Logged in: the logo goes to Home. Logged out: it goes to the front page.
+    document.querySelector('header .logo').onclick = event => {
+      if ($('account').hidden || !screens.length) return;
+      event.preventDefault();
+      showNotes(false);
+      say('');
+      openTab(screens[0][0]);
+      if (screens[0][0] === 'shifts') loadShifts(isAgency);
+    };
 
     $('form').onsubmit = async event => {
       event.preventDefault();
@@ -2695,38 +3131,87 @@
       if (!count) return;
       $('hidden-note').replaceChildren(
         el('div', '', `${plural(count, 'more shift')} need${count === 1 ? 's' : ''} cards you haven't had verified: ${data.missing.join(', ')}.`),
-        actionButton('Add your cards →', 'link', () => { openTab('settings'); $('cards').scrollIntoView({ behavior: 'smooth' }); }));
+        actionButton('Add your cards →', 'link', () => { openTab('settings'); go('s-cards'); }));
     }
 
-    // ---- Days a worker can't work ----
-    let unavailable = [], clashes = [];
+    // ---- Days a worker can't work: tap days on a calendar ----
+    let unavailable = [], clashes = [], offIds = [], offSet = new Set(), offSaved = '', offReady = false, calMonth = null;
+    const dayAdd = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+    const offKey = () => JSON.stringify([...offSet].sort());
     async function loadAvailability() {
       const { data, error } = await db.from('unavailability').select('*').order('from_date');
-      $('availability').hidden = !!error;
-      if (error) return;
+      offReady = !error;
+      if (error) { drawOffCard(); return drawWProf(); }
       unavailable = data.filter(u => u.to_date >= today());
-      $('off-from').min = $('off-to').min = today();
-      fill('off-list', unavailable.map(u => {
-        const box = el('div', 'doc', u.from_date === u.to_date ? shortDate(u.from_date) : `${shortDate(u.from_date)} to ${shortDate(u.to_date)}`);
-        box.append(el('br'), actionButton('Remove', 'link', async () => {
-          const gone = await db.from('unavailability').delete().eq('id', u.id);
-          await loadAvailability();
-          if (gone.error) say("Couldn't remove it. Please try again.");
-        }));
-        return box;
-      }), 'None added.');
+      offIds = unavailable.map(u => u.id);
+      offSet = new Set();
+      for (const u of unavailable) for (let d = u.from_date < today() ? today() : u.from_date; d <= u.to_date; d = dayAdd(d, 1)) offSet.add(d);
+      offSaved = offKey();
+      drawOffCard(); drawCal(); drawWProf();
     }
-    $('off-from').onchange = () => {
-      $('off-to').min = $('off-from').value;
-      if (!$('off-to').value || $('off-to').value < $('off-from').value) $('off-to').value = $('off-from').value;
-    };
-    $('off').onsubmit = async event => {
-      event.preventDefault();
-      if ($('off-to').value < $('off-from').value) return say('The "To" date is before the "From" date.');
-      const { error } = await db.from('unavailability').insert({ from_date: $('off-from').value, to_date: $('off-to').value });
-      if (error) return say("Couldn't save those dates. One block can be a year at most.");
-      $('off').reset();
+    // The button at the top of My Shifts
+    function drawOffCard() {
+      const box = $('off-card');
+      box.replaceChildren();
+      if (!workerMode || !offReady) return;
+      const button = el('button', 'pcard hl');
+      button.type = 'button';
+      const words = el('div');
+      words.append("Days I can't work", el('small', '', offSet.size ? `${plural(offSet.size, 'day')} added` : 'None added'));
+      button.append(icon('cal'), words, el('span', 'go', 'Open'));
+      button.onclick = () => { calMonth = null; go('s-off'); drawCal(); };
+      box.append(button);
+    }
+    function drawCal() {
+      const t = today();
+      if (!calMonth) calMonth = t.slice(0, 7);
+      const [y, m] = calMonth.split('-').map(Number);
+      const first = new Date(Date.UTC(y, m - 1, 1));
+      const lead = (first.getUTCDay() + 6) % 7; // Monday first
+      const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const head = el('div', 'cal-head');
+      const prev = actionButton('‹', '', () => { calMonth = new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7); drawCal(); });
+      const next = actionButton('›', '', () => { calMonth = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7); drawCal(); });
+      prev.setAttribute('aria-label', 'Last month'); next.setAttribute('aria-label', 'Next month');
+      prev.disabled = calMonth <= t.slice(0, 7);
+      const limit = new Date(Date.UTC(Number(t.slice(0, 4)), Number(t.slice(5, 7)) + 11, 1)).toISOString().slice(0, 7);
+      next.disabled = calMonth >= limit;
+      const name = first.toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'long' });
+      head.append(prev, el('b', '', y === Number(t.slice(0, 4)) ? name : `${name} ${y}`), next);
+      const grid = el('div', 'cal-grid');
+      for (const d of ['M', 'T', 'W', 'T', 'F', 'S', 'S']) grid.append(el('span', '', d));
+      for (let i = 0; i < lead; i++) grid.append(el('span'));
+      for (let n = 1; n <= days; n++) {
+        const date = `${calMonth}-${String(n).padStart(2, '0')}`;
+        const button = el('button', (offSet.has(date) ? 'off' : '') + (date === t ? ' today' : ''), String(n));
+        button.type = 'button';
+        button.disabled = date < t;
+        button.setAttribute('aria-label', `${shortDate(date)}${offSet.has(date) ? ', you can\'t work' : ''}`);
+        button.setAttribute('aria-pressed', offSet.has(date));
+        button.onclick = () => { offSet.has(date) ? offSet.delete(date) : offSet.add(date); drawCal(); };
+        grid.append(button);
+      }
+      $('cal').replaceChildren(head, grid);
+      $('off-save').textContent = offKey() === offSaved ? 'Done' : 'Save';
+    }
+    $('off-save').onclick = async () => {
+      if (offKey() === offSaved) return goBack();
+      // Neighbouring days become one block, and no block is longer than half a year
+      const days = [...offSet].sort(), blocks = [];
+      for (const d of days) {
+        const last = blocks[blocks.length - 1];
+        if (last && dayAdd(last.to_date, 1) === d && Math.round((Date.parse(d) - Date.parse(last.from_date)) / 864e5) < 180) last.to_date = d;
+        else blocks.push({ from_date: d, to_date: d });
+      }
+      $('off-save').disabled = true;
+      // New blocks first, then the old ones go, so nothing is lost if the second step fails
+      let failed = false;
+      if (blocks.length) failed = !!(await db.from('unavailability').insert(blocks)).error;
+      if (!failed && offIds.length) failed = !!(await db.from('unavailability').delete().in('id', offIds)).error;
+      $('off-save').disabled = false;
       await loadAvailability();
+      if (failed) return say("Couldn't save those days. Please try again.");
+      goBack();
       say('Saved.');
     };
 
@@ -2914,6 +3399,9 @@
     }
     $('logout').onclick = logOut;
 
+    // The front page sends new people here with the right kind of sign-up already chosen
+    const joinKind = new URLSearchParams(location.search).get('join');
+    if (joinKind === 'worker' || joinKind === 'agency') { setMode(true); $('type').value = joinKind; }
     show();
     if (badLink) say('That link is out of date. Tap Forgot password to get a new one.');
   </script>
