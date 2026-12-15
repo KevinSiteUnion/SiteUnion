@@ -51,6 +51,7 @@
       --ok-bg: #dcf6e4; --ok-text: #14663a;
       --bad-bg: #fde5e5; --bad-text: #9b1c1c;
       --toast: #0c1d38; --toast-text: #fff;
+      --wall: #e8f1f8; --dot: rgba(6, 163, 218, .13); --sent: #d3effb; --sent-text: #0c1d38;
     }
     :root[data-theme=dark] {
       color-scheme: dark;
@@ -63,6 +64,7 @@
       --ok-bg: #12351f; --ok-text: #86e2a8;
       --bad-bg: #3d1a1a; --bad-text: #ff9f9f;
       --toast: #e8eef6; --toast-text: #0c1d38;
+      --wall: #0a1422; --dot: rgba(76, 196, 242, .08); --sent: #0f4a6c; --sent-text: #e8eef6;
     }
     :root[data-size=large] { font-size: 118%; }
     /* With larger text the welcome card stacks, so the name isn't squeezed */
@@ -172,7 +174,7 @@
     #note-list { max-height: 50vh; overflow-y: auto; }
     #note-list button { display: block; width: 100%; margin-top: 10px; text-align: left; background: var(--tint); color: var(--text); font-weight: 500; font-size: .92rem; }
     #tabs button[aria-pressed=true] { color: var(--link2); }
-    #message { position: fixed; left: 18px; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 90px); max-width: 404px; margin: 0 auto; z-index: 10; background: var(--toast); color: var(--toast-text); padding: 14px 16px; border-radius: 14px; }
+    #message { position: fixed; left: 18px; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 90px); max-width: 404px; margin: 0 auto; z-index: 30; background: var(--toast); color: var(--toast-text); padding: 14px 16px; border-radius: 14px; }
     dialog { width: min(92vw, 400px); margin: auto; border: 0; border-radius: 20px; padding: 22px; color: var(--text); background: var(--surface); }
     dialog::backdrop { background: rgba(12, 29, 56, .55); }
     dialog h2 { margin-top: 0; }
@@ -221,23 +223,55 @@
     @keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
     .note { margin-top: 24px; color: var(--muted2); font-size: .8rem; text-align: center; } .note a { color: var(--link); }
     .avatar { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 16px; background: var(--tint); color: var(--tint-text); font-weight: 800; font-size: 1.1rem; }
-    .thread { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--surface); color: var(--text); border: 1.5px solid var(--line2); border-radius: 20px; padding: 14px; margin-bottom: 12px; font-weight: 400; }
-    .thread .mid { flex: 1; min-width: 0; }
-    .thread .mid strong { display: block; }
-    .thread .preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; color: var(--muted); }
-    .thread.new .preview { color: var(--text); font-weight: 600; }
-    .thread .side { display: grid; gap: 6px; justify-items: end; font-size: .75rem; color: var(--muted2); }
+    /* Messages: a list of chats, then one full-screen chat */
+    #chat-search { margin: 0 0 4px; border-radius: 999px; padding: 11px 18px; }
+    #chat-filter { margin: 10px 0 6px; }
+    .chat-section { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted2); margin: 20px 4px 4px; }
+    .chat-row { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: none; color: var(--text); border-radius: 0; border-bottom: 1px solid var(--line2); padding: 12px 2px; font-weight: 400; }
+    .chat-row .avatar { border-radius: 50%; }
+    .chat-row .mid { flex: 1; min-width: 0; }
+    .chat-row .name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chat-row .preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; color: var(--muted); margin-top: 2px; }
+    .chat-row.new .preview { color: var(--text); font-weight: 600; }
+    .chat-row .side { display: grid; gap: 6px; justify-items: end; font-size: .75rem; color: var(--muted2); flex: none; }
+    .chat-row.new .side .when { color: var(--link); font-weight: 600; }
+    .chat-row .count { background: #06b0ea; }
+    .chat-row .hello { color: var(--link); font-weight: 600; font-size: .85rem; }
     .count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #d92d20; color: #fff; font-size: .75rem; font-weight: 700; line-height: 22px; text-align: center; }
-    .thread-head { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; } .thread-head h2 { margin: 0; overflow-wrap: anywhere; }
-    #bubbles { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; min-height: 60px; }
-    .bubble { max-width: 84%; align-self: flex-start; padding: 10px 14px; border-radius: 18px 18px 18px 6px; background: var(--surface); border: 1.5px solid var(--line2); overflow-wrap: anywhere; white-space: pre-wrap; }
-    .bubble.mine { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: #06b0ea; border-color: #06b0ea; color: #fff; }
+    .tick { color: var(--muted2); font-size: .8em; letter-spacing: -.18em; margin-right: 6px; } .tick.seen { color: var(--link2); }
+    body.chatting { overflow: hidden; }
+    #thread { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100dvh; max-width: 520px; margin: 0 auto; z-index: 20; display: flex; flex-direction: column; background: var(--wall); box-shadow: 0 0 0 1px var(--line2); }
+    #thread-top { flex: none; display: flex; align-items: center; gap: 4px; background: var(--surface); border-bottom: 1.5px solid var(--line2); padding: calc(env(safe-area-inset-top) + 8px) 10px 8px 2px; }
+    #thread-back { width: 40px; height: 44px; padding: 0; background: none; color: var(--link2); display: grid; place-items: center; flex: none; }
+    #thread-back svg { width: 26px; height: 26px; }
+    #thread-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; background: none; color: var(--text); text-align: left; padding: 2px; font-weight: 400; border-radius: 12px; cursor: default; }
+    #thread-who.tap { cursor: pointer; }
+    #thread-who .avatar { width: 42px; height: 42px; border-radius: 50%; font-size: 1rem; }
+    #thread-who .tw { min-width: 0; }
+    #thread-who strong, #thread-who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #thread-who small { color: var(--muted); font-size: .8rem; }
+    #thread-card { flex: none; display: flex; align-items: center; gap: 10px; background: var(--surface); border-bottom: 1.5px solid var(--line2); padding: 8px 14px; font-size: .85rem; }
+    #thread-card .t { flex: 1; min-width: 0; }
+    #thread-card strong, #thread-card span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #thread-card span { color: var(--muted); font-size: .8rem; }
+    #thread-card button { width: auto; background: var(--tint); color: var(--tint-text); padding: 7px 16px; border-radius: 999px; font-size: .85rem; }
+    #bubbles { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; padding: 12px; margin: 0; background: radial-gradient(var(--dot) 1.2px, transparent 1.6px) 0 0 / 22px 22px, var(--wall); }
+    .bubble { max-width: 80%; align-self: flex-start; padding: 7px 11px 5px; border-radius: 14px 14px 14px 4px; background: var(--surface); color: var(--text); box-shadow: 0 1px 1px rgba(12, 29, 56, .1); overflow-wrap: anywhere; white-space: pre-wrap; }
+    .bubble.first { margin-top: 6px; }
+    .bubble.mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--sent); color: var(--sent-text); }
+    .bubble.pending { opacity: .65; }
     .bubble .who { font-size: .75rem; font-weight: 700; color: var(--link2); margin-bottom: 2px; }
-    .bubble small { display: block; margin-top: 4px; font-size: .72rem; color: var(--muted2); white-space: normal; }
-    .bubble.mine small { color: rgba(255, 255, 255, .85); }
-    #composer { display: flex; gap: 8px; align-items: flex-end; position: sticky; bottom: calc(env(safe-area-inset-bottom) + 76px); background: var(--bg); padding: 8px 0; }
-    #composer textarea { flex: 1; margin: 0; resize: none; }
-    #composer button { width: auto; }
+    .bubble .meta { display: flex; justify-content: flex-end; align-items: baseline; gap: 2px; margin-top: 1px; font-size: .68rem; color: var(--muted); white-space: normal; }
+    .bubble .meta .tick { margin: 0 0 0 4px; }
+    .day { align-self: center; background: var(--surface); color: var(--muted); font-size: .75rem; border-radius: 999px; padding: 4px 12px; margin: 10px 0 6px; box-shadow: 0 1px 1px rgba(12, 29, 56, .1); }
+    .chat-empty { align-self: center; margin: auto; text-align: center; color: var(--muted); font-size: .9rem; background: var(--surface); border-radius: 14px; padding: 10px 16px; }
+    #thread-closed { flex: none; margin: 0; padding: 14px; background: var(--surface); border-top: 1.5px solid var(--line2); text-align: center; color: var(--muted); font-size: .9rem; }
+    #thread-note { flex: none; margin: 0; padding: 6px 14px 0; background: var(--surface); border-top: 1.5px solid var(--line2); text-align: center; font-size: .72rem; color: var(--muted2); }
+    #composer { flex: none; display: flex; gap: 8px; align-items: flex-end; background: var(--surface); padding: 6px 10px calc(env(safe-area-inset-bottom) + 8px); }
+    #thread.kb #composer { padding-bottom: 8px; }
+    #composer textarea { flex: 1; margin: 0; resize: none; height: 44px; max-height: 120px; padding: 10px 16px; line-height: 1.35; border-radius: 22px; }
+    #compose-send { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; flex: none; }
+    #compose-send svg { width: 22px; height: 22px; fill: #fff; stroke: none; margin-left: 2px; }
     .pro-head { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; } .pro-head h2 { margin: 0; overflow-wrap: anywhere; }
     .pro-head .avatar { width: 64px; height: 64px; border-radius: 20px; font-size: 1.5rem; }
     .pro-card { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 20px; padding: 16px; margin-bottom: 14px; overflow-wrap: anywhere; }
@@ -404,7 +438,12 @@
           </form>
         </div>
       </div>
-      <div id="messages" hidden><h2>Messages</h2><div id="threads"></div></div>
+      <div id="messages" hidden>
+        <h2>Messages</h2>
+        <input id="chat-search" type="search" placeholder="Search" aria-label="Search messages" autocomplete="off">
+        <div class="cat" id="chat-filter" role="group" aria-label="Show messages"></div>
+        <div id="threads"></div>
+      </div>
 
       <!-- Agency: saved workers and the offers sent to them -->
       <div id="workers" hidden>
@@ -417,15 +456,18 @@
 
       <!-- One conversation. Opened from Messages, a shift, or a worker's profile. -->
       <div id="thread" hidden>
-        <div class="row"><button type="button" class="link" id="thread-back">← Back</button></div>
-        <div class="thread-head"><span class="avatar" id="thread-avatar" aria-hidden="true"></span><div><h2 id="thread-name"></h2><div class="how" id="thread-shift"></div></div></div>
+        <div id="thread-top">
+          <button type="button" id="thread-back" aria-label="Back to messages"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" id="thread-who"><span class="avatar" id="thread-avatar" aria-hidden="true"></span><span class="tw"><strong id="thread-name"></strong><small id="thread-shift"></small></span></button>
+        </div>
+        <div id="thread-card" hidden><div class="t"><strong id="thread-card-title"></strong><span id="thread-card-sub"></span></div><button type="button" id="thread-card-view">View</button></div>
         <div id="bubbles" role="log" aria-label="Messages"></div>
-        <p id="thread-closed" class="info" hidden>This shift is no longer booked, so nobody can reply here.</p>
+        <p id="thread-closed" hidden>This shift is no longer booked, so you can't reply here.</p>
+        <p id="thread-note">Text only. Don't send ID, passports or bank details. For anything urgent on site, call.</p>
         <form id="composer">
-          <textarea id="compose-text" rows="2" maxlength="1000" placeholder="Write a message" aria-label="Write a message" required></textarea>
-          <button id="compose-send">Send</button>
+          <textarea id="compose-text" rows="1" maxlength="1000" placeholder="Message" aria-label="Write a message" autocomplete="off"></textarea>
+          <button id="compose-send" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M3 11.5 21 3l-8.5 18-2.2-7.3z"/></svg></button>
         </form>
-        <p class="how">Text only. Don't send ID, passports or bank details. For anything urgent on site, call.</p>
       </div>
 
       <!-- A worker's profile, for the agency they are booked with -->
@@ -668,9 +710,10 @@
       ['team-list', 'history-list', 'off-list'].forEach(id => $(id).replaceChildren());
       unavailable = [];
       clashes = [];
-      threads = []; unread = 0; messagesReady = false; openBooking = null; navStack = []; profileFor = null; shownLast = null; shownCount = 0;
+      chats = []; unread = 0; messagesReady = false; openWith = null; navStack = []; profileFor = null; shownKey = null; chatData = null; pendingMsgs = []; sending = false; chatFilter = 'All';
+      document.body.classList.remove('chatting'); $('thread').style.cssText = ''; $('chat-search').value = '';
       saved = []; sent = []; offersIn = []; proposalsReady = false; savedFilter = 'All'; setOfferMode(null);
-      $('bubbles').replaceChildren(); $('compose-text').value = '';
+      $('bubbles').replaceChildren(); $('compose-text').value = ''; $('compose-send').disabled = true;
       // Clear anything left from the last person who was logged in
       isAdmin = false;
       lastChecks = '';
@@ -715,7 +758,7 @@
       if (!agency) await loadProfile(session.user.id);
       if (!agency) await loadAvailability();
       isAgency = agency;
-      if (!agency || approved) await loadThreads(); // first, so shifts know whether messaging is on
+      if (!agency || approved) await loadChats(); // first, so shifts know whether messaging is on
       if (!agency || approved) await loadProposals();
       if (!agency || approved) await loadShifts(agency);
       // Stays false if the database step for documents hasn't been run yet
@@ -785,7 +828,7 @@
 
     let shifts = [], bookings = [], records = [], verified = null, rtw = [], declared = null, isAgency = false;
     let saved = [], sent = [], offersIn = [], proposalsReady = false, offerTo = null, offerBack = null, savedFilter = 'All';
-    let threads = [], messagesReady = false, unread = 0, openBooking = null, navStack = [], profileFor = null, shownLast = null, shownCount = 0;
+    let chats = [], messagesReady = false, unread = 0, openWith = null, navStack = [], profileFor = null, shownKey = null, chatData = null, pendingMsgs = [], sending = false, chatFilter = 'All';
     const fields = ['role', 'client_name', 'location', 'pay_rate', 'pay_frequency', 'job_type',
       'start_date', 'end_date', 'hours', 'places', 'requirements', 'duties', 'safety_risks', 'expenses'];
     const niceDate = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -950,9 +993,9 @@
             act('cancel_booking', values, 'Booking cancelled.');
           }));
         }
-        if (messagesReady && (booking.status === 'booked' || threads.some(t => t.booking_id === booking.id)))
+        if (messagesReady && (booking.status === 'booked' || chatForBooking(booking.id)))
           action.append(actionButton(booking.status !== 'booked' ? 'View messages' : unreadFor(booking.id) ? `Message (${unreadFor(booking.id)})` : 'Message',
-            'link', () => openThread(booking.id)));
+            'link', () => openChat(s.agency_id)));
         records.filter(r => r.booking_id === booking.id && r.kind !== 'completed').forEach(r => card.append(myRecord(r)));
       } else {
         const state = booking && booking.status;
@@ -999,7 +1042,7 @@
       if (b.status === 'booked') {
         const bar = el('div');
         bar.append(actionButton('View profile', 'link', () => openProfile(s, b)));
-        if (messagesReady) bar.append(actionButton(unreadFor(b.id) ? `Message (${unreadFor(b.id)})` : 'Message', 'link', () => openThread(b.id)));
+        if (messagesReady) bar.append(actionButton(unreadFor(b.id) ? `Message (${unreadFor(b.id)})` : 'Message', 'link', () => openChatByBooking(b.id)));
         row.append(bar);
         const panel = rtwPanel(b);
         if (panel) row.append(panel);
@@ -1570,6 +1613,8 @@
       [...screens.map(([screen]) => screen), ...extras].forEach(screen => $(screen).hidden = screen !== name);
       $('cog').setAttribute('aria-pressed', name === 'prefs');
       showNotes(false);
+      document.body.classList.toggle('chatting', name === 'thread');
+      if (name === 'thread') { fitChat(); const box = $('bubbles'); box.scrollTop = box.scrollHeight; }
       [...$('tabs').children].forEach(button => button.setAttribute('aria-pressed', button.dataset.screen === name));
       scrollTo(0, 0);
     }
@@ -1591,107 +1636,202 @@
       openTab(screens[0][0]);
     }
 
-    // ---- Messages ----
-    const unreadFor = id => (threads.find(t => t.booking_id === id) || {}).unread || 0;
+    // ---- Messages: a list of chats, then one full-screen chat, like WhatsApp ----
+    const chatFor = id => chats.find(c => c.other_id === id);
+    const chatForBooking = id => chats.find(c => (c.booking_ids || []).includes(id));
+    const unreadFor = id => (chatForBooking(id) || {}).unread || 0;
     const initials = name => name.split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-    // Today shows just the time. Earlier days show the date too.
-    function stamp(iso) {
-      const when = new Date(iso);
-      const day = when.toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
-      const time = when.toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
-      return day === today() ? time : `${niceDate(day)}, ${time}`;
-    }
+    const clockOf = iso => new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
+    const dayOf = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+    const yesterday = () => new Date(Date.parse(today() + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+    // Today shows the time, yesterday says so, older shows the date
+    const listTime = iso => { const d = dayOf(iso); return d === today() ? clockOf(iso) : d === yesterday() ? 'Yesterday' : niceDate(d); };
+    const dayLabel = d => d === today() ? 'Today' : d === yesterday() ? 'Yesterday' : shortDate(d);
+    const tick = seen => { const t = el('span', seen ? 'tick seen' : 'tick', seen ? '✓✓' : '✓'); t.setAttribute('aria-label', seen ? 'Seen' : 'Sent'); return t; };
+    const aboutShift = c => `${c.role} · ${c.location}, ${niceDate(c.start_date)}${isAgency && c.score != null ? ` · ${c.score}/100` : ''}`;
 
-    async function loadThreads() {
-      const { data, error } = await db.rpc('my_threads');
+    async function loadChats() {
+      const { data, error } = await db.rpc('my_chats');
       messagesReady = !error && Array.isArray(data);
-      threads = messagesReady ? data : [];
-      unread = threads.reduce((sum, t) => sum + t.unread, 0);
-      drawThreads();
+      chats = messagesReady ? data : [];
+      unread = chats.reduce((sum, c) => sum + c.unread, 0);
+      drawChats();
       refreshBadges();
     }
 
-    function threadRow(t) {
-      const row = el('button', t.unread ? 'thread new' : 'thread');
+    function chatRow(c) {
+      const talked = c.last_body != null;
+      const row = el('button', c.unread ? 'chat-row new' : 'chat-row');
       row.type = 'button';
       const mid = el('div', 'mid');
-      mid.append(el('strong', '', t.other_name), el('div', 'how', `${t.role} · ${t.location}, ${niceDate(t.start_date)}`),
-        el('div', 'preview', `${t.last_mine ? 'You: ' : ''}${t.last_body}`));
-      const side = el('div', 'side', stamp(t.last_at));
-      if (t.unread) side.append(el('span', 'count', String(t.unread)));
-      row.append(el('span', 'avatar', initials(t.other_name)), mid, side);
-      row.onclick = () => openThread(t.booking_id);
+      const preview = el('div', 'preview');
+      if (talked) { if (c.last_mine) preview.append(tick(c.last_seen)); preview.append(c.last_body); }
+      else preview.textContent = aboutShift(c);
+      mid.append(el('div', 'name', c.other_name), preview);
+      const side = el('div', 'side');
+      if (talked) { side.append(el('span', 'when', listTime(c.last_at))); if (c.unread) side.append(el('span', 'count', String(c.unread))); }
+      else side.append(el('span', 'hello', 'Say hello'));
+      row.append(el('span', 'avatar', initials(c.other_name)), mid, side);
+      row.onclick = () => openChat(c.other_id);
       return row;
     }
-    function drawThreads() {
-      if (!messagesReady) return $('threads').replaceChildren(el('p', 'empty', "Messaging isn't switched on yet."));
-      fill('threads', threads.map(threadRow), isAgency
-        ? 'Conversations with the workers you have booked show here. Tap Message next to a worker on one of your shifts.'
-        : 'Conversations about your shifts show here. Open My Shifts and tap Message on a booked shift.');
-    }
 
-    async function openThread(id) {
-      const { data, error } = await db.rpc('thread', { p_booking: id });
+    function drawChats() {
+      const list = $('threads');
+      if (!messagesReady) { $('chat-search').hidden = true; $('chat-filter').hidden = true; return list.replaceChildren(el('p', 'empty', "Messaging isn't switched on yet.")); }
+      $('chat-search').hidden = !chats.length; $('chat-filter').hidden = !chats.length;
+      $('chat-search').placeholder = isAgency ? 'Search workers' : 'Search';
+      const filters = ['All', `Unread${unread ? ` ${unread}` : ''}`, ...(isAgency ? ['Saved'] : [])];
+      if (chatFilter === 'Saved' && !isAgency) chatFilter = 'All';
+      $('chat-filter').replaceChildren(...filters.map(label => {
+        const name = label.split(' ')[0];
+        const chip = actionButton(label, '', () => { chatFilter = name; drawChats(); });
+        chip.setAttribute('aria-pressed', chatFilter === name);
+        return chip;
+      }));
+      const q = $('chat-search').value.trim().toLowerCase();
+      const shown = chats.filter(c => (!q || c.other_name.toLowerCase().includes(q) || (c.last_body || '').toLowerCase().includes(q)) &&
+        (chatFilter === 'Unread' ? c.unread > 0 : chatFilter === 'Saved' ? !!c.saved : true));
+      const talking = shown.filter(c => c.last_body != null), quiet = shown.filter(c => c.last_body == null);
+      const parts = [...talking.map(chatRow)];
+      if (quiet.length) parts.push(el('div', 'chat-section', isAgency ? 'Your booked workers' : 'Your agencies'), ...quiet.map(chatRow));
+      if (!parts.length) parts.push(el('p', 'empty', !chats.length
+        ? (isAgency ? 'Workers who book your shifts show here, ready to message.' : 'Book a shift and the agency shows here, so you can message them.')
+        : chatFilter === 'Unread' && !q ? 'Nothing unread.' : 'No matches.'));
+      list.replaceChildren(...parts);
+    }
+    $('chat-search').oninput = drawChats;
+
+    // Opens a chat. Several screens lead here, so Back always goes to where you came from.
+    async function openChat(id) {
+      const { data, error } = await db.rpc('chat', { p_other: id });
       if (error) return say(error.message);
-      if (openBooking !== id) $('compose-text').value = '';
-      openBooking = id;
-      shownLast = null;
-      go('thread');
-      drawThread(id, data, true);
-      loadThreads(); // the unread numbers have changed
+      if (openWith !== id) { $('compose-text').value = ''; pendingMsgs = []; growBox(); }
+      openWith = id; shownKey = null; chatData = data;
+      const back = navStack.lastIndexOf('thread');
+      if (back >= 0) { navStack.splice(back); openTab('thread'); } // came from this chat's profile
+      else go('thread');
+      drawChat(id, data, true);
+      loadChats(); // the unread numbers have changed
+    }
+    async function openChatByBooking(bookingId) {
+      let c = chatForBooking(bookingId);
+      if (!c) { await loadChats(); c = chatForBooking(bookingId); }
+      if (c) openChat(c.other_id); else say("Couldn't open that conversation.");
     }
 
-    function drawThread(id, t, jump) {
-      if (id !== openBooking || $('thread').hidden) return;
+    function drawChat(id, t, jump) {
+      if (id !== openWith || $('thread').hidden) return;
+      chatData = t;
       $('thread-name').textContent = t.other_name;
       $('thread-avatar').textContent = initials(t.other_name);
-      $('thread-shift').textContent = `${t.role} · ${t.location}, ${niceDate(t.start_date)}`;
+      $('thread-who').classList.toggle('tap', isAgency);
+      const sh = t.shift;
+      $('thread-shift').textContent = sh ? `${sh.role} · ${sh.location}, ${niceDate(sh.start_date)}` : '';
+      $('thread-card').hidden = !sh;
+      if (sh) {
+        $('thread-card-title').textContent = `${sh.role} · ${sh.location}`;
+        $('thread-card-sub').textContent = `${sh.start_date === sh.end_date ? niceDate(sh.start_date) : `${niceDate(sh.start_date)} to ${niceDate(sh.end_date)}`} · £${Number(sh.pay_rate).toFixed(2)}/hr`;
+      }
       $('composer').hidden = !t.can_reply;
+      $('thread-note').hidden = !t.can_reply;
       $('thread-closed').hidden = t.can_reply;
-      const last = t.messages.length ? t.messages[t.messages.length - 1].id : 0;
-      if (!jump && last === shownLast && t.messages.length === shownCount) return;
-      const atBottom = innerHeight + scrollY >= document.body.scrollHeight - 120;
-      $('bubbles').replaceChildren(...(t.messages.length ? t.messages.map(m => {
-        const bubble = el('div', m.mine ? 'bubble mine' : 'bubble');
-        if (!m.mine) bubble.append(el('div', 'who', m.name));
-        bubble.append(el('div', '', m.body), el('small', '', stamp(m.at)));
-        return bubble;
-      }) : [el('p', 'how', 'No messages yet. Say hello.')]));
-      shownLast = last;
-      shownCount = t.messages.length;
-      if (jump || atBottom) scrollTo(0, document.body.scrollHeight);
+      const key = `${t.messages.map(m => m.id + (m.seen ? 's' : '')).join()}|${t.can_reply}|${pendingMsgs.map(p => p.n).join()}`;
+      if (!jump && key === shownKey) return;
+      shownKey = key;
+      const box = $('bubbles');
+      const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
+      const nodes = [];
+      let lastDay = null, lastSender = null;
+      const add = (m, pending) => {
+        const day = dayOf(m.at);
+        if (day !== lastDay) { nodes.push(el('div', 'day', dayLabel(day))); lastDay = day; lastSender = null; }
+        const sender = m.mine ? '\u0000me' : m.name;
+        const bubble = el('div', `${m.mine ? 'bubble mine' : 'bubble'}${sender !== lastSender ? ' first' : ''}${pending ? ' pending' : ''}`);
+        if (!m.mine && sender !== lastSender) bubble.append(el('div', 'who', m.name));
+        const meta = el('div', 'meta', pending ? 'Sending…' : clockOf(m.at));
+        if (m.mine && !pending) meta.append(tick(m.seen));
+        bubble.append(el('div', '', m.body), meta);
+        nodes.push(bubble);
+        lastSender = sender;
+      };
+      t.messages.forEach(m => add(m, false));
+      pendingMsgs.forEach(p => add({ mine: true, body: p.body, at: new Date().toISOString() }, true));
+      if (!nodes.length) nodes.push(el('p', 'chat-empty', 'No messages yet. Say hello.'));
+      box.replaceChildren(...nodes);
+      if (jump || atBottom) box.scrollTop = box.scrollHeight;
     }
 
+    // The composer: grows as you type, Enter sends on a computer, the button sends on a phone
+    function growBox() {
+      const box = $('compose-text');
+      box.style.height = 'auto';
+      box.style.height = `${Math.max(44, Math.min(box.scrollHeight, 120))}px`;
+      $('compose-send').disabled = sending || !box.value.trim();
+    }
+    $('compose-text').oninput = growBox;
+    $('compose-text').onkeydown = event => {
+      if (event.key === 'Enter' && !event.shiftKey && matchMedia('(pointer: fine)').matches) { event.preventDefault(); $('composer').requestSubmit(); }
+    };
+    let pendingNumber = 0;
     $('composer').onsubmit = async event => {
       event.preventDefault();
-      const id = openBooking, body = $('compose-text').value.trim();
-      if (!body) return;
-      $('compose-send').disabled = true;
-      const { error } = await db.rpc('send_message', { p_booking: id, p_body: body });
-      $('compose-send').disabled = false;
-      if (error) return say(error.message);
-      $('compose-text').value = '';
-      const { data } = await db.rpc('thread', { p_booking: id });
-      if (data) drawThread(id, data, true);
-      loadThreads();
+      const id = openWith, box = $('compose-text'), body = box.value.trim();
+      if (!body || sending || !id) return;
+      sending = true;
+      const mine = { n: ++pendingNumber, body };
+      pendingMsgs.push(mine);
+      box.value = '';
+      growBox();
+      if (chatData) drawChat(id, chatData, true);
+      const { error } = await db.rpc('send_chat', { p_other: id, p_body: body });
+      sending = false;
+      pendingMsgs = pendingMsgs.filter(p => p !== mine);
+      if (error) {
+        say(error.message);
+        if (!box.value) box.value = body;
+        growBox();
+        if (chatData) drawChat(id, chatData, true);
+        return;
+      }
+      growBox();
+      const { data } = await db.rpc('chat', { p_other: id });
+      if (data) drawChat(id, data, true);
+      loadChats();
     };
-    $('thread-back').onclick = () => { openBooking = null; goBack(); if (!$('messages').hidden) loadThreads(); };
+    $('thread-back').onclick = () => { openWith = null; pendingMsgs = []; goBack(); if (!$('messages').hidden) loadChats(); };
+    $('thread-who').onclick = () => { if (isAgency && openWith) openWorker(openWith); };
+    $('thread-card-view').onclick = () => { navStack = []; openTab(isAgency ? 'shifts' : 'mine'); loadChats(); };
+
+    // On an iPhone the keyboard shrinks the visible area. Keep the chat exactly that size.
+    function fitChat() {
+      const view = window.visualViewport, page = $('thread');
+      if (page.hidden || !view) return;
+      page.style.height = `${view.height}px`;
+      page.style.top = `${view.offsetTop}px`;
+      page.classList.toggle('kb', view.height < innerHeight - 120);
+    }
+    if (window.visualViewport) {
+      const refit = () => { const box = $('bubbles'), near = box.scrollHeight - box.scrollTop - box.clientHeight < 200; fitChat(); if (near) box.scrollTop = box.scrollHeight; };
+      visualViewport.addEventListener('resize', refit);
+      visualViewport.addEventListener('scroll', fitChat);
+    }
 
     // Checks for new messages while the app is open and on screen
     let beat = 0;
     setInterval(async () => {
       if (document.hidden || $('tabs').hidden) return;
       beat++;
-      if (proposalsReady && beat % 4 === 0) loadProposals();
+      if (proposalsReady && beat % 8 === 0) loadProposals();
       if (!messagesReady) return;
-      if (!$('thread').hidden) {
-        const id = openBooking;
-        const { data, error } = await db.rpc('thread', { p_booking: id });
-        if (error && error.message === 'Conversation not found.') { say('That conversation is no longer available.'); openBooking = null; goBack(); }
-        else if (data) drawThread(id, data, false);
-        if (beat % 4 === 0) loadThreads();
-      } else if (!$('messages').hidden || beat % 4 === 0) loadThreads();
-    }, 8000);
+      if (!$('thread').hidden && openWith) {
+        const id = openWith;
+        const { data, error } = await db.rpc('chat', { p_other: id });
+        if (error && error.message === 'Conversation not found.') { say('That conversation is no longer available.'); openWith = null; goBack(); loadChats(); }
+        else if (data) drawChat(id, data, false);
+        if (beat % 2 === 0) loadChats();
+      } else if (!$('messages').hidden ? beat % 2 === 0 : beat % 8 === 0) loadChats();
+    }, 4000);
 
     // ---- Saved workers and direct offers ----
     const offersOpen = () => offersIn.filter(o => o.status === 'pending').length;
@@ -1971,7 +2111,10 @@
       }
       const bar = el('div', 'pro-actions');
       if (v.workerId && proposalsReady) bar.append(actionButton('Offer work', '', () => startOffer(v.workerId, v.name, v.roleHint)));
-      if (messagesReady && v.messageId) bar.append(actionButton(unreadFor(v.messageId) ? `Message (${unreadFor(v.messageId)})` : 'Message', '', () => openThread(v.messageId)));
+      if (messagesReady && (v.workerId || v.messageId)) {
+        const n = v.workerId ? (chatFor(v.workerId) || {}).unread || 0 : unreadFor(v.messageId);
+        bar.append(actionButton(n ? `Message (${n})` : 'Message', '', () => v.workerId ? openChat(v.workerId) : openChatByBooking(v.messageId)));
+      }
       if (bar.children.length) parts.push(bar);
       $('wprofile-body').replaceChildren(...parts);
     }
