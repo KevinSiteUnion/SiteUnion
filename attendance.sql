@@ -2,7 +2,7 @@
 -- Run once in Supabase: SQL Editor > New query > paste > Run.
 --
 -- The score starts at 100. Completed shift +5 (never above 100),
--- late cancellation -10, no-show -20. "Late" means the day before the shift or after.
+-- late cancellation -10, no-show -15. "Late" means the day before the shift or after.
 -- Emergencies waiting for a decision or approved don't count.
 -- Agency cancellations and rejections never count.
 
@@ -43,7 +43,7 @@ begin
     if r.kind = 'completed' then
       completed := completed + 1; score := least(score + 5, 100);
     elsif r.kind = 'no_show' then
-      no_shows := no_shows + 1; score := greatest(score - 20, 0);
+      no_shows := no_shows + 1; score := greatest(score - 15, 0);
     elsif r.emergency is null or r.emergency = 'declined' then
       late_cancels := late_cancels + 1; score := greatest(score - 10, 0);
     end if;
