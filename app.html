@@ -36,7 +36,7 @@
     .welcome > svg { width: 40px; height: 40px; fill: #38bdf0; stroke: none; }
     .welcome .who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .welcome strong { display: block; font-size: 1.35rem; line-height: 1.2; }
-    .score { border-left: 1.5px solid #c3dfee; padding-left: 16px; font-size: .85rem; }
+    .score { border-left: 1.5px solid #c3dfee; padding-left: 16px; font-size: .85rem; white-space: nowrap; }
     #details { margin-bottom: 14px; }
     .search { display: flex; align-items: center; gap: 10px; border: 1.5px solid #dbe4ee; border-radius: 999px; padding: 0 18px; background: #fff; color: #7d8ba1; margin-bottom: 12px; }
     .search input { border: 0; margin: 0; padding: 15px 0; background: none; outline: none; }
@@ -69,6 +69,12 @@
     .info { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #e3f5fd; font-size: .88rem; }
     .person { margin-top: 10px; padding-top: 10px; border-top: 1.5px solid #e6edf5; font-size: .9rem; white-space: pre-line; }
     article .action button { padding: 12px 26px; }
+    .person details { margin-top: 4px; }
+    .record { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #fff4dc; }
+    .person .link { margin-right: 18px; }
+    div.record > .link { display: block; }
+    .person div.record > .link { display: inline-block; }
+    .how { color: #5c6b82; font-size: .88rem; }
     .empty { background: #fff; border: 1.5px dashed #dbe4ee; border-radius: 20px; padding: 28px 18px; text-align: center; color: #5c6b82; }
     #tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: #fff; border-top: 1.5px solid #e6edf5; padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); z-index: 5; }
     #tabs button { flex: 1; max-width: 110px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; color: #46566f; font-size: .76rem; padding: 6px 0; }
@@ -226,6 +232,7 @@
         <label>Minimum hourly rate, £ (optional) <input id="rate" type="number" inputmode="decimal" min="0" max="200" step="0.01"></label>
         <button id="save">Save profile</button>
       </form>
+        <p id="how-score" class="how">Your Reliability Score starts at 100. A completed shift adds 5 (up to 100). Cancelling the day before or later takes off 10. Not turning up takes off 20. Approved emergencies and agency cancellations never count.</p>
 
         <button id="logout" class="link" type="button">Log out</button>
       </div>
@@ -262,6 +269,9 @@
     <form method="dialog">
       <h2 id="popup-title"></h2>
       <p id="popup-text"></p>
+      <label id="popup-kind-label">Is this an emergency?
+        <select id="popup-kind"><option value="">No</option><option value="Illness">Yes, illness</option><option value="Family emergency">Yes, family emergency</option><option value="Other emergency">Yes, something else unexpected</option></select>
+      </label>
       <label id="popup-label">Reason <textarea id="popup-reason" rows="3" maxlength="500"></textarea></label>
       <div class="buttons">
         <button class="back" value="back" formnovalidate>Go back</button>
@@ -323,11 +333,12 @@
       }
       say('');
       const agency = data.account_type === 'agency';
-      // Workers see their first name. The score isn't built yet, so no number is made up.
+      // Workers see their first name. The score is filled in by loadScore.
       $('hello').textContent = agency ? data.full_name : data.full_name.split(' ')[0] + ' 👋';
       $('score-label').textContent = agency ? 'Your shifts' : 'Reliability Score';
       $('score').textContent = '–';
-      $('score-note').textContent = agency ? '' : 'No shifts yet';
+      $('score-note').textContent = '';
+      $('how-score').hidden = agency;
       $('details').textContent = agency && !data.approved ? 'Your agency account is waiting for approval.' : '';
       $('worker-tools').hidden = $('see-all').hidden = $('profile-title').hidden = agency;
       if (!agency) await loadProfile(session.user.id);
@@ -382,7 +393,7 @@
       $('save').disabled = false;
     };
 
-    let shifts = [], bookings = [], isAgency = false;
+    let shifts = [], bookings = [], records = [], isAgency = false;
     const fields = ['role', 'client_name', 'location', 'pay_rate', 'pay_frequency', 'job_type',
       'start_date', 'end_date', 'hours', 'places', 'requirements', 'duties', 'safety_risks', 'expenses'];
     const niceDate = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -397,7 +408,23 @@
       if (result.error) say("We couldn't load bookings. Has booking.sql been run?");
       $('shifts-title').textContent = agency ? 'Your shifts' : 'Available Shifts';
       if (agency) $('score').textContent = shifts.length;
+      else await loadScore();
       drawShifts();
+    }
+
+    // The database works the score out, so nobody can edit their own
+    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    const hasHistory = r => r.completed + r.no_shows + r.late_cancels > 0;
+    const summary = r => `${plural(r.completed, 'completed shift')}, ${plural(r.no_shows, 'no-show')}, ${plural(r.late_cancels, 'late cancellation')}`;
+
+    async function loadScore() {
+      const mine = await db.from('attendance_records').select('*').order('created_at');
+      records = mine.data || [];
+      const { data: r, error } = await db.rpc('my_reliability');
+      if (error || !r) return;
+      $('score').textContent = `${r.score}/100`;
+      $('score-note').textContent = !hasHistory(r) ? 'No history yet'
+        : `${r.completed} done · ${r.no_shows + r.late_cancels} missed`;
     }
 
     // Makes an element. Text goes in with textContent, so typed text can never run as code.
@@ -428,13 +455,22 @@
       await loadShifts(isAgency);
       say(error ? error.message : done);
     }
+    // Within a day of the start, a cancellation counts as late
+    function isLate(s) {
+      const dayBefore = new Date(s.start_date + 'T12:00');
+      dayBefore.setDate(dayBefore.getDate() - 1);
+      return today() >= dayBefore.toLocaleDateString('en-CA');
+    }
+    const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
     // Opens the pop-up. Gives back null if the person goes back,
     // otherwise the typed reason (or true when no reason is needed).
-    function ask(title, text, okLabel, needsReason) {
+    function ask(title, text, okLabel, needsReason, canBeEmergency) {
       $('popup-title').textContent = title;
       $('popup-text').textContent = text;
       $('popup-ok').textContent = okLabel;
       $('popup-label').hidden = !needsReason;
+      $('popup-kind-label').hidden = !canBeEmergency;
+      $('popup-kind').value = '';
       $('popup-reason').required = needsReason;
       $('popup-reason').value = '';
       $('popup').returnValue = '';
@@ -478,16 +514,7 @@
 
       const action = el('div', 'action wide');
       if (isAgency) {
-        bookings.filter(b => b.shift_id === s.id).forEach(b => {
-          const person = el('div', 'person wide', b.status === 'booked'
-            ? `${b.full_name}, booked\n${b.email}\n${b.postcode_area || ''} · ${(b.job_roles || []).join(', ')}`
-            : `${b.full_name}, ${b.status}\nReason: ${b.reason}`);
-          if (b.status === 'booked') person.append('\n', actionButton('Reject', 'link', async () => {
-            const reason = await ask(`Reject ${b.full_name}?`, 'They will see your reason.', 'Reject', true);
-            if (reason) act('reject_booking', { p_booking: b.id, p_reason: reason }, 'Booking rejected. The place is open again.');
-          }));
-          card.append(person);
-        });
+        bookings.filter(b => b.shift_id === s.id).forEach(b => card.append(personRow(s, b)));
         action.append(actionButton('Delete shift', 'link', async () => {
           if (!await ask('Delete this shift?', 'This cannot be undone.', 'Delete', false)) return;
           const { error } = await db.from('shifts').delete().eq('id', s.id);
@@ -495,20 +522,36 @@
           await loadShifts(true);
         }));
       } else if (mine) {
-        if (booking.status === 'booked') {
-          card.append(el('div', 'info wide', `Place reserved. Before your first day, complete your ID and right to work checks with ${s.agency_name}. They can see your email.`));
-          action.append(actionButton('Cancel booking', 'link', async () => {
-            const reason = await ask('Cancel this booking?', 'The agency will see your reason.', 'Cancel booking', true);
-            if (reason) act('cancel_booking', { p_booking: booking.id, p_reason: reason }, 'Booking cancelled.');
-          }));
+        const note = text => card.append(el('div', 'info wide', text));
+        const finished = s.end_date < today();
+        if (booking.status !== 'booked') {
+          note(`${booking.status === 'rejected' ? 'Removed by the agency' : 'You cancelled'}: ${booking.reason}`);
+        } else if (booking.attendance === 'completed') {
+          note('Completed ✓ This counts towards your score.');
+        } else if (booking.attendance === 'no_show') {
+          note("The agency marked that you didn't turn up.");
+        } else if (finished) {
+          note('Finished. Waiting for the agency to mark attendance.');
         } else {
-          card.append(el('div', 'info wide', `${booking.status === 'rejected' ? 'Removed by the agency' : 'You cancelled'}: ${booking.reason}`));
+          note(`Place reserved. Before your first day, complete your ID and right to work checks with ${s.agency_name}. They can see your email.`);
+          action.append(actionButton('Cancel booking', 'link', async () => {
+            const late = isLate(s);
+            const reason = await ask('Cancel this booking?', late
+              ? 'This is late notice, so it will lower your score unless the agency accepts it as an emergency. Keep your reason short. No medical details needed.'
+              : 'The agency will see your reason. You have given enough notice, so your score stays the same.', 'Cancel booking', true, late);
+            if (!reason) return;
+            const values = { p_booking: booking.id, p_reason: reason };
+            if (late && $('popup-kind').value) values.p_emergency = $('popup-kind').value;
+            act('cancel_booking', values, 'Booking cancelled.');
+          }));
         }
+        records.filter(r => r.booking_id === booking.id && r.kind !== 'completed').forEach(r => card.append(myRecord(r)));
       } else {
         const state = booking && booking.status;
         const label = state === 'booked' ? 'Booked ✓' : state === 'rejected' ? 'Not available' : left ? 'Join Shift' : 'Full';
         const button = actionButton(label, '', async () => {
-          if (await ask('Join this shift?', 'The agency will see your name, email and profile.', 'Join Shift', false))
+          if (await ask('Join this shift?', 'The agency will see your name, email and profile.' +
+            (isLate(s) ? ' It starts very soon, so cancelling would count as late.' : ''), 'Join Shift', false))
             act('join_shift', { p_shift: s.id }, 'Your place is reserved. See My Shifts.');
         });
         button.disabled = label !== 'Join Shift';
@@ -518,6 +561,71 @@
       return card;
     }
 
+    const describe = r => r.kind === 'completed' ? 'Completed shift'
+      : r.kind === 'no_show' ? "Didn't turn up"
+      : r.emergency === 'pending' ? 'Late cancellation, emergency waiting for a decision (not counted)'
+      : r.emergency === 'approved' ? 'Emergency approved (not counted)'
+      : r.emergency === 'declined' ? 'Late cancellation, emergency not accepted'
+      : 'Late cancellation';
+
+    // One line of a worker's own history, with a way to say it's wrong
+    function myRecord(r) {
+      const box = el('div', 'record wide', `${niceDate(new Date(r.created_at).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }))}: ${describe(r)}`);
+      if (r.dispute) box.append(el('div', '', `You disputed this: ${r.dispute}. It still counts unless it is removed.`));
+      else if (r.emergency !== 'approved' && r.emergency !== 'pending') box.append(actionButton('This is wrong', 'link', async () => {
+        const text = await ask('Dispute this record?', 'Say what is wrong. The agency will see it.', 'Send', true);
+        if (text) act('dispute_record', { p_record: r.id, p_text: text }, 'Sent to the agency.');
+      }));
+      return box;
+    }
+
+    // What an agency sees for one person on one shift
+    function personRow(s, b) {
+      const row = el('div', 'person wide', b.status === 'booked'
+        ? `${b.full_name}, booked\n${b.email}\n${b.postcode_area || ''} · ${(b.job_roles || []).join(', ')}`
+        : `${b.full_name}, ${b.status}\nReason: ${b.reason}`);
+      const button = (label, onclick) => row.append(actionButton(label, 'link', onclick));
+
+      if (b.score) {
+        row.append(el('div', '', `Reliability ${b.score.score}/100 · ${hasHistory(b.score) ? summary(b.score) : 'No history yet'}`));
+        if (b.score.flagged) row.append(el('div', 'record', 'Several emergency cancellations in the last 90 days.'));
+        if (b.history) {
+          const past = el('details');
+          past.append(el('summary', '', 'Attendance history'), b.history.map(h => `${niceDate(h.day)}: ${describe(h)}`).join('\n'));
+          row.append(past);
+        }
+      }
+
+      if (b.status === 'booked') {
+        const mark = (result, done) => act('mark_attendance', { p_booking: b.id, p_result: result }, done);
+        if (b.attendance) {
+          row.append(el('div', 'info', b.attendance === 'completed' ? 'Marked: completed ✓' : "Marked: didn't turn up"));
+          button('Undo', () => mark(null, 'Mark removed.'));
+        } else {
+          if (today() >= s.end_date) button('Mark completed', () => mark('completed', 'Marked as completed.'));
+          if (today() >= s.start_date) button("Didn't turn up", async () => {
+            if (await ask(`${b.full_name} didn't turn up?`, 'This lowers their score. Only mark it if they did not contact you.', 'Confirm', false))
+              mark('no_show', 'Marked as a no-show.');
+          });
+          else row.append(el('div', 'how', 'You can mark attendance once the shift starts.'));
+          button('Reject', async () => {
+            const reason = await ask(`Reject ${b.full_name}?`, 'They will see your reason.', 'Reject', true);
+            if (reason) act('reject_booking', { p_booking: b.id, p_reason: reason }, 'Booking rejected. The place is open again.');
+          });
+        }
+      }
+
+      (b.records || []).filter(r => r.emergency || r.dispute).forEach(r => {
+        const box = el('div', 'record', describe(r) + (r.emergency ? `\n${r.emergency_type}: ${r.explanation}` : ''));
+        const review = (action, done) => actionButton(action === 'remove' ? 'Remove record' : action === 'approve' ? 'Approve' : 'Decline', 'link',
+          () => act('review_record', { p_record: r.id, p_action: action }, done));
+        if (r.emergency === 'pending') box.append('\n', review('approve', 'Emergency approved.'), review('decline', 'Emergency declined.'));
+        if (r.dispute) box.append(`\nThe worker says this is wrong: ${r.dispute}\n`, review('remove', 'Record removed.'));
+        row.append(box);
+      });
+      return row;
+    }
+
     function fill(list, cards, emptyText) {
       $(list).replaceChildren(...cards);
       if (!cards.length) $(list).append(el('p', 'empty', emptyText));
@@ -525,10 +633,9 @@
 
     function drawShifts() {
       const has = (text, part) => text.toLowerCase().includes(part.trim().toLowerCase());
-      const today = new Date().toLocaleDateString('en-CA');
       // Workers don't see finished shifts on Home
       const matches = shifts.filter(s => isAgency || (
-        s.end_date >= today &&
+        s.end_date >= today() &&
         Number(s.pay_rate) >= Number($('min-pay').value) &&
         has(s.location, $('place').value) &&
         s.start_date >= $('from').value &&
