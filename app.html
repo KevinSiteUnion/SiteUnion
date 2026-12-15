@@ -276,7 +276,41 @@
     #thread-note { flex: none; margin: 0; padding: 6px 14px 0; background: var(--surface); border-top: 1.5px solid var(--line2); text-align: center; font-size: .72rem; color: var(--muted2); }
     #composer { flex: none; display: flex; gap: 8px; align-items: flex-end; background: var(--surface); padding: 6px 10px calc(env(safe-area-inset-bottom) + 8px); }
     #thread.kb #composer { padding-bottom: 8px; }
-    #composer textarea { font-weight: 600; flex: 1; margin: 0; resize: none; height: 44px; max-height: 120px; padding: 10px 16px; line-height: 1.35; border-radius: 22px; }
+    #composer .box { flex: 1; min-width: 0; display: flex; align-items: flex-end; background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px; }
+    #composer textarea { font-weight: 600; flex: 1; min-width: 0; margin: 0; resize: none; height: 44px; max-height: 120px; padding: 10px 6px 10px 16px; line-height: 1.35; border: 0; background: none; border-radius: 22px; }
+    #composer .tool { width: 38px; height: 41px; padding: 0; background: none; color: var(--muted); display: grid; place-items: center; flex: none; border-radius: 12px; }
+    #composer .tool:last-child { margin-right: 4px; }
+    #composer .tool svg { width: 23px; height: 23px; }
+    #attach { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; }
+    #attach .dim { position: absolute; inset: 0; background: rgba(8, 18, 34, .42); }
+    #attach .sheet { position: relative; background: var(--surface); border-radius: 24px 24px 0 0; padding: 10px 18px calc(env(safe-area-inset-bottom) + 18px); }
+    #attach .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 14px; }
+    #attach h3 { font-size: 1.15rem; font-weight: 800; margin: 0 0 12px; }
+    #attach .opts { display: flex; gap: 10px; }
+    #attach .opt { flex: 1; display: grid; justify-items: center; gap: 8px; padding: 14px 6px 12px; border-radius: 18px; background: var(--chip); color: var(--text); font-weight: 700; font-size: .85rem; }
+    #attach .opt i { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; }
+    #attach .opt i svg { width: 26px; height: 26px; }
+    #attach .warn { margin: 14px 0 0; background: var(--warn-bg); color: var(--warn-text); border-radius: 12px; padding: 10px 12px; font-size: .8rem; font-weight: 600; line-height: 1.35; }
+    #attach-thumb { margin-bottom: 10px; display: grid; place-items: center; background: var(--chip); border-radius: 16px; padding: 8px; }
+    #attach-thumb img { max-width: 100%; max-height: 38vh; border-radius: 10px; display: block; }
+    #attach-caption { margin: 0 0 4px; border-radius: 14px; }
+    #attach .two { display: flex; gap: 10px; margin-top: 14px; }
+    #attach .two button { flex: 1; width: auto; }
+    #attach .two .ghost { background: var(--chip); color: var(--chip-text); }
+    .bubble.media { padding: 3px 3px 5px; }
+    .bubble.media .who { padding: 3px 8px 0; }
+    .bubble.media .txt, .bubble.media .meta { margin-left: 8px; margin-right: 8px; }
+    .bubble.media .txt { display: block; margin-top: 5px; }
+    .bubble.media .meta { margin-bottom: 0; }
+    .photo { display: block; position: relative; width: min(240px, 62vw); aspect-ratio: 4 / 3; padding: 0; border-radius: 11px; background: var(--chip); overflow: hidden; }
+    .photo.ready { aspect-ratio: auto; background: none; }
+    .photo img { display: block; width: 100%; height: auto; max-height: 320px; object-fit: cover; }
+    .photo.uploading img { opacity: .55; }
+    .file-card { display: flex; align-items: center; gap: 10px; width: min(250px, 66vw); text-align: left; background: rgba(6, 163, 218, .1); color: var(--text); border-radius: 10px; padding: 9px 10px; font-weight: 400; }
+    .file-card .fi { width: 38px; height: 44px; border-radius: 7px; background: #e4574b; color: #fff; font-size: .7rem; font-weight: 800; display: grid; place-items: center; flex: none; }
+    .file-card b { display: block; font-weight: 800; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-card small { color: var(--muted); font-weight: 600; font-size: .78rem; }
+    .file-card .nm { min-width: 0; }
     #compose-send { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; flex: none; }
     #compose-send svg { width: 22px; height: 22px; fill: #fff; stroke: none; margin-left: 2px; }
     .pro-head { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; } .pro-head h2 { margin: 0; overflow-wrap: anywhere; }
@@ -470,11 +504,40 @@
         <div id="thread-card" hidden><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg></span><div class="t"><strong id="thread-card-title"></strong><span id="thread-card-sub"></span></div><button type="button" id="thread-card-view">View</button></div>
         <div id="bubbles" role="log" aria-label="Messages"></div>
         <p id="thread-closed" hidden>This shift is no longer booked, so you can't reply here.</p>
-        <p id="thread-note">Text only. Don't send ID, passports or bank details. For anything urgent on site, call.</p>
+        <p id="thread-note">Text, photos and PDFs. Don't send ID, passports or bank details. For anything urgent on site, call.</p>
         <form id="composer">
-          <textarea id="compose-text" rows="1" maxlength="1000" placeholder="Message" aria-label="Write a message" autocomplete="off"></textarea>
+          <div class="box">
+            <textarea id="compose-text" rows="1" maxlength="1000" placeholder="Message" aria-label="Write a message" autocomplete="off"></textarea>
+            <button type="button" class="tool" id="attach-btn" aria-label="Attach a photo or PDF" hidden><svg class="i" viewBox="0 0 24 24"><path d="M20 12l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg></button>
+            <button type="button" class="tool" id="cam-btn" aria-label="Take a photo" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+          </div>
           <button id="compose-send" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M3 11.5 21 3l-8.5 18-2.2-7.3z"/></svg></button>
         </form>
+        <input type="file" id="pick-photo" accept="image/*" hidden>
+        <input type="file" id="pick-cam" accept="image/*" capture="environment" hidden>
+        <input type="file" id="pick-pdf" accept="application/pdf,.pdf" hidden>
+        <div id="attach" hidden>
+          <div class="dim" id="attach-dim"></div>
+          <div class="sheet" role="dialog" aria-label="Send a file">
+            <div class="grab"></div>
+            <div id="attach-pick">
+              <h3>Send</h3>
+              <div class="opts">
+                <button type="button" class="opt" id="opt-photo"><i style="background:var(--ok-bg);color:var(--ok-text)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M21 16l-5-5-8 8"/></svg></i>Photo</button>
+                <button type="button" class="opt" id="opt-cam"><i style="background:var(--tint);color:var(--tint-text)"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i>Camera</button>
+                <button type="button" class="opt" id="opt-pdf"><i style="background:var(--bad-bg);color:var(--bad-text)"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></svg></i>PDF</button>
+              </div>
+              <p class="warn">Only share what the job needs: site photos, RAMS, directions, timesheets. Never send passports, ID, share codes or bank details. Everyone in this chat can see files.</p>
+            </div>
+            <div id="attach-preview" hidden>
+              <h3 id="attach-title">Send this?</h3>
+              <div id="attach-thumb"></div>
+              <input id="attach-caption" maxlength="300" placeholder="Add a message (optional)" aria-label="Add a message (optional)" autocomplete="off">
+              <p class="warn">Check it isn't ID, a passport, a share code or bank details. Everyone in this chat can see it.</p>
+              <div class="two"><button type="button" class="ghost" id="attach-cancel">Cancel</button><button type="button" id="attach-send">Send</button></div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- A worker's profile, for the agency they are booked with -->
@@ -719,6 +782,7 @@
       clashes = [];
       chats = []; unread = 0; messagesReady = false; openWith = null; navStack = []; profileFor = null; shownKey = null; chatData = null; pendingMsgs = []; sending = false; chatFilter = 'All';
       document.body.classList.remove('chatting'); $('thread').style.cssText = ''; $('chat-search').value = '';
+      fileCache.forEach(p => p.then(u => URL.revokeObjectURL(u), () => {})); fileCache.clear(); draft = null;
       saved = []; sent = []; offersIn = []; proposalsReady = false; savedFilter = 'All'; setOfferMode(null);
       $('bubbles').replaceChildren(); $('compose-text').value = ''; $('compose-send').disabled = true;
       // Clear anything left from the last person who was logged in
@@ -835,7 +899,8 @@
 
     let shifts = [], bookings = [], records = [], verified = null, rtw = [], declared = null, isAgency = false;
     let saved = [], sent = [], offersIn = [], proposalsReady = false, offerTo = null, offerBack = null, savedFilter = 'All';
-    let chats = [], messagesReady = false, unread = 0, openWith = null, navStack = [], profileFor = null, shownKey = null, chatData = null, pendingMsgs = [], sending = false, chatFilter = 'All';
+    let chats = [], messagesReady = false, unread = 0, openWith = null, navStack = [], profileFor = null, shownKey = null, chatData = null, pendingMsgs = [], sending = false, chatFilter = 'All', draft = null;
+    const fileCache = new Map();
     const fields = ['role', 'client_name', 'location', 'pay_rate', 'pay_frequency', 'job_type',
       'start_date', 'end_date', 'hours', 'places', 'requirements', 'duties', 'safety_risks', 'expenses'];
     const niceDate = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -1743,33 +1808,170 @@
         $('thread-card-sub').textContent = `${sh.location} · ${sh.start_date === sh.end_date ? wd(sh.start_date) : `${wd(sh.start_date)} – ${wd(sh.end_date)}`}`;
       }
       $('composer').hidden = !t.can_reply;
+      $('attach-btn').hidden = $('cam-btn').hidden = !t.agency_id;
       $('thread-note').hidden = !t.can_reply;
       $('thread-closed').hidden = t.can_reply;
-      const key = `${t.messages.map(m => m.id + (m.seen ? 's' : '')).join()}|${t.can_reply}|${pendingMsgs.map(p => p.n).join()}`;
+      const key = `${t.messages.map(m => m.id + (m.seen ? 's' : '')).join()}|${t.can_reply}|${t.agency_id ? 'f' : ''}|${pendingMsgs.map(p => p.n).join()}`;
       if (!jump && key === shownKey) return;
       shownKey = key;
       const box = $('bubbles');
       const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
+      const stick = jump || atBottom;
       const nodes = [];
       let lastDay = null, lastSender = null;
       const add = (m, pending) => {
         const day = dayOf(m.at);
         if (day !== lastDay) { nodes.push(el('div', 'day', dayLabel(day))); lastDay = day; lastSender = null; }
         const sender = m.mine ? '\u0000me' : m.name;
-        const bubble = el('div', `${m.mine ? 'bubble mine' : 'bubble'}${sender !== lastSender ? ' first' : ''}${pending ? ' pending' : ''}`);
+        const bubble = el('div', `${m.mine ? 'bubble mine' : 'bubble'}${sender !== lastSender ? ' first' : ''}${pending ? ' pending' : ''}${m.file ? ' media' : ''}`);
         if (!m.mine && sender !== lastSender) bubble.append(el('div', 'who', m.name));
         const meta = el('div', 'meta', pending ? 'Sending…' : clockOf(m.at));
         if (m.mine && !pending) meta.append(tick(m.seen));
-        bubble.append(el('span', 'txt', m.body), meta);
+        if (m.file) bubble.append(fileView(m.file, pending, () => { if (stick && openWith === id) box.scrollTop = box.scrollHeight; }));
+        if (m.body) bubble.append(el('span', 'txt', m.body));
+        bubble.append(meta);
         nodes.push(bubble);
         lastSender = sender;
       };
       t.messages.forEach(m => add(m, false));
-      pendingMsgs.forEach(p => add({ mine: true, body: p.body, at: new Date().toISOString() }, true));
+      pendingMsgs.forEach(p => add({ mine: true, body: p.body, file: p.file, at: new Date().toISOString() }, true));
       if (!nodes.length) nodes.push(el('p', 'chat-empty', 'No messages yet. Say hello.'));
       box.replaceChildren(...nodes);
       if (jump || atBottom) box.scrollTop = box.scrollHeight;
     }
+
+    // ---- Photos and PDFs in a chat ----
+    const sizeText = n => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+    // Fetched with the signed-in person's own permission, so there is no link anyone else could use
+    function fileUrl(path) {
+      if (!fileCache.has(path)) {
+        fileCache.set(path, db.storage.from('chat-files').download(path).then(({ data, error }) => {
+          if (error) { fileCache.delete(path); throw error; }
+          return URL.createObjectURL(data);
+        }));
+      }
+      return fileCache.get(path);
+    }
+    function fileView(f, pending, loaded) {
+      if (f.kind === 'pdf') {
+        const card = el('button', 'file-card');
+        card.type = 'button';
+        const name = el('div', 'nm');
+        name.append(el('b', '', f.name), el('small', '', sizeText(f.size)));
+        card.append(el('span', 'fi', 'PDF'), name);
+        if (!pending) card.onclick = () => openFile(f);
+        return card;
+      }
+      const box = el('button', pending ? 'photo uploading' : 'photo');
+      box.type = 'button';
+      const img = el('img');
+      img.alt = 'Photo';
+      box.append(img);
+      if (pending) { img.src = f.preview; box.classList.add('ready'); }
+      else {
+        box.onclick = () => openFile(f);
+        fileUrl(f.path).then(url => { img.onload = loaded; img.src = url; box.classList.add('ready'); }, () => { box.append(el('span', 'how', "Couldn't load this photo.")); });
+      }
+      return box;
+    }
+    async function openFile(f) {
+      let url;
+      try { url = await fileUrl(f.path); } catch { return say("Couldn't open that file."); }
+      let shown;
+      if (f.kind === 'pdf') {
+        shown = el('a', '', 'Open the PDF');
+        shown.href = url; shown.download = f.name; shown.target = '_blank'; shown.rel = 'noopener';
+        shown.style.cssText = 'display:block;margin-bottom:14px';
+      } else { shown = el('img'); shown.src = url; shown.alt = 'Photo'; }
+      $('viewer-body').replaceChildren(shown);
+      $('viewer').onclose = null;
+      $('viewer').showModal();
+    }
+
+    // Photos are shrunk before sending (about 1600 pixels wide), which also removes the location data stored in them
+    async function shrinkPhoto(file) {
+      let bitmap;
+      try { bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+      catch { throw new Error("That photo type isn't supported. Try a JPEG or PNG."); }
+      const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+      const draw = canvas.getContext('2d');
+      draw.fillStyle = '#fff'; draw.fillRect(0, 0, canvas.width, canvas.height);
+      draw.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close && bitmap.close();
+      const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.82));
+      if (!blob) throw new Error("Couldn't read that photo.");
+      return blob;
+    }
+    const closeAttach = () => { $('attach').hidden = true; };
+    function openAttach() {
+      if (!chatData || !chatData.agency_id || !chatData.can_reply) return;
+      if (draft && draft.preview) URL.revokeObjectURL(draft.preview);
+      draft = null;
+      $('attach-pick').hidden = false; $('attach-preview').hidden = true; $('attach').hidden = false;
+    }
+    async function chosen(input, kind) {
+      const file = input.files[0];
+      input.value = '';
+      if (!file) return;
+      try {
+        if (kind === 'pdf') {
+          if (file.size > 10485760) throw new Error('That PDF is over 10 MB.');
+          const head = new TextDecoder().decode(await file.slice(0, 5).arrayBuffer());
+          if (head !== '%PDF-') throw new Error("That doesn't look like a PDF.");
+          draft = { blob: file, kind: 'pdf', name: file.name || 'Document.pdf' };
+        } else {
+          const blob = await shrinkPhoto(file);
+          if (blob.size > 10485760) throw new Error('That photo is too big.');
+          draft = { blob, kind: 'image', name: 'Photo.jpg', preview: URL.createObjectURL(blob) };
+        }
+      } catch (problem) { closeAttach(); return say(problem.message); }
+      $('attach-title').textContent = kind === 'pdf' ? 'Send this PDF?' : 'Send this photo?';
+      if (kind === 'pdf') $('attach-thumb').replaceChildren(fileView({ kind: 'pdf', name: draft.name, size: draft.blob.size }, true));
+      else { const img = el('img'); img.src = draft.preview; img.alt = 'Preview'; $('attach-thumb').replaceChildren(img); }
+      $('attach-caption').value = '';
+      $('attach-pick').hidden = true; $('attach-preview').hidden = false; $('attach').hidden = false;
+    }
+    async function sendDraft() {
+      const d = draft, id = openWith, caption = $('attach-caption').value.trim();
+      if (!d || !id || !chatData || sending) return;
+      closeAttach();
+      sending = true;
+      $('compose-send').disabled = true;
+      const mine = { n: ++pendingNumber, body: caption, file: { kind: d.kind, name: d.name, size: d.blob.size, preview: d.preview } };
+      pendingMsgs.push(mine);
+      drawChat(id, chatData, true);
+      const store = db.storage.from('chat-files');
+      const path = `${chatData.agency_id}/${chatData.worker_id}/${crypto.randomUUID()}.${d.kind === 'pdf' ? 'pdf' : 'jpg'}`;
+      let problem = null;
+      const up = await store.upload(path, d.blob, { contentType: d.kind === 'pdf' ? 'application/pdf' : 'image/jpeg', upsert: false });
+      if (up.error) problem = "Couldn't upload that. Check your signal and try again.";
+      else {
+        const sent = await db.rpc('send_chat_file', { p_other: id, p_path: path, p_name: d.name, p_kind: d.kind, p_body: caption });
+        if (sent.error) { problem = sent.error.message; await store.remove([path]); }
+      }
+      sending = false;
+      pendingMsgs = pendingMsgs.filter(p => p !== mine);
+      draft = null;
+      growBox();
+      if (problem) { say(problem); if (d.preview) URL.revokeObjectURL(d.preview); if (chatData) drawChat(id, chatData, true); return; }
+      if (d.preview) fileCache.set(path, Promise.resolve(d.preview)); // shown from memory, no second download
+      const { data } = await db.rpc('chat', { p_other: id });
+      if (data) drawChat(id, data, true);
+      loadChats();
+    }
+    $('attach-btn').onclick = openAttach;
+    $('cam-btn').onclick = () => { if (chatData && chatData.can_reply) $('pick-cam').click(); };
+    $('attach-dim').onclick = closeAttach;
+    $('attach-cancel').onclick = () => { closeAttach(); if (draft && draft.preview) URL.revokeObjectURL(draft.preview); draft = null; };
+    $('attach-send').onclick = sendDraft;
+    $('opt-photo').onclick = () => $('pick-photo').click();
+    $('opt-cam').onclick = () => $('pick-cam').click();
+    $('opt-pdf').onclick = () => $('pick-pdf').click();
+    $('pick-photo').onchange = () => chosen($('pick-photo'), 'image');
+    $('pick-cam').onchange = () => chosen($('pick-cam'), 'image');
+    $('pick-pdf').onchange = () => chosen($('pick-pdf'), 'pdf');
 
     // The composer: grows as you type, Enter sends on a computer, the button sends on a phone
     function growBox() {
@@ -1808,7 +2010,7 @@
       if (data) drawChat(id, data, true);
       loadChats();
     };
-    $('thread-back').onclick = () => { openWith = null; pendingMsgs = []; goBack(); if (!$('messages').hidden) loadChats(); };
+    $('thread-back').onclick = () => { closeAttach(); openWith = null; pendingMsgs = []; goBack(); if (!$('messages').hidden) loadChats(); };
     $('thread-who').onclick = () => { if (isAgency && openWith) openWorker(openWith); };
     $('thread-card-view').onclick = () => { navStack = []; openTab(isAgency ? 'shifts' : 'mine'); loadChats(); };
 
@@ -2405,6 +2607,11 @@
       const stored = await files.list(me, { limit: 1000 });
       if (records.error || stored.error) return say("Couldn't remove your files, so nothing else was deleted. Please try again.");
       if (stored.data.length) await files.remove(stored.data.map(f => `${me}/${f.name}`));
+      const sentFiles = await db.rpc('my_chat_files');
+      if (!sentFiles.error && sentFiles.data && sentFiles.data.length) {
+        const gone = await db.storage.from('chat-files').remove(sentFiles.data);
+        if (gone.error) return say("Couldn't remove your chat files, so nothing else was deleted. Please try again.");
+      }
       const { error } = await db.rpc('delete_account');
       if (error) return say(error.message);
       await logOut();
