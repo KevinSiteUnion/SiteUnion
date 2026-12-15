@@ -250,7 +250,11 @@
         <h2>Post a shift</h2>
         <label>Job role <select id="s-role"><option>Labourer</option><option>Banksman</option><option>Traffic marshal</option><option>Skilled trade</option><option>Plant operator</option><option>Supervisor</option><option>Site manager</option></select></label>
         <label>Client (the company the work is for) <input id="s-client_name" maxlength="100" required></label>
-        <label>Location <input id="s-location" maxlength="100" placeholder="e.g. Barking IG11" required></label>
+        <div class="picker" id="location-picker">
+          <label for="s-location">Location</label>
+          <input id="s-location" maxlength="100" autocomplete="off" placeholder="Start typing, e.g. Barking" required>
+          <div class="options" id="location-options" hidden></div>
+        </div>
         <label>Pay per hour, £ <input id="s-pay_rate" type="number" inputmode="decimal" min="1" max="200" step="0.01" required></label>
         <label>Paid <select id="s-pay_frequency"><option>Weekly</option><option>Fortnightly</option><option>Monthly</option></select></label>
         <label>Type <select id="s-job_type"><option>Temporary</option><option>Permanent</option></select></label>
@@ -753,10 +757,56 @@
     };
     $('picker').onfocusout = event => { if (!$('picker').contains(event.relatedTarget)) $('options').hidden = true; };
 
+    // Place suggestions from postcodes.io, a free service using Ordnance Survey data.
+    // Anything can still be typed by hand, so the form works if the service is down.
+    let placeTimer, placeSearch = 0;
+    function hidePlaces() {
+      clearTimeout(placeTimer);
+      placeSearch++; // ignore any answer still on its way
+      $('location-options').hidden = true;
+    }
+    $('s-location').oninput = () => {
+      hidePlaces();
+      const typed = $('s-location').value.trim();
+      if (typed.length < 2) return;
+      const mine = placeSearch;
+      // Waits until typing pauses, so it doesn't search on every letter
+      placeTimer = setTimeout(async () => {
+        let found = [];
+        try {
+          const reply = await fetch(`https://api.postcodes.io/places?limit=8&q=${encodeURIComponent(typed)}`);
+          found = (await reply.json()).result || [];
+        } catch { return; }
+        if (mine !== placeSearch) return;
+        const seen = new Set();
+        const rows = found.flatMap(place => {
+          const value = [place.name_1, place.outcode].filter(Boolean).join(' ');
+          const area = place.district_borough || place.county_unitary || place.region;
+          const label = area ? `${value} · ${area}` : value;
+          if (seen.has(label)) return [];
+          seen.add(label);
+          const row = actionButton(label, '', () => { $('s-location').value = value; hidePlaces(); });
+          row.onmousedown = e => e.preventDefault();
+          return [row];
+        });
+        $('location-options').replaceChildren(...rows);
+        $('location-options').scrollTop = 0;
+        $('location-options').hidden = !rows.length;
+      }, 250);
+    };
+    $('s-location').onkeydown = event => {
+      if (event.key === 'Escape') hidePlaces();
+      if (event.key !== 'Enter' || $('location-options').hidden) return;
+      event.preventDefault();
+      $('location-options').querySelector('button')?.click();
+    };
+    $('location-picker').onfocusout = event => { if (!$('location-picker').contains(event.relatedTarget)) hidePlaces(); };
+
     // After publishing, put the form back to how it started
     $('post').onreset = () => {
       picked = [];
       drawPicked();
+      hidePlaces();
       $('options').hidden = $('s-days-other-label').hidden = true;
       $('s-days-other').required = false;
     };
