@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest?v=3">
+  <link rel="apple-touch-icon" href="icon-180.png?v=3">
   <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-title" content="SiteUnion">
-  <link rel="icon" href="icon-192.png">
+  <link rel="icon" href="icon-192.png?v=3">
   <title>SiteUnion - Log in</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -131,7 +131,7 @@
     .arm { transform-origin: 124px 90px; animation: dig .5s ease-in-out infinite alternate; }
     @keyframes dig { to { transform: rotate(-7deg); } }
     #intro .brand { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font-size: 2.2rem; font-weight: 800; letter-spacing: -.03em; opacity: 0; animation: pop .5s 3.5s cubic-bezier(.2,1.6,.4,1) forwards; }
-    .brand img { display: block; width: 110px; height: 110px; margin: 0 auto 10px; border-radius: 26px; }
+    .brand img { display: block; width: 190px; height: 190px; margin: 0 auto 10px; border-radius: 26px; }
     .brand b { color: #06b0ea; }
     @keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
     .note { margin-top: 24px; color: #7d8ba1; font-size: .8rem; text-align: center; }
@@ -173,7 +173,7 @@
     <i class="puff" style="left:68%;top:-1%;animation-delay:3.01s"></i>
     <i class="puff" style="left:88%;top:0%;animation-delay:3.04s"></i>
     <div class="white"></div>
-    <div class="brand"><img src="logo-header.png?v=2" alt="">Site<b>Union</b></div>
+    <div class="brand"><img src="logo-main.png" alt="">Site<b>Union</b></div>
   </div>
 
   <header><a class="logo" href="index.html"><img src="logo-header.png?v=2" alt=""><span>Site<b>Union</b></span></a><button type="button" class="link" id="bell" aria-label="Notifications" style="color:#0c1d38"><svg class="i" style="width:30px;height:30px" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button><div id="notes" role="dialog" aria-label="Notifications" hidden><strong>Notifications</strong><div id="note-list"></div></div></header>
