@@ -1546,7 +1546,7 @@
         ? 'On iPhone, add SiteUnion to your Home Screen first. Open it from there and come back to this page.'
         : "This browser can't show alerts.");
       try {
-        const answer = await fetch(`${SUPABASE_URL}/functions/v1/send-alerts`);
+        const answer = await fetch(`${SUPABASE_URL}/functions/v1/bright-task`);
         alertsKey = answer.ok ? (await answer.json()).publicKey : null;
       } catch {}
       if (!alertsKey) return drawAlerts(false, "Alerts aren't switched on yet.");

@@ -1,4 +1,4 @@
-// SiteUnion alert sender. Runs on Supabase as an Edge Function called "send-alerts".
+// SiteUnion alert sender. Runs on Supabase as an Edge Function. Its address there ends in "bright-task".
 // Turn "Verify JWT with legacy secret" OFF for it. It is safe to call without a login:
 // it only hands out the public key, and sends alerts the database has already queued.
 import webpush from 'npm:web-push@3.6.7';

@@ -109,7 +109,7 @@ create function public.wake_sender() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   if exists (select 1 from public.alerts where sent_at is null and created_at > now() - interval '1 minute') then
-    perform net.http_post(url := 'https://uspkpccqkyuqxuzvdxcl.supabase.co/functions/v1/send-alerts', body := '{}'::jsonb);
+    perform net.http_post(url := 'https://uspkpccqkyuqxuzvdxcl.supabase.co/functions/v1/bright-task', body := '{}'::jsonb);
   end if;
   return null;
 exception when others then
