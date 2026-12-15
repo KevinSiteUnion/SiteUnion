@@ -201,6 +201,31 @@
     .brand b { color: #06b0ea; }
     @keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
     .note { margin-top: 24px; color: var(--muted2); font-size: .8rem; text-align: center; } .note a { color: var(--link); }
+    .avatar { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 16px; background: var(--tint); color: var(--tint-text); font-weight: 800; font-size: 1.1rem; }
+    .thread { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--surface); color: var(--text); border: 1.5px solid var(--line2); border-radius: 20px; padding: 14px; margin-bottom: 12px; font-weight: 400; }
+    .thread .mid { flex: 1; min-width: 0; }
+    .thread .mid strong { display: block; }
+    .thread .preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; color: var(--muted); }
+    .thread.new .preview { color: var(--text); font-weight: 600; }
+    .thread .side { display: grid; gap: 6px; justify-items: end; font-size: .75rem; color: var(--muted2); }
+    .count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #d92d20; color: #fff; font-size: .75rem; font-weight: 700; line-height: 22px; text-align: center; }
+    .thread-head { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; } .thread-head h2 { margin: 0; overflow-wrap: anywhere; }
+    #bubbles { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; min-height: 60px; }
+    .bubble { max-width: 84%; align-self: flex-start; padding: 10px 14px; border-radius: 18px 18px 18px 6px; background: var(--surface); border: 1.5px solid var(--line2); overflow-wrap: anywhere; white-space: pre-wrap; }
+    .bubble.mine { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: #06b0ea; border-color: #06b0ea; color: #fff; }
+    .bubble .who { font-size: .75rem; font-weight: 700; color: var(--link2); margin-bottom: 2px; }
+    .bubble small { display: block; margin-top: 4px; font-size: .72rem; color: var(--muted2); white-space: normal; }
+    .bubble.mine small { color: rgba(255, 255, 255, .85); }
+    #composer { display: flex; gap: 8px; align-items: flex-end; position: sticky; bottom: calc(env(safe-area-inset-bottom) + 76px); background: var(--bg); padding: 8px 0; }
+    #composer textarea { flex: 1; margin: 0; resize: none; }
+    #composer button { width: auto; }
+    .pro-head { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; } .pro-head h2 { margin: 0; overflow-wrap: anywhere; }
+    .pro-head .avatar { width: 64px; height: 64px; border-radius: 20px; font-size: 1.5rem; }
+    .pro-card { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 20px; padding: 16px; margin-bottom: 14px; overflow-wrap: anywhere; }
+    .pro-card h3 { font-size: 1rem; margin: 0 0 8px; }
+    .pro-card .big { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+    .pro-card .tags { margin-top: 6px; } .pro-card .record { margin-top: 8px; } .pro-card .how { margin: 4px 0 0; white-space: pre-line; }
+    .pro-actions { display: flex; gap: 10px; margin-top: 4px; } .pro-actions button { flex: 1; }
     #intro { color: #0c1d38; }
     .tools { display: flex; align-items: center; gap: 4px; }
     #bell, #cog { color: var(--text); padding: 8px; }
@@ -350,7 +375,26 @@
           </form>
         </div>
       </div>
-      <div id="messages" hidden><h2>Messages</h2><p class="empty">Messaging is coming later.</p></div>
+      <div id="messages" hidden><h2>Messages</h2><div id="threads"></div></div>
+
+      <!-- One conversation. Opened from Messages, a shift, or a worker's profile. -->
+      <div id="thread" hidden>
+        <div class="row"><button type="button" class="link" id="thread-back">← Back</button></div>
+        <div class="thread-head"><span class="avatar" id="thread-avatar" aria-hidden="true"></span><div><h2 id="thread-name"></h2><div class="how" id="thread-shift"></div></div></div>
+        <div id="bubbles" role="log" aria-label="Messages"></div>
+        <p id="thread-closed" class="info" hidden>This shift is no longer booked, so nobody can reply here.</p>
+        <form id="composer">
+          <textarea id="compose-text" rows="2" maxlength="1000" placeholder="Write a message" aria-label="Write a message" required></textarea>
+          <button id="compose-send">Send</button>
+        </form>
+        <p class="how">Text only. Don't send ID, passports or bank details. For anything urgent on site, call.</p>
+      </div>
+
+      <!-- A worker's profile, for the agency they are booked with -->
+      <div id="wprofile" hidden>
+        <div class="row"><button type="button" class="link" id="wprofile-back">← Back</button></div>
+        <div id="wprofile-body"></div>
+      </div>
 
       <!-- Opened by the cog at the top -->
       <div id="prefs" hidden>
@@ -578,12 +622,14 @@
       $('auth').hidden = !!session;
       $('account').hidden = !session || recovering;
       $('reset').hidden = !session || !recovering;
-      ['profile', 'post', 'shifts', 'tabs', 'mine', 'messages', 'settings', 'prefs', 'cog', 'checks', 'cards', 'rtw',
+      ['profile', 'post', 'shifts', 'tabs', 'mine', 'messages', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'cards', 'rtw',
         'availability', 'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'code-box'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
       ['team-list', 'history-list', 'off-list'].forEach(id => $(id).replaceChildren());
       unavailable = [];
       clashes = [];
+      threads = []; unread = 0; messagesReady = false; openBooking = null; navStack = []; profileFor = null; shownLast = null; shownCount = 0;
+      $('bubbles').replaceChildren(); $('compose-text').value = '';
       // Clear anything left from the last person who was logged in
       isAdmin = false;
       lastChecks = '';
@@ -627,6 +673,8 @@
       $('worker-tools').hidden = $('see-all').hidden = $('profile-title').hidden = agency;
       if (!agency) await loadProfile(session.user.id);
       if (!agency) await loadAvailability();
+      isAgency = agency;
+      if (!agency || approved) await loadThreads(); // first, so shifts know whether messaging is on
       if (!agency || approved) await loadShifts(agency);
       // Stays false if the database step for documents hasn't been run yet
       const admin = (await db.rpc('is_admin')).data === true;
@@ -694,6 +742,7 @@
     };
 
     let shifts = [], bookings = [], records = [], verified = null, rtw = [], declared = null, isAgency = false;
+    let threads = [], messagesReady = false, unread = 0, openBooking = null, navStack = [], profileFor = null, shownLast = null, shownCount = 0;
     const fields = ['role', 'client_name', 'location', 'pay_rate', 'pay_frequency', 'job_type',
       'start_date', 'end_date', 'hours', 'places', 'requirements', 'duties', 'safety_risks', 'expenses'];
     const niceDate = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -858,6 +907,9 @@
             act('cancel_booking', values, 'Booking cancelled.');
           }));
         }
+        if (messagesReady && (booking.status === 'booked' || threads.some(t => t.booking_id === booking.id)))
+          action.append(actionButton(booking.status !== 'booked' ? 'View messages' : unreadFor(booking.id) ? `Message (${unreadFor(booking.id)})` : 'Message',
+            'link', () => openThread(booking.id)));
         records.filter(r => r.booking_id === booking.id && r.kind !== 'completed').forEach(r => card.append(myRecord(r)));
       } else {
         const state = booking && booking.status;
@@ -902,6 +954,10 @@
       const button = (label, onclick) => row.append(actionButton(label, 'link', onclick));
 
       if (b.status === 'booked') {
+        const bar = el('div');
+        bar.append(actionButton('View profile', 'link', () => openProfile(s, b)));
+        if (messagesReady) bar.append(actionButton(unreadFor(b.id) ? `Message (${unreadFor(b.id)})` : 'Message', 'link', () => openThread(b.id)));
+        row.append(bar);
         const panel = rtwPanel(b);
         if (panel) row.append(panel);
       }
@@ -1360,7 +1416,8 @@
       return [
         waiting && { count: waiting, text: `${waiting} card${s(waiting)} waiting to be checked`, tab: 'settings', target: '#checks' },
         rtwDue && { count: rtwDue, text: `${rtwDue} worker${s(rtwDue)} need${rtwDue === 1 ? 's' : ''} a right to work check`, tab: 'shifts', target: '.rtw-due' },
-        rtwMissing && { count: 1, text: 'Confirm your right to work to join shifts', tab: 'settings', target: '#rtw' }
+        rtwMissing && { count: 1, text: 'Confirm your right to work to join shifts', tab: 'settings', target: '#rtw' },
+        unread && { count: unread, text: `${unread} new message${s(unread)}`, tab: 'messages', target: '#threads' }
       ].filter(Boolean);
     }
 
@@ -1439,8 +1496,19 @@
     // Bottom menu: [screen, label, icon]
     const icons = { home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' };
     let screens = [];
+    // Screens that aren't in the bottom menu: Settings, a conversation, a worker's profile
+    const extras = ['prefs', 'thread', 'wprofile'];
+    const visibleScreen = () => [...screens.map(([screen]) => screen), ...extras].find(id => !$(id).hidden);
+    // Opens a screen and remembers where you were, so Back returns there
+    function go(name) {
+      const here = visibleScreen();
+      if (here) navStack.push(here);
+      openTab(name);
+    }
+    const goBack = () => openTab(navStack.pop() || screens[0][0]);
     function openTab(name) {
-      [...screens.map(([screen]) => screen), 'prefs'].forEach(screen => $(screen).hidden = screen !== name);
+      if (!extras.includes(name)) navStack = [];
+      [...screens.map(([screen]) => screen), ...extras].forEach(screen => $(screen).hidden = screen !== name);
       $('cog').setAttribute('aria-pressed', name === 'prefs');
       showNotes(false);
       [...$('tabs').children].forEach(button => button.setAttribute('aria-pressed', button.dataset.screen === name));
@@ -1449,7 +1517,7 @@
     function setUpTabs(agency, approved) {
       screens = !agency
         ? [['shifts', 'Home', 'home'], ['mine', 'My Shifts', 'cal'], ['messages', 'Messages', 'chat'], ['settings', 'Profile', 'user']]
-        : [...(approved ? [['shifts', 'Home', 'home'], ['post', 'Post', 'plus']] : []), ['settings', 'Account', 'user']];
+        : [...(approved ? [['shifts', 'Home', 'home'], ['post', 'Post', 'plus'], ['messages', 'Messages', 'chat']] : []), ['settings', 'Account', 'user']];
       $('tabs').replaceChildren(...screens.map(([screen, label, picture]) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -1464,13 +1532,181 @@
       openTab(screens[0][0]);
     }
 
+    // ---- Messages ----
+    const unreadFor = id => (threads.find(t => t.booking_id === id) || {}).unread || 0;
+    const initials = name => name.split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    // Today shows just the time. Earlier days show the date too.
+    function stamp(iso) {
+      const when = new Date(iso);
+      const day = when.toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+      const time = when.toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
+      return day === today() ? time : `${niceDate(day)}, ${time}`;
+    }
+
+    async function loadThreads() {
+      const { data, error } = await db.rpc('my_threads');
+      messagesReady = !error && Array.isArray(data);
+      threads = messagesReady ? data : [];
+      unread = threads.reduce((sum, t) => sum + t.unread, 0);
+      drawThreads();
+      refreshBadges();
+    }
+
+    function threadRow(t) {
+      const row = el('button', t.unread ? 'thread new' : 'thread');
+      row.type = 'button';
+      const mid = el('div', 'mid');
+      mid.append(el('strong', '', t.other_name), el('div', 'how', `${t.role} · ${t.location}, ${niceDate(t.start_date)}`),
+        el('div', 'preview', `${t.last_mine ? 'You: ' : ''}${t.last_body}`));
+      const side = el('div', 'side', stamp(t.last_at));
+      if (t.unread) side.append(el('span', 'count', String(t.unread)));
+      row.append(el('span', 'avatar', initials(t.other_name)), mid, side);
+      row.onclick = () => openThread(t.booking_id);
+      return row;
+    }
+    function drawThreads() {
+      if (!messagesReady) return $('threads').replaceChildren(el('p', 'empty', "Messaging isn't switched on yet."));
+      fill('threads', threads.map(threadRow), isAgency
+        ? 'Conversations with the workers you have booked show here. Tap Message next to a worker on one of your shifts.'
+        : 'Conversations about your shifts show here. Open My Shifts and tap Message on a booked shift.');
+    }
+
+    async function openThread(id) {
+      const { data, error } = await db.rpc('thread', { p_booking: id });
+      if (error) return say(error.message);
+      if (openBooking !== id) $('compose-text').value = '';
+      openBooking = id;
+      shownLast = null;
+      go('thread');
+      drawThread(id, data, true);
+      loadThreads(); // the unread numbers have changed
+    }
+
+    function drawThread(id, t, jump) {
+      if (id !== openBooking || $('thread').hidden) return;
+      $('thread-name').textContent = t.other_name;
+      $('thread-avatar').textContent = initials(t.other_name);
+      $('thread-shift').textContent = `${t.role} · ${t.location}, ${niceDate(t.start_date)}`;
+      $('composer').hidden = !t.can_reply;
+      $('thread-closed').hidden = t.can_reply;
+      const last = t.messages.length ? t.messages[t.messages.length - 1].id : 0;
+      if (!jump && last === shownLast && t.messages.length === shownCount) return;
+      const atBottom = innerHeight + scrollY >= document.body.scrollHeight - 120;
+      $('bubbles').replaceChildren(...(t.messages.length ? t.messages.map(m => {
+        const bubble = el('div', m.mine ? 'bubble mine' : 'bubble');
+        if (!m.mine) bubble.append(el('div', 'who', m.name));
+        bubble.append(el('div', '', m.body), el('small', '', stamp(m.at)));
+        return bubble;
+      }) : [el('p', 'how', 'No messages yet. Say hello.')]));
+      shownLast = last;
+      shownCount = t.messages.length;
+      if (jump || atBottom) scrollTo(0, document.body.scrollHeight);
+    }
+
+    $('composer').onsubmit = async event => {
+      event.preventDefault();
+      const id = openBooking, body = $('compose-text').value.trim();
+      if (!body) return;
+      $('compose-send').disabled = true;
+      const { error } = await db.rpc('send_message', { p_booking: id, p_body: body });
+      $('compose-send').disabled = false;
+      if (error) return say(error.message);
+      $('compose-text').value = '';
+      const { data } = await db.rpc('thread', { p_booking: id });
+      if (data) drawThread(id, data, true);
+      loadThreads();
+    };
+    $('thread-back').onclick = () => { openBooking = null; goBack(); if (!$('messages').hidden) loadThreads(); };
+
+    // Checks for new messages while the app is open and on screen
+    let beat = 0;
+    setInterval(async () => {
+      if (document.hidden || $('tabs').hidden || !messagesReady) return;
+      beat++;
+      if (!$('thread').hidden) {
+        const id = openBooking;
+        const { data, error } = await db.rpc('thread', { p_booking: id });
+        if (error && error.message === 'Conversation not found.') { say('That conversation is no longer available.'); openBooking = null; goBack(); }
+        else if (data) drawThread(id, data, false);
+        if (beat % 4 === 0) loadThreads();
+      } else if (!$('messages').hidden || beat % 4 === 0) loadThreads();
+    }, 8000);
+
+    // ---- A worker's profile, for the agency they are booked with ----
+    const monthYear = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    async function openProfile(s, b) {
+      profileFor = { s, b };
+      go('wprofile');
+      drawProfile(null);
+      const { data } = await db.rpc('worker_profile', { p_booking: b.id });
+      if (profileFor && profileFor.b.id === b.id) drawProfile(data);
+    }
+    function drawProfile(extra) {
+      const { s, b } = profileFor;
+      const head = el('div', 'pro-head');
+      const names = el('div');
+      names.append(el('h2', '', b.full_name), el('div', 'how', `Booked: ${s.role} in ${s.location}, ${niceDate(s.start_date)}`));
+      if (extra && extra.member_since) names.append(el('div', 'how', `On SiteUnion since ${monthYear(extra.member_since)}`));
+      head.append(el('span', 'avatar', initials(b.full_name)), names);
+      const parts = [head];
+      const card = (title, ...children) => { const c = el('div', 'pro-card'); c.append(el('h3', '', title), ...children); parts.push(c); return c; };
+
+      if (b.score) {
+        const flagged = b.score.flagged ? [el('div', 'record', 'Several emergency cancellations in the last 90 days.')] : [];
+        card('Reliability Score', el('div', 'big', `${b.score.score}/100`),
+          el('div', 'how', hasHistory(b.score) ? summary(b.score) : 'No history yet'), ...flagged);
+      }
+      const about = card('About');
+      about.append(line('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+        `${b.postcode_area || 'Area not given'}${extra && extra.travel_miles ? ` · will travel up to ${extra.travel_miles} miles` : ''}`),
+        line('<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>', b.email));
+      const roles = el('div', 'tags');
+      roles.append(...(b.job_roles || []).map(r => el('span', '', r)));
+      about.append(roles);
+
+      const mine = (verified || []).filter(c => c.booking_id === b.id);
+      const cards = card('Verified cards');
+      if (mine.length) {
+        const tags = el('div', 'tags');
+        tags.append(...mine.map(c => el('span', '', c.expires_on ? `${c.kind} · expires ${expiryText(c.expires_on)}` : c.kind)));
+        cards.append(tags);
+      } else cards.append(el('div', 'how', 'No verified cards yet'));
+      const have = mine.map(c => c.kind.toLowerCase());
+      const missing = requiredCards(s.requirements).filter(c => !have.includes(c.toLowerCase()));
+      if (missing.length && s.end_date >= today()) cards.append(el('div', 'record', `Missing required card: ${missing.join(', ')}`));
+
+      const check = rtw.find(c => c.booking_id === b.id);
+      if (check) {
+        card('Right to work', rtwBadge(rtwState(check)),
+          el('div', 'how', check.checked_on ? `${check.method}, ${shortDate(check.checked_on)}` : check.proof ? `They plan to show: ${check.proof}` : ''),
+          el('div', 'how', 'Record or change the check from their shift on Home.'));
+      }
+      const off = clashes.filter(c => c.booking_id === b.id);
+      if (off.length) card('Availability', ...off.map(c => el('div', 'record',
+        `Says they can't work: ${niceDate(c.from_date)}${c.to_date === c.from_date ? '' : ` to ${niceDate(c.to_date)}`}`)));
+
+      if (extra && extra.with_you) {
+        const w = extra.with_you;
+        card('With your agency', el('div', 'how', [plural(w.booked, 'shift') + ' booked', plural(w.completed, 'completed shift'),
+          plural(w.no_shows, 'no-show'), plural(w.late_cancels, 'late cancellation')].join('\n')));
+      }
+      if (b.history && b.history.length) card('Recent attendance', el('div', 'how', b.history.map(h => `${niceDate(h.day)}: ${describe(h)}`).join('\n')));
+
+      if (messagesReady) {
+        const bar = el('div', 'pro-actions');
+        bar.append(actionButton(unreadFor(b.id) ? `Message (${unreadFor(b.id)})` : 'Message', '', () => openThread(b.id)));
+        parts.push(bar);
+      }
+      $('wprofile-body').replaceChildren(...parts);
+    }
+    $('wprofile-back').onclick = () => { profileFor = null; goBack(); };
+
     // The cog opens Settings. Tapping it again, or Done, goes back to where you were.
     let beforePrefs = null;
     $('cog').onclick = () => {
       showNotes(false);
       if (!$('prefs').hidden) return $('prefs-done').click();
-      const here = screens.find(([screen]) => !$(screen).hidden) || screens[0];
-      beforePrefs = here ? here[0] : null;
+      beforePrefs = visibleScreen() || null;
       openTab('prefs');
     };
     $('prefs-done').onclick = () => { if (beforePrefs) openTab(beforePrefs); };
