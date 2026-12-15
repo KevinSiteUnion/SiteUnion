@@ -174,7 +174,7 @@
     #note-list { max-height: 50vh; overflow-y: auto; }
     #note-list button { display: block; width: 100%; margin-top: 10px; text-align: left; background: var(--tint); color: var(--text); font-weight: 500; font-size: .92rem; }
     #tabs button[aria-pressed=true] { color: var(--link2); }
-    #message { position: fixed; left: 18px; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 90px); max-width: 404px; margin: 0 auto; z-index: 30; background: var(--toast); color: var(--toast-text); padding: 14px 16px; border-radius: 14px; }
+    #message { position: fixed; left: 18px; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 90px); max-width: 404px; margin: 0 auto; z-index: 70; background: var(--toast); color: var(--toast-text); padding: 14px 16px; border-radius: 14px; }
     dialog { width: min(92vw, 400px); margin: auto; border: 0; border-radius: 20px; padding: 22px; color: var(--text); background: var(--surface); }
     dialog::backdrop { background: rgba(12, 29, 56, .55); }
     dialog h2 { margin-top: 0; }
@@ -297,6 +297,30 @@
     #attach .two { display: flex; gap: 10px; margin-top: 14px; }
     #attach .two button { flex: 1; width: auto; }
     #attach .two .ghost { background: var(--chip); color: var(--chip-text); }
+    #thread-top .hdr { width: 42px; height: 44px; padding: 0; background: none; color: var(--link2); display: grid; place-items: center; flex: none; border-radius: 12px; }
+    #thread-top .hdr svg { width: 25px; height: 25px; }
+    .callline { align-self: center; display: flex; align-items: center; gap: 8px; background: var(--surface); color: var(--text); border-radius: 999px; padding: 7px 14px; margin: 6px 0; font-size: .85rem; font-weight: 700; box-shadow: 0 1px 1px rgba(12, 29, 56, .1); }
+    .callline svg { width: 17px; height: 17px; color: var(--link2); flex: none; }
+    .callline.missed { color: var(--bad-text); } .callline.missed svg { color: var(--bad-text); }
+    .callline small { font-weight: 600; color: var(--muted); font-size: .75rem; }
+    #call { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; background: linear-gradient(#0b1b30, #0d3050); color: #fff; overflow: hidden; }
+    #call-remote { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0b1b30; }
+    #call.audio #call-remote, #call.nolive #call-remote { visibility: hidden; }
+    #call-local { position: absolute; top: calc(env(safe-area-inset-top) + 14px); right: 14px; width: 104px; height: 140px; object-fit: cover; border-radius: 16px; border: 2px solid rgba(255, 255, 255, .5); background: #123; transform: scaleX(-1); z-index: 2; }
+    #call.audio #call-local, #call.camoff #call-local { display: none; }
+    #call .cinfo { position: relative; z-index: 1; margin-top: calc(env(safe-area-inset-top) + 12vh); text-align: center; padding: 0 24px; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+    #call.video.live .cinfo { margin-top: calc(env(safe-area-inset-top) + 18px); align-self: flex-start; text-align: left; padding: 0 140px 0 18px; }
+    #call.video.live .cinfo h2 { font-size: 1.2rem; }
+    #call .cinfo .avatar { width: 112px; height: 112px; border-radius: 50%; font-size: 2.3rem; margin: 0 auto 18px; }
+    #call.video.live .cinfo .avatar { display: none; }
+    #call .cinfo h2 { font-size: 1.7rem; font-weight: 800; margin: 0 0 6px; overflow-wrap: anywhere; }
+    #call .cinfo p { margin: 0; font-weight: 600; opacity: .85; }
+    #call .bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; justify-content: center; gap: 22px; padding: 20px 18px calc(env(safe-area-inset-bottom) + 30px); }
+    #call .bar button { width: auto; background: none; color: #fff; display: grid; justify-items: center; gap: 8px; padding: 0; font-size: .78rem; font-weight: 700; }
+    #call .bar button i { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .18); }
+    #call .bar button i svg { width: 28px; height: 28px; }
+    #call .bar button[aria-pressed=true] i { background: #fff; color: #0b1b30; }
+    #call .bar .end i { background: #e5382d; } #call .bar .ok i { background: #1fae5b; }
     .bubble.media { padding: 3px 3px 5px; }
     .bubble.media .who { padding: 3px 8px 0; }
     .bubble.media .txt, .bubble.media .meta { margin-left: 8px; margin-right: 8px; }
@@ -500,6 +524,8 @@
         <div id="thread-top">
           <button type="button" id="thread-back" aria-label="Back to messages"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
           <button type="button" id="thread-who"><span class="avatar" id="thread-avatar" aria-hidden="true"></span><span class="tw"><strong id="thread-name"></strong><small id="thread-shift"></small></span></button>
+          <button type="button" class="hdr" id="call-voice" aria-label="Voice call" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button>
+          <button type="button" class="hdr" id="call-video" aria-label="Video call" hidden><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg></button>
         </div>
         <div id="thread-card" hidden><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg></span><div class="t"><strong id="thread-card-title"></strong><span id="thread-card-sub"></span></div><button type="button" id="thread-card-view">View</button></div>
         <div id="bubbles" role="log" aria-label="Messages"></div>
@@ -537,6 +563,20 @@
               <div class="two"><button type="button" class="ghost" id="attach-cancel">Cancel</button><button type="button" id="attach-send">Send</button></div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- A voice or video call -->
+      <div id="call" hidden role="dialog" aria-label="Call">
+        <video id="call-remote" autoplay playsinline></video>
+        <video id="call-local" autoplay playsinline muted></video>
+        <div class="cinfo"><div class="avatar" id="call-avatar" aria-hidden="true"></div><h2 id="call-name"></h2><p id="call-status" role="status"></p></div>
+        <div class="bar">
+          <button type="button" id="call-mute" aria-pressed="false"><i><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i>Mute</button>
+          <button type="button" id="call-cam" aria-pressed="false"><i><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg></i>Camera off</button>
+          <button type="button" id="call-decline" class="end"><i><svg class="i" viewBox="0 0 24 24"><path d="M3 15c5-4 13-4 18 0v3h-5l-1-3H9l-1 3H3z"/></svg></i>Decline</button>
+          <button type="button" id="call-end" class="end"><i><svg class="i" viewBox="0 0 24 24"><path d="M3 15c5-4 13-4 18 0v3h-5l-1-3H9l-1 3H3z"/></svg></i>End</button>
+          <button type="button" id="call-answer" class="ok"><i><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></i>Answer</button>
         </div>
       </div>
 
@@ -782,7 +822,7 @@
       clashes = [];
       chats = []; unread = 0; messagesReady = false; openWith = null; navStack = []; profileFor = null; shownKey = null; chatData = null; pendingMsgs = []; sending = false; chatFilter = 'All';
       document.body.classList.remove('chatting'); $('thread').style.cssText = ''; $('chat-search').value = '';
-      fileCache.forEach(p => p.then(u => URL.revokeObjectURL(u), () => {})); fileCache.clear(); draft = null;
+      fileCache.forEach(p => p.then(u => URL.revokeObjectURL(u), () => {})); fileCache.clear(); draft = null; callsReady = null; if (call) endCall(false, ''); incoming = null; stopTone(); $('call').hidden = true;
       saved = []; sent = []; offersIn = []; proposalsReady = false; savedFilter = 'All'; setOfferMode(null);
       $('bubbles').replaceChildren(); $('compose-text').value = ''; $('compose-send').disabled = true;
       // Clear anything left from the last person who was logged in
@@ -899,7 +939,7 @@
 
     let shifts = [], bookings = [], records = [], verified = null, rtw = [], declared = null, isAgency = false;
     let saved = [], sent = [], offersIn = [], proposalsReady = false, offerTo = null, offerBack = null, savedFilter = 'All';
-    let chats = [], messagesReady = false, unread = 0, openWith = null, navStack = [], profileFor = null, shownKey = null, chatData = null, pendingMsgs = [], sending = false, chatFilter = 'All', draft = null;
+    let chats = [], messagesReady = false, unread = 0, openWith = null, navStack = [], profileFor = null, shownKey = null, chatData = null, pendingMsgs = [], sending = false, chatFilter = 'All', draft = null, callsReady = null, call = null, incoming = null;
     const fileCache = new Map();
     const fields = ['role', 'client_name', 'location', 'pay_rate', 'pay_frequency', 'job_type',
       'start_date', 'end_date', 'hours', 'places', 'requirements', 'duties', 'safety_risks', 'expenses'];
@@ -1809,6 +1849,7 @@
       }
       $('composer').hidden = !t.can_reply;
       $('attach-btn').hidden = $('cam-btn').hidden = !t.agency_id;
+      $('call-voice').hidden = $('call-video').hidden = !(callsReady && t.can_reply && window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
       $('thread-note').hidden = !t.can_reply;
       $('thread-closed').hidden = t.can_reply;
       const key = `${t.messages.map(m => m.id + (m.seen ? 's' : '')).join()}|${t.can_reply}|${t.agency_id ? 'f' : ''}|${pendingMsgs.map(p => p.n).join()}`;
@@ -1822,6 +1863,7 @@
       const add = (m, pending) => {
         const day = dayOf(m.at);
         if (day !== lastDay) { nodes.push(el('div', 'day', dayLabel(day))); lastDay = day; lastSender = null; }
+        if (m.call) { nodes.push(callLine(m)); lastSender = null; return; }
         const sender = m.mine ? '\u0000me' : m.name;
         const bubble = el('div', `${m.mine ? 'bubble mine' : 'bubble'}${sender !== lastSender ? ' first' : ''}${pending ? ' pending' : ''}${m.file ? ' media' : ''}`);
         if (!m.mine && sender !== lastSender) bubble.append(el('div', 'who', m.name));
@@ -1839,6 +1881,237 @@
       box.replaceChildren(...nodes);
       if (jump || atBottom) box.scrollTop = box.scrollHeight;
     }
+
+    // ---- Calls ----
+    const phoneIcon = '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>';
+    const cameraIcon = '<rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/>';
+    // One line in the chat for each call: how long it lasted, or that nobody answered
+    function callLine(m) {
+      const video = m.call.kind === 'video', word = video ? 'Video' : 'Voice';
+      const line = el('div', m.call.result === 'ended' ? 'callline' : m.mine ? 'callline' : 'callline missed');
+      const icon = line.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
+      icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('class', 'i'); icon.innerHTML = video ? cameraIcon : phoneIcon;
+      const secs = m.call.secs || 0, length = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+      line.append(m.call.result === 'ended' ? `${word} call · ${length}`
+        : m.mine ? `${word} call · ${m.call.result === 'declined' ? 'declined' : m.call.result === 'cancelled' ? 'cancelled' : 'no answer'}`
+        : `Missed ${word.toLowerCase()} call`, el('small', '', clockOf(m.at)));
+      return line;
+    }
+    const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] };
+    let audioContext = null, toneTimer = null, polling = false, pollStarted = 0;
+    // Phones only allow sound after a tap, so the first tap anywhere switches it on
+    document.addEventListener('pointerdown', () => {
+      try { audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)(); audioContext.resume(); } catch {}
+    }, { once: true });
+    function stopTone() { clearInterval(toneTimer); toneTimer = null; }
+    function playTone(kind) {
+      stopTone();
+      const beep = () => {
+        if (!audioContext) return;
+        const gain = audioContext.createGain();
+        gain.gain.value = 0.07; gain.connect(audioContext.destination);
+        (kind === 'ring' ? [440, 480] : [425]).forEach(freq => {
+          const osc = audioContext.createOscillator();
+          osc.frequency.value = freq; osc.connect(gain); osc.start(); osc.stop(audioContext.currentTime + (kind === 'ring' ? 0.9 : 1.1));
+        });
+        if (kind === 'ring' && navigator.vibrate) navigator.vibrate([400, 200, 400]);
+      };
+      beep();
+      toneTimer = setInterval(beep, kind === 'ring' ? 2600 : 3200);
+    }
+
+    async function getMedia(kind) {
+      try {
+        return await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true },
+          video: kind === 'video' ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } : false });
+      } catch (problem) {
+        say(problem && problem.name === 'NotFoundError' ? `No ${kind === 'video' ? 'camera or ' : ''}microphone found on this device.`
+          : `Allow the microphone${kind === 'video' ? ' and camera' : ''} for SiteUnion in your phone's settings, then try again.`);
+        return null;
+      }
+    }
+    // What the call screen shows: incoming, calling, connecting, live
+    function showCall(state, name, kind) {
+      const screen = $('call');
+      screen.hidden = false;
+      screen.className = `${kind === 'video' ? 'video' : 'audio'} ${state === 'live' ? 'live' : ''}`;
+      $('call-name').textContent = name;
+      $('call-avatar').textContent = initials(name);
+      $('call-status').textContent = { incoming: `Incoming ${kind === 'video' ? 'video' : 'voice'} call`, calling: 'Calling…', connecting: 'Connecting…', live: '' }[state] || state;
+      const incomingNow = state === 'incoming';
+      $('call-answer').hidden = $('call-decline').hidden = !incomingNow;
+      $('call-end').hidden = incomingNow;
+      $('call-mute').hidden = incomingNow;
+      $('call-cam').hidden = incomingNow || kind !== 'video';
+      $('call-mute').setAttribute('aria-pressed', 'false'); $('call-cam').setAttribute('aria-pressed', 'false');
+    }
+    function fresh(id, kind, mine, name, local) {
+      return { id, kind, mine, name, local, pc: null, after: 0, queue: [], chain: Promise.resolve(), live: false, since: 0, timer: null, giveUp: null, ended: false };
+    }
+    const signal = (kind, payload) => {
+      const c = call;
+      if (!c) return;
+      c.chain = c.chain.then(() => db.rpc('send_signal', { p_call: c.id, p_kind: kind, p_payload: payload }));
+    };
+    function makePeer() {
+      const c = call, pc = new RTCPeerConnection(ICE);
+      c.pc = pc;
+      c.local.getTracks().forEach(track => pc.addTrack(track, c.local));
+      pc.onicecandidate = e => { if (e.candidate) signal('ice', e.candidate.toJSON()); };
+      pc.ontrack = e => {
+        $('call-remote').srcObject = e.streams[0] || new MediaStream([e.track]);
+        $('call-remote').play && $('call-remote').play().catch(() => {});
+        $('call').classList.remove('nolive');
+      };
+      pc.onconnectionstatechange = () => {
+        if (call !== c) return;
+        if (pc.connectionState === 'connected') goLive();
+        else if (pc.connectionState === 'failed') endCall(true, "Couldn't connect the call. This can happen on some mobile networks.");
+        else if (pc.connectionState === 'disconnected') {
+          $('call-status').textContent = 'Reconnecting…';
+          clearTimeout(c.giveUp);
+          c.giveUp = setTimeout(() => { if (call === c && pc.connectionState !== 'connected') endCall(true, 'The call dropped.'); }, 10000);
+        }
+      };
+      if (c.kind === 'video') $('call').classList.add('nolive');
+      $('call-local').srcObject = c.kind === 'video' ? c.local : null;
+      return pc;
+    }
+    function goLive() {
+      const c = call;
+      if (!c || c.live) { if (c) { clearTimeout(c.giveUp); showCall('live', c.name, c.kind); tickClock(); } return; }
+      c.live = true; c.since = Date.now();
+      clearTimeout(c.giveUp); stopTone();
+      showCall('live', c.name, c.kind);
+      tickClock();
+      c.timer = setInterval(tickClock, 1000);
+    }
+    function tickClock() {
+      const c = call;
+      if (!c || !c.live) return;
+      const secs = Math.floor((Date.now() - c.since) / 1000);
+      $('call-status').textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+    }
+    async function addRemoteIce(c, candidate) {
+      // Not awaited: a route to an unreachable address can take a long time to give up
+      if (c.pc && c.pc.remoteDescription) c.pc.addIceCandidate(candidate).catch(() => {});
+      else c.queue.push(candidate);
+    }
+    async function onSignal(c, sig) {
+      if (!c.pc) return;
+      if (sig.kind === 'offer' && !c.mine) {
+        await c.pc.setRemoteDescription(sig.payload);
+        const answer = await c.pc.createAnswer();
+        await c.pc.setLocalDescription(answer);
+        signal('answer', { type: answer.type, sdp: answer.sdp });
+      } else if (sig.kind === 'answer' && c.mine) {
+        await c.pc.setRemoteDescription(sig.payload);
+      } else if (sig.kind === 'ice') { await addRemoteIce(c, sig.payload); return; }
+      else return;
+      const waiting = c.queue.splice(0);
+      for (const candidate of waiting) await addRemoteIce(c, candidate);
+    }
+
+    async function startCall(kind) {
+      if (call || incoming || !chatData || !openWith) return;
+      const other = openWith, name = chatData.other_name;
+      const local = await getMedia(kind);
+      if (!local) return;
+      const { data, error } = await db.rpc('start_call', { p_other: other, p_kind: kind });
+      if (error) { local.getTracks().forEach(t => t.stop()); return say(error.message); }
+      call = fresh(data, kind, true, name, local);
+      showCall('calling', name, kind);
+      playTone('back');
+      const pc = makePeer();
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      signal('offer', { type: offer.type, sdp: offer.sdp });
+      call.giveUp = setTimeout(() => { if (call && !call.live) endCall(true, 'No answer.'); }, 65000);
+    }
+    async function answerCall() {
+      const inc = incoming;
+      if (!inc || call) return;
+      stopTone();
+      const local = await getMedia(inc.kind);
+      if (!local) { db.rpc('decline_call', { p_call: inc.id }).then(() => {}, () => {}); incoming = null; $('call').hidden = true; return; }
+      const { error } = await db.rpc('answer_call', { p_call: inc.id });
+      incoming = null;
+      if (error) { local.getTracks().forEach(t => t.stop()); $('call').hidden = true; return say(error.message); }
+      call = fresh(inc.id, inc.kind, false, inc.from_name, local);
+      showCall('connecting', inc.from_name, inc.kind);
+      makePeer();
+      call.giveUp = setTimeout(() => { if (call && !call.live) endCall(true, "Couldn't connect the call. This can happen on some mobile networks."); }, 30000);
+      pollCalls();
+    }
+    function declineCall() {
+      const inc = incoming;
+      if (!inc) return;
+      db.rpc('decline_call', { p_call: inc.id }).then(() => {}, () => {});
+      incoming = null; stopTone(); $('call').hidden = true;
+    }
+    // Hangs up and tidies away. "tell" is true when we should let the other phone know.
+    function endCall(tell, why) {
+      const c = call;
+      if (!c || c.ended) return;
+      c.ended = true; call = null;
+      clearInterval(c.timer); clearTimeout(c.giveUp); stopTone();
+      // supabase only sends a request once it is awaited, so this is chained to a no-op
+      if (tell) db.rpc('end_call', { p_call: c.id }).then(() => {}, () => {});
+      c.local.getTracks().forEach(t => t.stop());
+      if (c.pc) { c.pc.onconnectionstatechange = null; c.pc.close(); }
+      $('call-remote').srcObject = null; $('call-local').srcObject = null;
+      $('call').hidden = true;
+      if (why) say(why);
+      if (messagesReady) { loadChats(); if (!$('thread').hidden && openWith) db.rpc('chat', { p_other: openWith }).then(r => r.data && drawChat(openWith, r.data, false)); }
+    }
+    // Asked every few seconds: who is calling me, and how is my call going
+    async function pollCalls() {
+      if ((polling && Date.now() - pollStarted < 10000) || document.hidden || $('tabs').hidden || callsReady === false) return;
+      polling = true; pollStarted = Date.now();
+      try {
+        const c = call;
+        const { data, error } = await db.rpc('call_poll', { p_call: c ? c.id : null, p_after: c ? c.after : 0 });
+        if (error || !data || !Array.isArray(data.incoming)) { if (callsReady === null) callsReady = false; return; }
+        if (callsReady !== true) { callsReady = true; if (chatData && !$('thread').hidden) drawChat(openWith, chatData, false); }
+        if (c) {
+          if (call !== c) return;
+          const state = data.call && data.call.status;
+          if (state !== 'ringing' && state !== 'active') return endCall(false, state === 'declined' ? 'Call declined.' : c.live ? 'The call ended.' : 'No answer.');
+          if (state === 'active' && c.mine && !c.live) { stopTone(); showCall('connecting', c.name, c.kind); }
+          for (const sig of data.signals) { c.after = Math.max(c.after, sig.id); try { await onSignal(c, sig); } catch {} }
+        } else {
+          const first = data.incoming[0];
+          if (first && !incoming) {
+            incoming = first;
+            showCall('incoming', first.from_name, first.kind);
+            playTone('ring');
+          } else if (incoming && !data.incoming.some(i => i.id === incoming.id)) {
+            incoming = null; stopTone(); $('call').hidden = true; say('Call ended.');
+          }
+        }
+      } finally { polling = false; }
+    }
+    let idleBeat = 0;
+    setInterval(() => { if (call || incoming || ++idleBeat % 3 === 0) pollCalls(); }, 1000);
+    $('call-voice').onclick = () => startCall('audio');
+    $('call-video').onclick = () => startCall('video');
+    $('call-answer').onclick = answerCall;
+    $('call-decline').onclick = declineCall;
+    $('call-end').onclick = () => endCall(true, '');
+    $('call-mute').onclick = () => {
+      if (!call) return;
+      const off = $('call-mute').getAttribute('aria-pressed') !== 'true';
+      call.local.getAudioTracks().forEach(t => t.enabled = !off);
+      $('call-mute').setAttribute('aria-pressed', off);
+    };
+    $('call-cam').onclick = () => {
+      if (!call) return;
+      const off = $('call-cam').getAttribute('aria-pressed') !== 'true';
+      call.local.getVideoTracks().forEach(t => t.enabled = !off);
+      $('call-cam').setAttribute('aria-pressed', off);
+      $('call').classList.toggle('camoff', off);
+    };
 
     // ---- Photos and PDFs in a chat ----
     const sizeText = n => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
