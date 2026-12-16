@@ -205,7 +205,13 @@
     #viewer img { display: block; max-width: 100%; max-height: 65vh; margin: 0 auto 14px; border-radius: 12px; }
     #upload, #cards { margin-top: 24px; } #upload { margin-top: 12px; }
     .how { color: var(--muted); font-size: .88rem; margin: 6px 0 14px; } .how a { color: var(--link); }
-    .empty { background: var(--surface); border: 1.5px dashed var(--line); border-radius: 20px; padding: 28px 18px; text-align: center; color: var(--muted); }
+    .empty { background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px; padding: 28px 18px; text-align: center; color: var(--muted); }
+    .empty.fancy { padding: 30px 22px 26px; }
+    .empty .eic { width: 72px; height: 72px; border-radius: 50%; background: var(--tint); color: var(--tint-text); display: grid; place-items: center; margin: 0 auto 14px; }
+    .empty .eic .i { width: 34px; height: 34px; stroke-width: 1.8; }
+    .empty h3 { margin: 0 0 6px; font-size: 1.3rem; color: var(--text); }
+    .empty.fancy p { margin: 0; line-height: 1.4; }
+    .empty button { margin-top: 18px; padding: 13px 28px; }
     #tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: var(--surface); border-top: 1.5px solid var(--line2); padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); z-index: 5; }
     #tabs button { flex: 1; max-width: 110px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; color: var(--nav-text); font-size: .76rem; padding: 6px 0; }
     #tabs button .i { width: 26px; height: 26px; }
@@ -1087,7 +1093,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 51</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 52</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1356,7 +1362,12 @@
       cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>',
       camera: '<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.500" r="3.500"/>',
       pencil: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
-      lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+      lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+      chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>',
+      search: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',
+      people: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 7M18 14c2.500.7 3.500 2.700 3.500 6"/>',
+      send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+      star: '<path d="M12 3l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L12 16.800 6.600 19.700l1.100-6.100L3.200 9.400l6.100-.8z"/>'
     };
     const ico = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
     const icon = (name, cls = 'ic') => { const box = el('span', cls); box.innerHTML = ico(name); return box; };
@@ -2105,10 +2116,19 @@
       return box;
     }
 
+    // An empty screen: a round icon, a short title, one line of help and, if useful, one button
+    function emptyBox(o) {
+      if (typeof o === 'string') return el('p', 'empty', o);
+      const box = el('div', 'empty fancy');
+      box.append(icon(o.icon, 'eic'), el('h3', '', o.title), el('p', '', o.text));
+      if (o.button) box.append(actionButton(o.button, '', o.go));
+      return box;
+    }
     function fill(list, cards, emptyText) {
       $(list).replaceChildren(...cards);
-      if (!cards.length) $(list).append(el('p', 'empty', emptyText));
+      if (!cards.length) $(list).append(emptyBox(emptyText));
     }
+    const findShifts = () => openTab(screens[0][0]);
 
     function drawShifts() {
       const has = (text, part) => text.toLowerCase().includes(part.trim().toLowerCase());
@@ -2120,9 +2140,14 @@
         s.start_date >= $('from').value &&
         (!$('role-filter').value || s.role === $('role-filter').value) &&
         has([s.role, s.location, s.agency_name, s.client_name].join(' '), $('search').value)));
-      fill('list', matches.map(s => shiftCard(s)), 'No shifts to show yet.');
+      const filtered = filters.some(id => $(id).value);
+      fill('list', matches.map(s => shiftCard(s)), isAgency
+        ? { icon: 'cal', title: 'No shifts posted yet', text: 'Post your first shift and workers can book it straight away.', button: 'Post a shift', go: () => openTab('post') }
+        : filtered
+          ? { icon: 'search', title: 'No shifts match', text: 'Try clearing your filters to see every shift.', button: 'Clear filters', go: () => { filters.forEach(id => $(id).value = ''); drawShifts(); } }
+          : { icon: 'search', title: 'No shifts right now', text: 'New shifts show up here as soon as agencies post them.' });
       if (!isAgency) fill('my-list', shifts.filter(s => bookings.some(b => b.shift_id === s.id)).map(s => shiftCard(s, true)),
-        'Shifts you join will show here.');
+        { icon: 'cal', title: 'No shifts booked yet', text: 'When you join a shift it will show up here.', button: 'Find shifts', go: findShifts });
       if (shownShift && !$('s-shift').hidden) drawShift();
     }
 
@@ -2892,8 +2917,9 @@
       const talking = shown.filter(c => c.last_body != null), quiet = shown.filter(c => c.last_body == null);
       const parts = [...talking.map(chatRow)];
       if (quiet.length) parts.push(el('div', 'chat-section', isAgency ? 'Your booked workers' : 'Your agencies'), ...quiet.map(chatRow));
-      if (!parts.length) parts.push(el('p', 'empty', !chats.length
-        ? (isAgency ? 'Workers who book your shifts show here, ready to message.' : 'Book a shift and the agency shows here, so you can message them.')
+      if (!parts.length) parts.push(emptyBox(!chats.length
+        ? { icon: 'chat', title: 'No messages yet', text: isAgency ? 'Workers who book your shifts show here, ready to message.' : 'Join a shift and the agency appears here, so you can message them.',
+            button: isAgency ? '' : 'Find shifts', go: findShifts }
         : chatFilter === 'Unread' && !q ? 'Nothing unread.' : 'No matches.'));
       list.replaceChildren(...parts);
     }
@@ -3534,8 +3560,8 @@
         return $('sent-list').replaceChildren();
       }
       fill('saved-list', saved.filter(w => savedFilter === 'All' || w.category === savedFilter).map(savedCard),
-        'Nobody saved yet. On Home, tap View profile under a booked worker, then pick a label to save them.');
-      fill('sent-list', sent.map(sentCard), 'Offers you send show here.');
+        { icon: 'star', title: 'Nobody saved yet', text: 'On Home, tap View profile under a booked worker, then pick a label to save them.' });
+      fill('sent-list', sent.map(sentCard), { icon: 'send', title: 'No offers sent', text: 'Offers you send to saved workers show here.' });
     }
 
     // The Post form doubles as the offer form. Only the worker named sees an offer.
