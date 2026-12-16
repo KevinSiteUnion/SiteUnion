@@ -163,7 +163,7 @@
     #tabs button, #bell { position: relative; }
     .badge { position: absolute; top: 0; left: calc(50% + 6px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #d92d20; color: #fff; font-size: .72rem; font-weight: 700; line-height: 20px; text-align: center; }
     #bell .badge { top: 4px; left: auto; right: -4px; }
-    #checks { margin-bottom: 28px; scroll-margin-top: 12px; }
+    #checks { margin-top: 28px; scroll-margin-top: 12px; }
     #rtw { margin-top: 24px; scroll-margin-top: 12px; }
     #rtw label.tick { display: flex; gap: 10px; align-items: start; font-weight: 500; }
     #rtw label.tick input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: #06b0ea; }
@@ -778,14 +778,14 @@
       </div>
 
       <div id="settings" hidden>
+      <!-- Worker profile, only shown to workers -->
+      <div id="wprof" hidden></div>
+
       <!-- Only shown to the person who checks cards -->
       <div id="checks" hidden><h2>Card checks</h2>
         <p class="how">For CSCS cards, type the surname and registration number into <a href="https://www.cscssmartcheck.co.uk" target="_blank" rel="noopener">CSCS Smart Check</a> before you tap Verify. A photo on its own can be faked.</p>
         <div id="check-list"></div>
       </div>
-
-      <!-- Worker profile, only shown to workers -->
-      <div id="wprof" hidden></div>
 
         <!-- For a colleague who has been given a team code -->
         <div id="join" hidden>
