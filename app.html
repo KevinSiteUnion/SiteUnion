@@ -62,8 +62,8 @@
       --bg: #fbfdff; --surface: #fff; --text: #0c1d38;
       --line: #dbe4ee; --line2: #e6edf5; --chip: #eef3f9; --chip-text: #24344f;
       --tint: #e3f5fd; --tint-text: #0a6fa8; --tint-line: #c3dfee;
-      --link: #069ed3; --link2: #06a3da;
-      --muted: #5c6b82; --muted2: #7d8ba1; --nav-text: #46566f;
+      --link: #006fa0; --link2: #006fa0;
+      --muted: #5c6b82; --muted2: #5f6f86; --nav-text: #46566f;
       --warn-bg: #fff4dc; --warn-text: #7a5200;
       --ok-bg: #dcf6e4; --ok-text: #14663a;
       --bad-bg: #fde5e5; --bad-text: #9b1c1c;
@@ -107,7 +107,7 @@
     .i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
     label { display: block; font-weight: 600; margin-bottom: 14px; }
     input, select, textarea { display: block; width: 100%; margin-top: 6px; padding: 13px 14px; font: inherit; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); }
-    button { font: 600 1rem Inter, system-ui, sans-serif; border: 0; border-radius: 14px; background: #06b0ea; color: #fff; padding: 14px 18px; cursor: pointer; }
+    button { font: 600 1rem Inter, system-ui, sans-serif; border: 0; border-radius: 14px; background: #006fa0; color: #fff; padding: 14px 18px; cursor: pointer; }
     button:disabled { opacity: .5; }
     form button { width: 100%; }
     .times { display: flex; gap: 12px; } .times label { flex: 1; min-width: 0; }
@@ -122,7 +122,7 @@
     fieldset { border: 0; padding: 0; margin-bottom: 14px; }
     legend { font-weight: 600; margin-bottom: 8px; }
     fieldset label { display: flex; align-items: center; gap: 10px; font-weight: 400; margin-bottom: 8px; }
-    fieldset input { width: 22px; height: 22px; margin: 0; accent-color: #06b0ea; }
+    fieldset input { width: 22px; height: 22px; margin: 0; accent-color: #006fa0; }
     .welcome { display: flex; align-items: center; gap: 14px; background: var(--tint); border-radius: 20px; padding: 16px 18px; margin-bottom: 16px; }
     .welcome > svg { width: 40px; height: 40px; fill: #38bdf0; stroke: none; }
     .welcome .who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -136,16 +136,16 @@
     .search input { border: 0; margin: 0; padding: 15px 0; background: none; outline: none; }
     .chips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; }
     .chips button { display: flex; align-items: center; gap: 4px; white-space: nowrap; background: var(--chip); color: var(--chip-text); border-radius: 999px; padding: 10px 8px; font-size: .82rem; font-weight: 500; flex: 1 0 auto; justify-content: center; }
-    .chips button[aria-expanded=true], .chips button:first-child { background: #06b0ea; color: #fff; }
+    .chips button[aria-expanded=true], .chips button:first-child { background: #006fa0; color: #fff; }
     .chips button .i { width: 15px; height: 15px; }
     .slides { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-    .slide { flex: 0 0 100%; scroll-snap-align: start; border-radius: 20px; padding: 24px 20px; color: #fff; background: linear-gradient(115deg, #05b4ec 45%, #0a86cc); position: relative; min-height: 180px; overflow: hidden; }
+    .slide { flex: 0 0 100%; scroll-snap-align: start; border-radius: 20px; padding: 24px 20px; color: #fff; background: linear-gradient(115deg, #0a86c0 45%, #0765a8); position: relative; min-height: 180px; overflow: hidden; }
     .slide h3 { font-size: 1.35rem; margin-bottom: 8px; position: relative; z-index: 1; }
     .slide p { max-width: 64%; font-size: .92rem; margin-bottom: 14px; position: relative; z-index: 1; }
     .slide button { background: #fff; color: #0c1d38; border-radius: 999px; padding: 10px 22px; position: relative; z-index: 1; }
     .slide > svg { position: absolute; right: -8px; bottom: 16px; width: 41%; }
     .dots { display: flex; justify-content: center; gap: 10px; margin: 12px 0 18px; }
-    .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); } .dots i.on { background: #06b0ea; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); } .dots i.on { background: #006fa0; }
     .row { display: flex; justify-content: space-between; align-items: center; }
     article { display: grid; grid-template-columns: 76px 1fr; column-gap: 12px; background: var(--surface); border: 1.5px solid var(--line2); border-radius: 20px; padding: 16px; margin-bottom: 14px; overflow-wrap: anywhere; }
     .agency { text-align: center; font-size: .75rem; font-weight: 600; }
@@ -187,7 +187,7 @@
     #checks { margin-top: 28px; scroll-margin-top: 12px; }
     #rtw { margin-top: 24px; scroll-margin-top: 12px; }
     #rtw label.tick { display: flex; gap: 10px; align-items: start; font-weight: 500; }
-    #rtw label.tick input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: #06b0ea; }
+    #rtw label.tick input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: #006fa0; }
     .person .rtw label { margin: 8px 0 0; } .person .rtw button:not(.link) { width: 100%; margin-top: 10px; }
     header { position: relative; }
     #notes { position: absolute; top: calc(100% - 4px); right: 14px; width: min(300px, calc(100% - 28px)); min-height: 120px; padding: 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; box-shadow: 0 12px 32px rgba(12, 29, 56, .2); z-index: 6; }
@@ -259,7 +259,7 @@
     .chat-row.new .preview { color: var(--text); font-weight: 700; }
     .chat-row .side { display: grid; gap: 6px; justify-items: end; font-size: .75rem; color: var(--muted2); flex: none; }
     .chat-row.new .side .when { color: var(--link); font-weight: 600; }
-    .chat-row .count { background: #06b0ea; }
+    .chat-row .count { background: #006fa0; }
     .chat-row .hello { color: var(--link); font-weight: 600; font-size: .85rem; }
     .count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #d92d20; color: #fff; font-size: .75rem; font-weight: 700; line-height: 22px; text-align: center; }
     .tick { color: var(--muted2); font-size: .8em; letter-spacing: -.18em; margin-right: 6px; } .tick.seen { color: var(--link2); }
@@ -379,7 +379,7 @@
     .pro-actions { display: flex; gap: 10px; margin-top: 4px; } .pro-actions button { flex: 1; }
     .cat { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
     .cat button { width: auto; background: var(--chip); color: var(--chip-text); border-radius: 999px; padding: 8px 14px; font-size: .82rem; font-weight: 500; }
-    .cat button[aria-pressed=true] { background: #06b0ea; color: #fff; }
+    .cat button[aria-pressed=true] { background: #006fa0; color: #fff; }
     .pro-head.mini { margin-bottom: 8px; } .pro-head.mini .avatar { width: 44px; height: 44px; border-radius: 14px; font-size: 1rem; }
     .pro-card .how + .how, .pro-card .tags + .how { margin-top: 6px; }
     #intro { color: #0c1d38; }
@@ -388,7 +388,7 @@
     #cog[aria-pressed=true] { color: var(--link2); }
     .seg { display: flex; gap: 6px; margin-bottom: 18px; }
     .seg button { flex: 1; padding: 12px 6px; font-weight: 500; font-size: .92rem; background: var(--chip); color: var(--chip-text); }
-    .seg button[aria-pressed=true] { background: #06b0ea; color: #fff; font-weight: 600; }
+    .seg button[aria-pressed=true] { background: #006fa0; color: #fff; font-weight: 600; }
     #prefs h3 { font-size: 1.05rem; margin: 20px 0 8px; }
     #prefs h3:first-of-type { margin-top: 0; }
     #prefs .links { margin: 14px 0; font-size: .92rem; } #prefs .links a { color: var(--link); margin-right: 16px; }
@@ -433,11 +433,11 @@
     .dot.ok { background: var(--ok-bg); color: var(--ok-text); }
     .dot.todo { background: var(--warn-bg); color: var(--warn-text); }
     button.pcard { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; color: var(--text); font-weight: 700; padding: 14px 16px; }
-    button.pcard.hl { border: 2px solid #06b0ea; background: var(--tint); }
+    button.pcard.hl { border: 2px solid #006fa0; background: var(--tint); }
     button.pcard .go { margin-left: auto; color: var(--link); font-weight: 800; flex: none; }
     button.pcard small { display: block; color: var(--muted); font-weight: 600; font-size: .85rem; }
     .tile { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 2px solid var(--line); border-radius: 20px; padding: 14px 16px; margin-bottom: 10px; font-size: 1.1rem; font-weight: 800; width: 100%; text-align: left; color: var(--text); }
-    .tile.sel { border-color: #06b0ea; background: var(--tint); }
+    .tile.sel { border-color: #006fa0; background: var(--tint); }
     .tile .ic { width: 46px; height: 46px; border-radius: 14px; }
     .tile small { display: block; font-weight: 600; color: var(--muted); font-size: .85rem; margin-top: 2px; }
     .tile .state { margin: 0 0 0 auto; flex: none; }
@@ -461,7 +461,7 @@
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
     .cal-grid span { font-size: .8rem; font-weight: 700; color: var(--muted); padding: 6px 0; }
     .cal-grid button { background: none; color: var(--text); padding: 0; height: 42px; border-radius: 50%; font-weight: 600; font-size: 1rem; }
-    .cal-grid button.today { box-shadow: inset 0 0 0 2px #06b0ea; }
+    .cal-grid button.today { box-shadow: inset 0 0 0 2px #006fa0; }
     .cal-grid button.off { background: #e03a2f; color: #fff; font-weight: 800; }
     .cal-grid button:disabled { color: var(--muted2); opacity: .4; }
     .linkrow { text-align: center; margin: 6px 0 14px; }
@@ -470,7 +470,7 @@
 
     /* ---- Shift screen, tap-to-open cards, attendance boxes ---- */
     article.tap { cursor: pointer; }
-    article.tap:focus-visible { outline: 3px solid #06b0ea; outline-offset: 2px; }
+    article.tap:focus-visible { outline: 3px solid #006fa0; outline-offset: 2px; }
     article .action.two { gap: 10px; justify-content: stretch; }
     article .action.two button { flex: 1; padding: 13px 10px; }
     article .action button.ghost { background: var(--chip); color: var(--chip-text); }
@@ -507,7 +507,7 @@
     button.sbtn:active { transform: translateY(2px); border-bottom-width: 1.5px; margin-bottom: 11.5px; }
     button.sbtn .ch { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; background: var(--tint); color: var(--tint-text); display: grid; place-items: center; flex: none; }
     button.sbtn .ch .i { width: 18px; height: 18px; stroke-width: 2.6; }
-    button.sbtn .pillbtn { margin-left: auto; background: #06b0ea; color: #fff; border-radius: 999px; padding: 8px 16px; font-size: .9rem; font-weight: 800; flex: none; }
+    button.sbtn .pillbtn { margin-left: auto; background: #006fa0; color: #fff; border-radius: 999px; padding: 8px 16px; font-size: .9rem; font-weight: 800; flex: none; }
 
     /* ---- Agency view of a worker ---- */
     .ph { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin: 4px 0 10px; }
@@ -536,6 +536,8 @@
     #alerts-button { display: none !important; }
     #logout { color: #c0392b; justify-content: flex-start; }
     .srow[aria-expanded=true] { color: var(--link); }
+    .setcard .slist { border: 0; border-radius: 0; background: var(--tint); margin: 0 -16px; padding: 0 16px 0 28px; }
+    .setcard .slist button:first-child { border-top: 1px solid var(--line2); }
     .slist { border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 2px 16px; margin: 0 0 12px; }
     .slist button { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; color: var(--text); padding: 15px 0; border: 0; border-top: 1px solid var(--line2); border-radius: 0; font-weight: 600; text-align: left; }
     .slist button:first-child { border-top: 0; }
@@ -581,26 +583,32 @@
     .plancard { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 20px; padding: 16px; margin: 10px 0; }
     .plancard h4 { margin: 0; font-size: 1.2rem; }
     .bar { height: 14px; border-radius: 99px; background: var(--chip); margin: 12px 0 6px; overflow: hidden; }
-    .bar i { display: block; height: 100%; background: #06b0ea; border-radius: 99px; }
+    .bar i { display: block; height: 100%; background: #006fa0; border-radius: 99px; }
     .bar.amber i { background: #f0a500; } .bar.red i { background: #d62f2f; }
     .plancard .meta { display: flex; justify-content: space-between; gap: 10px; font-size: .88rem; font-weight: 700; color: var(--muted); }
     .tiers { display: grid; gap: 8px; margin: 12px 0; }
     .tier { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1.5px solid var(--line2); border-radius: 14px; padding: 10px 12px; font-weight: 700; }
     .tier small { display: block; color: var(--muted); font-weight: 600; font-size: .82rem; }
-    .tier.now { border-color: #06b0ea; background: var(--tint); }
+    .tier.now { border-color: #006fa0; background: var(--tint); }
     .tier .tr { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-weight: 800; }
-    .tier .pillbtn { background: #06b0ea; color: #fff; border-radius: 999px; padding: 6px 14px; font-size: .85rem; font-weight: 800; }
+    .tier .pillbtn { background: #006fa0; color: #fff; border-radius: 999px; padding: 6px 14px; font-size: .85rem; font-weight: 800; }
     .ban { border-radius: 16px; padding: 12px 14px; margin: 10px 0; font-size: .92rem; font-weight: 600; line-height: 1.35; border: 1.5px solid; }
     .ban b { display: block; font-size: 1rem; margin-bottom: 2px; }
     .ban.amber { background: var(--warn-bg); color: var(--warn-text); border-color: #ecd9a8; }
     .ban.red { background: #fde8e8; color: #8a1f1f; border-color: #f2bcbc; }
     :root[data-theme=dark] .ban.red { background: #3a1818; color: #ffb4b4; border-color: #6b2b2b; }
-    .ban .go { display: block; width: 100%; margin-top: 10px; background: #06b0ea; color: #fff; border-radius: 14px; padding: 12px; font-size: 1rem; font-weight: 800; }
+    .ban .go { display: block; width: 100%; margin-top: 10px; background: #006fa0; color: #fff; border-radius: 14px; padding: 12px; font-size: 1rem; font-weight: 800; }
     .ban.red .go { background: #d62f2f; }
     .planset { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .planset select, .planset input { flex: 1 1 130px; min-width: 0; }
     .pill-warn { display: inline-block; margin-top: 6px; background: var(--warn-bg); color: var(--warn-text); border-radius: 999px; padding: 3px 12px; font-size: .8rem; font-weight: 800; }
-  </style>
+  
+    /* bigger tap targets */
+    .chips button { min-height: 44px; }
+    summary { padding: 12px 0; }
+    .backlink { padding: 12px 8px 12px 0; display: inline-flex; align-items: center; min-height: 44px; }
+    .note a, #prefs a { display: inline-block; padding: 12px 4px; }
+    </style>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -905,22 +913,22 @@
         <div class="row"><h2 data-i="set_title">Settings</h2><button type="button" class="link" id="prefs-done" data-i="done">Done</button></div>
         <div class="setcard" id="setrows">
           <button type="button" class="srow" data-pick="seg-theme" aria-expanded="false"><span class="sl"><span data-i="dark">Dark mode</span><small id="sub-seg-theme"></small></span><span class="sv" id="sv-seg-theme"></span></button>
+          <div class="slist" id="seg-theme" role="group" hidden>
+            <button type="button" data-value="auto" data-i="t_auto">Match my phone</button><button type="button" data-value="light" data-i="t_light">Light</button><button type="button" data-value="dark" data-i="t_dark">Dark</button>
+          </div>
           <button type="button" class="srow" data-pick="seg-size" aria-expanded="false"><span data-i="textsize">Text size</span><span class="sv" id="sv-seg-size"></span></button>
+          <div class="slist" id="seg-size" role="group" hidden>
+            <button type="button" data-value="normal" data-i="normal">Normal</button><button type="button" data-value="large" data-i="large">Large</button>
+          </div>
           <button type="button" class="srow" data-pick="seg-intro" aria-expanded="false"><span data-i="anim">Opening animation</span><span class="sv" id="sv-seg-intro"></span></button>
+          <div class="slist" id="seg-intro" role="group" hidden>
+            <button type="button" data-value="on" data-i="on">On</button><button type="button" data-value="off" data-i="off">Off</button>
+          </div>
           <button type="button" class="srow" id="notif-row" hidden><span data-i="notif">Phone notifications</span><span class="sv" id="sv-notif"></span></button>
           <button type="button" class="srow" data-pick="seg-lang" aria-expanded="false"><span data-i="lang">Language</span><span class="sv" id="sv-seg-lang"></span></button>
+          <div class="slist" id="seg-lang" role="group" hidden></div>
           <button type="button" class="srow" id="logout" data-i="logout">Log out</button>
         </div>
-        <div class="slist" id="seg-theme" role="group" hidden>
-          <button type="button" data-value="auto" data-i="t_auto">Match my phone</button><button type="button" data-value="light" data-i="t_light">Light</button><button type="button" data-value="dark" data-i="t_dark">Dark</button>
-        </div>
-        <div class="slist" id="seg-size" role="group" hidden>
-          <button type="button" data-value="normal" data-i="normal">Normal</button><button type="button" data-value="large" data-i="large">Large</button>
-        </div>
-        <div class="slist" id="seg-intro" role="group" hidden>
-          <button type="button" data-value="on" data-i="on">On</button><button type="button" data-value="off" data-i="off">Off</button>
-        </div>
-        <div class="slist" id="seg-lang" role="group" hidden></div>
         <div id="alerts" hidden>
           <p class="how" id="alerts-text"></p>
           <button id="alerts-button" type="button" hidden>Turn on alerts</button>
@@ -1044,7 +1052,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 47</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 49</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
