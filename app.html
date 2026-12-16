@@ -513,6 +513,19 @@
     .savebox summary { font-weight: 800; cursor: pointer; }
     .savebox .how { margin: 8px 0; }
 
+    /* ---- Back button, and settings as rows ---- */
+    .backlink { display: inline-flex; align-items: center; gap: 4px; background: none; color: var(--link); padding: 8px 0; margin: 0 0 4px -4px; font-weight: 700; }
+    .backlink .i { width: 22px; height: 22px; }
+    .setcard { border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 2px 16px; margin: 10px 0 8px; }
+    .srow { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; background: none; color: var(--text); padding: 15px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; font-weight: 700; text-align: left; }
+    .setcard > .srow:first-child { border-top: 0; }
+    .srow .sv { color: var(--link); font-weight: 800; }
+    .srow .sv::after { content: "›"; display: inline-block; margin-left: 8px; transition: transform .15s; }
+    #logout { color: #c0392b; }
+    .srow[aria-expanded=true] .sv::after { transform: rotate(90deg); }
+    .slist { padding: 0 0 6px; }
+    .slist button { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; color: var(--text); padding: 12px 4px; border: 0; border-top: 1px solid var(--line2); border-radius: 0; font-weight: 600; text-align: left; }
+    .slist button[aria-pressed=true]::after { content: "✓"; color: #1f9d55; font-weight: 800; }
     /* ---- Agency checks and team code ---- */
     label.inline { display: flex; align-items: center; gap: 10px; font-weight: 600; }
     label.inline input { display: inline-block; width: auto; margin: 0; flex: none; }
@@ -632,50 +645,51 @@
 
     <!-- Log in and sign up share one form -->
     <section id="auth">
+      <button type="button" id="auth-back" class="backlink"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-i="back">Back</span></button>
       <h1 id="title">Log in</h1>
       <form id="form">
         <div id="signup-fields" hidden>
-          <label>Your full name <input id="name" autocomplete="name" maxlength="100"></label>
-          <label id="type-row">I am
+          <label><span data-i="yourname">Your full name</span> <input id="name" autocomplete="name" maxlength="100"></label>
+          <label id="type-row"><span data-i="iam">I am</span>
             <select id="type">
-              <option value="worker">A worker</option>
-              <option value="agency">An agency (new)</option>
-              <option value="team">Joining my agency's team</option>
+              <option value="worker" data-i="opt_worker">A worker</option>
+              <option value="agency" data-i="opt_agency">An agency (new)</option>
+              <option value="team" data-i="opt_team">Joining my agency's team</option>
             </select>
           </label>
-          <div id="su-invite" class="info" hidden>You were invited to join this agency's team. Only join if you work there.</div>
+          <div id="su-invite" class="info" data-i="invite" hidden>You were invited to join this agency's team. Only join if you work there.</div>
           <div id="su-agency" hidden>
-            <label>Agency or company name <input id="su-co" maxlength="100" autocomplete="organization"></label>
-            <label id="su-cn-row">Companies House number <input id="su-cn" maxlength="12" autocapitalize="characters" autocomplete="off"><span class="hint">8 characters. It's free to look up, so we can check it's real.</span></label>
-            <label class="inline"><input type="checkbox" id="su-sole"> I'm a sole trader with no company number</label>
-            <label id="su-about-row" hidden>Tell us about your business <textarea id="su-about" rows="3" maxlength="500"></textarea></label>
-            <label>Phone number <input id="su-ph" type="tel" autocomplete="tel" maxlength="30"></label>
-            <label>Website (if you have one) <input id="su-web" inputmode="url" autocapitalize="none" autocomplete="url" maxlength="200"></label>
-            <div class="info">We check every agency before you can post shifts or see workers. Usually the same day.</div>
+            <label><span data-i="coname">Agency or company name</span> <input id="su-co" maxlength="100" autocomplete="organization"></label>
+            <label id="su-cn-row"><span data-i="cn">Companies House number</span> <input id="su-cn" maxlength="12" autocapitalize="characters" autocomplete="off"><span class="hint" data-i="cnhint">8 characters. It's free to look up, so we can check it's real.</span></label>
+            <label class="inline"><input type="checkbox" id="su-sole"> <span data-i="sole">I'm a sole trader with no company number</span></label>
+            <label id="su-about-row" hidden><span data-i="about">Tell us about your business</span> <textarea id="su-about" rows="3" maxlength="500"></textarea></label>
+            <label><span data-i="phone">Phone number</span> <input id="su-ph" type="tel" autocomplete="tel" maxlength="30"></label>
+            <label><span data-i="web">Website (if you have one)</span> <input id="su-web" inputmode="url" autocapitalize="none" autocomplete="url" maxlength="200"></label>
+            <div class="info" data-i="checknote">We check every agency before you can post shifts or see workers. Usually the same day.</div>
           </div>
           <div id="su-team" hidden>
-            <label>Team code <input id="su-code" maxlength="16" autocapitalize="characters" autocomplete="off"><span class="hint" id="su-code-ok">Your boss can find it in Account, under Your team.</span></label>
+            <label><span data-i="teamcode">Team code</span> <input id="su-code" maxlength="16" autocapitalize="characters" autocomplete="off"><span class="hint" id="su-code-ok" data-i="codehint">Your boss can find it in Account, under Your team.</span></label>
           </div>
-          <div class="dob" id="su-dob"><span class="dobl">Date of birth</span>
-            <div class="row3"><select id="su-d" aria-label="Day"></select><select id="su-m" aria-label="Month"></select><select id="su-y" aria-label="Year"></select></div>
-            <span class="hint">You must be 18 or over. Agencies you book with see your age, not your birthday.</span></div>
+          <div class="dob" id="su-dob"><span class="dobl" data-i="dob">Date of birth</span>
+            <div class="row3"><select id="su-d" aria-label="Day" data-ia="day"></select><select id="su-m" aria-label="Month" data-ia="month"></select><select id="su-y" aria-label="Year" data-ia="year"></select></div>
+            <span class="hint" data-i="dobhint">You must be 18 or over. Agencies you book with see your age, not your birthday.</span></div>
         </div>
-        <label>Email <input id="email" type="email" autocomplete="email" required></label>
-        <label>Password <input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
+        <label><span data-i="email">Email</span> <input id="email" type="email" autocomplete="email" required></label>
+        <label><span data-i="password">Password</span> <input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
         <button id="submit">Log in</button>
       </form>
       <div class="authlinks">
         <button id="switch" class="link" type="button">New here? Create an account</button>
-        <button id="forgot" class="link" type="button">Forgot password?</button>
+        <button id="forgot" class="link" type="button" data-i="forgot">Forgot password?</button>
       </div>
     </section>
 
     <!-- Shown after tapping the link in a password email -->
     <section id="reset" hidden>
-      <h1>New password</h1>
+      <h1 data-i="newpw">New password</h1>
       <form id="reset-form">
-        <label>New password <input id="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
-        <button>Save password</button>
+        <label><span data-i="newpw">New password</span> <input id="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button data-i="savepw">Save password</button>
       </form>
     </section>
 
@@ -870,37 +884,41 @@
 
       <!-- Opened by the cog at the top -->
       <div id="prefs" hidden>
-        <div class="row"><h2>Settings</h2><button type="button" class="link" id="prefs-done">Done</button></div>
-        <h3>Appearance</h3>
-        <p class="how">Kept on this phone or computer.</p>
-        <div class="seg" id="seg-theme" role="group" aria-label="Colours">
-          <button type="button" data-value="auto">Match my phone</button><button type="button" data-value="light">Light</button><button type="button" data-value="dark">Dark</button>
+        <div class="row"><h2 data-i="set_title">Settings</h2><button type="button" class="link" id="prefs-done" data-i="done">Done</button></div>
+        <div class="setcard">
+          <button type="button" class="srow" data-pick="seg-theme" aria-expanded="false"><span data-i="dark">Dark mode</span><span class="sv" id="sv-seg-theme"></span></button>
+          <div class="slist" id="seg-theme" role="group" hidden>
+            <button type="button" data-value="auto" data-i="t_auto">Match my phone</button><button type="button" data-value="light" data-i="t_light">Light</button><button type="button" data-value="dark" data-i="t_dark">Dark</button>
+          </div>
+          <button type="button" class="srow" data-pick="seg-size" aria-expanded="false"><span data-i="textsize">Text size</span><span class="sv" id="sv-seg-size"></span></button>
+          <div class="slist" id="seg-size" role="group" hidden>
+            <button type="button" data-value="normal" data-i="normal">Normal</button><button type="button" data-value="large" data-i="large">Large</button>
+          </div>
+          <button type="button" class="srow" data-pick="seg-intro" aria-expanded="false"><span data-i="anim">Opening animation</span><span class="sv" id="sv-seg-intro"></span></button>
+          <div class="slist" id="seg-intro" role="group" hidden>
+            <button type="button" data-value="on" data-i="on">On</button><button type="button" data-value="off" data-i="off">Off</button>
+          </div>
+          <button type="button" class="srow" data-pick="seg-lang" aria-expanded="false"><span data-i="lang">Language</span><span class="sv" id="sv-seg-lang"></span></button>
+          <div class="slist" id="seg-lang" role="group" hidden></div>
         </div>
-        <p class="how">Text size</p>
-        <div class="seg" id="seg-size" role="group" aria-label="Text size">
-          <button type="button" data-value="normal">Normal</button><button type="button" data-value="large">Large</button>
-        </div>
-        <p class="how">Opening animation</p>
-        <div class="seg" id="seg-intro" role="group" aria-label="Opening animation">
-          <button type="button" data-value="on">On</button><button type="button" data-value="off">Off</button>
-        </div>
+        <p class="how" data-i="kept">Kept on this phone or computer.</p>
         <div id="alerts" hidden>
-          <h2>Phone alerts</h2>
+          <h2 data-i="alerts">Phone alerts</h2>
           <p class="how" id="alerts-text"></p>
           <button id="alerts-button" type="button" hidden>Turn on alerts</button>
           <button id="alerts-test" class="link" type="button" hidden>Send me a test alert</button>
         </div>
-        <h3>Account</h3>
+        <h3 data-i="account">Account</h3>
         <p class="how" id="signed-in"></p>
-        <details id="pw"><summary>Change password</summary>
+        <details id="pw"><summary data-i="chpw">Change password</summary>
           <form id="pw-form">
-            <label>New password <input id="pw-new" type="password" autocomplete="new-password" minlength="8" required></label>
-            <button>Save password</button>
+            <label><span data-i="newpw">New password</span> <input id="pw-new" type="password" autocomplete="new-password" minlength="8" required></label>
+            <button data-i="savepw">Save password</button>
           </form>
         </details>
-        <p class="links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></p>
+        <p class="links"><a href="privacy.html" data-i="privacy">Privacy</a><a href="terms.html" data-i="terms">Terms</a></p>
         <div class="row">
-          <button id="logout" class="link" type="button">Log out</button>
+          <button id="logout" class="link" type="button" data-i="logout">Log out</button>
           <button id="delete-account" class="link" type="button" hidden>Delete my account</button>
         </div>
       </div>
@@ -1009,7 +1027,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 41</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 42</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1036,6 +1054,7 @@
   </dialog>
 
   <!-- Supabase library (MIT licence), kept here so no other site can change it -->
+  <script src="i18n.js?v=1"></script>
   <script src="supabase-2.119.2.js"></script>
   <script>
     // Set if the page was opened from a password reset email
@@ -1064,9 +1083,9 @@
       signingUp = signup;
       $('signup-fields').hidden = !signup;
       $('name').required = signup;
-      $('title').textContent = signup ? 'Create account' : 'Log in';
-      $('submit').textContent = signup ? 'Create account' : 'Log in';
-      $('switch').textContent = signup ? 'Already have an account? Log in' : 'New here? Create an account';
+      $('title').textContent = suT(signup ? 'create' : 'login');
+      $('submit').textContent = suT(signup ? 'create' : 'login');
+      $('switch').textContent = suT(signup ? 'haveacc' : 'newhere');
       $('forgot').hidden = signup;
       $('password').autocomplete = signup ? 'new-password' : 'current-password';
       typeChanged();
@@ -1083,8 +1102,8 @@
       const sole = $('su-sole').checked;
       $('su-cn-row').hidden = sole; $('su-about-row').hidden = !sole;
       if (!signingUp) return;
-      $('title').textContent = kind === 'agency' ? 'Agency sign-up' : kind === 'team' ? (teamName ? `Join ${teamName}` : 'Join a team') : 'Create account';
-      $('submit').textContent = kind === 'agency' ? 'Send application' : kind === 'team' ? 'Join the team' : 'Create account';
+      $('title').textContent = kind === 'agency' ? suT('agsign') : kind === 'team' ? (teamName ? suT('joinx', { n: teamName }) : suT('jointeam')) : suT('create');
+      $('submit').textContent = kind === 'agency' ? suT('send_app') : kind === 'team' ? suT('join_btn') : suT('create');
     }
     // Looks the team code up, so they can see it is the right agency before they sign up
     const codeClean = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -1092,11 +1111,11 @@
       const code = codeClean($('su-code').value);
       teamName = null;
       $('su-code-ok').className = 'hint';
-      if (code.length !== 12) { $('su-code-ok').textContent = 'Your boss can find it in Account, under Your team.'; return typeChanged(); }
+      if (code.length !== 12) { $('su-code-ok').textContent = suT('codehint'); return typeChanged(); }
       const { data, error } = await db.rpc('team_code_agency', { p_code: code });
       if (codeClean($('su-code').value) !== code) return;
       teamName = error ? null : data;
-      $('su-code-ok').textContent = teamName ? `✓ ${teamName}` : "That code isn't working. Check it, or ask for a new one.";
+      $('su-code-ok').textContent = teamName ? `✓ ${teamName}` : suT('codebad');
       $('su-code-ok').className = 'hint ' + (teamName ? 'ok' : 'bad');
       typeChanged();
     }
@@ -1147,7 +1166,7 @@
         say("We couldn't load your profile. Has the database setup been run?");
         // Settings holds Log out, so it must still be reachable
         $('prefs').hidden = $('cog').hidden = false;
-        $('signed-in').textContent = `Signed in as ${session.user.email}`;
+        $('signed-in').textContent = suT('signedin', { e: session.user.email }); signedInAs = session.user.email;
         return;
       }
       say('');
@@ -1183,7 +1202,7 @@
       const admin = (await db.rpc('is_admin')).data === true;
       setUpTabs(agency, approved);
       $('cog').hidden = false;
-      $('signed-in').textContent = `Signed in as ${session.user.email}`;
+      $('signed-in').textContent = suT('signedin', { e: session.user.email }); signedInAs = session.user.email;
       isAdmin = admin;
       $('checks').hidden = !admin;
       if (!agency) await loadDocuments();
@@ -1247,13 +1266,19 @@
 
 
     // ---- Date of birth: three simple boxes, 18 or over ----
-    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const monthName = i => {
+      const name = new Date(Date.UTC(2000, i, 15)).toLocaleDateString(suLangs.find(l => l[0] === suLang())[2], { month: 'long', timeZone: 'UTC' });
+      return name.charAt(0).toUpperCase() + name.slice(1);
+    };
     function dobSetup(p) {
       const d = $(p + '-d'), m = $(p + '-m'), y = $(p + '-y');
+      const keep = [d.value, m.value, y.value];
+      [d, m, y].forEach(box => box.replaceChildren());
       const add = (box, value, text) => { const o = el('option', '', text); o.value = value; box.append(o); };
-      add(d, '', 'Day'); for (let i = 1; i <= 31; i++) add(d, i, i);
-      add(m, '', 'Month'); MONTHS.forEach((name, i) => add(m, i + 1, name));
-      add(y, '', 'Year'); for (let yr = new Date().getFullYear() - 18; yr >= new Date().getFullYear() - 90; yr--) add(y, yr, yr);
+      add(d, '', suT('day')); for (let i = 1; i <= 31; i++) add(d, i, i);
+      add(m, '', suT('month')); for (let i = 0; i < 12; i++) add(m, i + 1, monthName(i));
+      add(y, '', suT('year')); for (let yr = new Date().getFullYear() - 18; yr >= new Date().getFullYear() - 90; yr--) add(y, yr, yr);
+      d.value = keep[0]; m.value = keep[1]; y.value = keep[2];
     }
     const dobRead = p => {
       const d = Number($(p + '-d').value), m = Number($(p + '-m').value), y = Number($(p + '-y').value);
@@ -1269,12 +1294,12 @@
     const ageOf = iso => { const t = new Date(), b = new Date(iso + 'T12:00'); let a = t.getFullYear() - b.getFullYear(); if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) a--; return a; };
     // null if fine, otherwise what to tell the person
     function dobProblem(iso) {
-      if (!iso) return 'Please add your date of birth.';
-      if (iso === 'bad') return 'Check your date of birth.';
-      return ageOf(iso) < 18 ? 'You must be 18 or over to use SiteUnion.' : null;
+      if (!iso) return suT('v_dob1');
+      if (iso === 'bad') return suT('v_dob2');
+      return ageOf(iso) < 18 ? suT('v_dob3') : null;
     }
     ['su', 'dt'].forEach(dobSetup);
-    let myDob = null, dobReady = false;
+    let myDob = null, dobReady = false, signedInAs = '';
     async function loadDob(id) {
       const { data, error } = await db.from('profiles').select('date_of_birth').eq('id', id).maybeSingle();
       dobReady = !error && !!data && 'date_of_birth' in data;   // stays off until worker_dob.sql has been run
@@ -3620,16 +3645,29 @@
     };
     $('prefs-done').onclick = () => { if (beforePrefs) openTab(beforePrefs); };
 
-    // Each choice is a row of buttons. The chosen one is lit up.
+    // Each setting is a row. Tap it to open its choices. The chosen one has a tick.
+    const drawSegs = [];
     function segment(box, key, fallback, after) {
       const buttons = [...$(box).children];
-      const draw = () => buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.value === suPref(key, fallback)));
-      buttons.forEach(b => b.onclick = () => { suSetPref(key, b.dataset.value); draw(); if (after) after(); });
+      const draw = () => {
+        buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.value === suPref(key, fallback)));
+        const on = buttons.find(b => b.getAttribute('aria-pressed') === 'true');
+        if ($('sv-' + box) && on) $('sv-' + box).textContent = on.textContent;
+      };
+      buttons.forEach(b => b.onclick = () => { suSetPref(key, b.dataset.value); draw(); $(box).hidden = true; document.querySelector(`[data-pick=${box}]`).setAttribute('aria-expanded', 'false'); if (after) after(); });
+      drawSegs.push(draw);
       draw();
     }
+    document.querySelectorAll('[data-pick]').forEach(row => row.onclick = () => {
+      const list = $(row.dataset.pick);
+      list.hidden = !list.hidden;
+      row.setAttribute('aria-expanded', String(!list.hidden));
+    });
+    suLangs.forEach(l => { const b = el('button', '', l[1]); b.type = 'button'; b.dataset.value = l[0]; b.lang = l[0]; $('seg-lang').append(b); });
     segment('seg-theme', 'su-theme', 'auto', applyLook);
     segment('seg-size', 'su-size', 'normal', applyLook);
     segment('seg-intro', 'su-intro', 'on');
+    segment('seg-lang', 'su-lang', 'en', () => suSetLang(suPref('su-lang', 'en')));
 
     $('pw-form').onsubmit = async event => {
       event.preventDefault();
@@ -3696,16 +3734,16 @@
       let extra = {};
       if (signingUp && kind === 'agency') {
         const sole = $('su-sole').checked, number = codeClean($('su-cn').value);
-        const problem = $('su-co').value.trim().length < 2 ? 'Enter the agency or company name.'
-          : $('su-ph').value.replace(/\D/g, '').length < 10 ? 'Enter a phone number.'
-          : !sole && !/^[A-Z0-9]{8}$/.test(number) ? 'Enter the 8 character Companies House number, or tick sole trader.'
-          : sole && $('su-about').value.trim().length < 20 ? 'Tell us a little about the business.' : '';
+        const problem = $('su-co').value.trim().length < 2 ? suT('v_co')
+          : $('su-ph').value.replace(/\D/g, '').length < 10 ? suT('v_ph')
+          : !sole && !/^[A-Z0-9]{8}$/.test(number) ? suT('v_cn')
+          : sole && $('su-about').value.trim().length < 20 ? suT('v_ab') : '';
         if (problem) { $('submit').disabled = false; return say(problem); }
         extra = { company_name: $('su-co').value.trim(), company_number: sole ? '' : number, sole_trader: sole ? 'true' : '',
           phone: $('su-ph').value.trim(), website: $('su-web').value.trim(), about: sole ? $('su-about').value.trim() : '' };
       }
       if (signingUp && kind === 'team') {
-        if (!teamName) { $('submit').disabled = false; await checkCode(); return say(teamName ? '' : 'Enter a working team code first.'); }
+        if (!teamName) { $('submit').disabled = false; await checkCode(); return say(teamName ? '' : suT('v_code')); }
         extra = { team_code: codeClean($('su-code').value) };
       }
       try {
@@ -3717,10 +3755,10 @@
           : await db.auth.signInWithPassword({ email, password });
 
         if (error) say(error.message);
-        else if (!data.session) { setMode(false); say('Check your email and tap the link to confirm your account.'); }
+        else if (!data.session) { setMode(false); say(suT('checkmail')); }
         else await show();
       } catch {
-        say("Couldn't connect. Check your internet and try again.");
+        say(suT('noconn'));
       }
       $('submit').disabled = false;
     };
@@ -4029,6 +4067,15 @@
 
     // The front page sends new people here with the right kind of sign-up already chosen
     const joinKind = new URLSearchParams(location.search).get('join');
+    $('auth-back').onclick = () => { location.href = 'index.html'; };
+    // When the language changes, redraw the words that code writes
+    document.addEventListener('su-lang', () => {
+      setMode(signingUp);
+      ['su', 'dt'].forEach(dobSetup);
+      if ($('su-code').value) checkCode(); else $('su-code-ok').textContent = suT('codehint');
+      if (signedInAs) $('signed-in').textContent = suT('signedin', { e: signedInAs });
+      drawSegs.forEach(draw => draw());
+    });
     $('type').onchange = typeChanged;
     $('su-sole').onchange = typeChanged;
     $('su-code').oninput = checkCode;
@@ -4040,6 +4087,7 @@
       $('type').value = 'team'; $('su-code').value = codeDashed(inviteCode); $('su-code').readOnly = true;
       typeChanged(); checkCode().then(() => { if (!teamName) { teamFromLink = false; $('su-code').readOnly = false; typeChanged(); say("That invite link isn't working any more. Ask for a new one."); } });
     }
+    setMode(signingUp);
     show();
     if (badLink) say('That link is out of date. Tap Forgot password to get a new one.');
   </script>
