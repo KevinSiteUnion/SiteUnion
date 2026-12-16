@@ -497,6 +497,16 @@
     button.sbtn .ch .i { width: 18px; height: 18px; stroke-width: 2.6; }
     button.sbtn .pillbtn { margin-left: auto; background: #06b0ea; color: #fff; border-radius: 999px; padding: 8px 16px; font-size: .9rem; font-weight: 800; flex: none; }
 
+    /* ---- Date of birth ---- */
+    .dob[hidden] { display: none; }
+    .dob { display: block; margin: 12px 0; }
+    .dob .dobl { display: block; font-weight: 700; margin-bottom: 6px; }
+    .dob .row3 { display: grid; grid-template-columns: 1fr 1.5fr 1.2fr; gap: 8px; }
+    .dob .row3 select { min-width: 0; }
+    .dob .hint { display: block; margin-top: 6px; }
+    .tile.toggle .sw { margin-left: auto; flex: none; font-weight: 800; color: var(--muted); }
+    .tile.toggle.sel .sw { color: #0a8a4a; }
+
     /* ---- Plan and fills ---- */
     .spots.off { background: var(--chip); color: var(--muted); }
     .plancard { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 20px; padding: 16px; margin: 10px 0; }
@@ -594,6 +604,9 @@
               <option value="agency">An agency</option>
             </select>
           </label>
+          <div class="dob" id="su-dob"><span class="dobl">Date of birth</span>
+            <div class="row3"><select id="su-d" aria-label="Day"></select><select id="su-m" aria-label="Month"></select><select id="su-y" aria-label="Year"></select></div>
+            <span class="hint">You must be 18 or over. Agencies you book with see your age, not your birthday.</span></div>
         </div>
         <label>Email <input id="email" type="email" autocomplete="email" required></label>
         <label>Password <input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
@@ -762,6 +775,9 @@
           </fieldset>
           <label>Lowest pay you will take <span class="hint">£ per hour. You can leave this empty.</span>
             <input id="rate" type="number" inputmode="decimal" min="0" max="200" step="0.01"></label>
+          <div class="dob" id="dt-dob"><span class="dobl">Date of birth</span>
+            <div class="row3"><select id="dt-d" aria-label="Day"></select><select id="dt-m" aria-label="Month"></select><select id="dt-y" aria-label="Year"></select></div>
+            <span class="hint">You must be 18 or over. Agencies you book with see your age, not your birthday.</span></div>
           <button id="save" class="pbtn">Save</button>
         </form>
       </div>
@@ -924,7 +940,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 37</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 38</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -983,6 +999,7 @@
       $('submit').textContent = signup ? 'Create account' : 'Log in';
       $('switch').textContent = signup ? 'Already have an account? Log in' : 'New here? Create an account';
       $('forgot').hidden = signup;
+      $('su-dob').hidden = !signup || $('type').value !== 'worker';
       $('password').autocomplete = signup ? 'new-password' : 'current-password';
     }
 
@@ -998,6 +1015,7 @@
       ['team-list', 'history-list', 'wprof', 'off-card', 'rtw-body', 'doc-list', 'cal'].forEach(id => $(id).replaceChildren());
       document.body.classList.remove('sub'); shownShift = null;
       myName = ''; wp = null; myRel = null; workerMode = false; scoreOpen = false; docs = []; docsReady = false; declared = null; photosReady = false;
+      myDob = null; dobReady = false; Object.keys(bookedAge).forEach(k => delete bookedAge[k]);
       rtwViews = []; rtwKind = ''; rtwPending = null; rtwChange = false; rtwShown = null; rtwReady = false;
       offSet = new Set(); offIds = []; offSaved = ''; offReady = false; calMonth = null;
       unavailable = [];
@@ -1092,6 +1110,7 @@
 
     // Small pictures used on the worker screens
     const paths = {
+      person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',
       pin: '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
       car: '<path d="M3 13l2-6h14l2 6v5h-3v-2H6v2H3zM3 13h18"/>',
       tool: '<path d="M14 6l4 4M4 20l9-9M12 4l8 8-3 3-8-8z"/>',
@@ -1121,10 +1140,50 @@
       return button;
     }
 
+
+    // ---- Date of birth: three simple boxes, 18 or over ----
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    function dobSetup(p) {
+      const d = $(p + '-d'), m = $(p + '-m'), y = $(p + '-y');
+      const add = (box, value, text) => { const o = el('option', '', text); o.value = value; box.append(o); };
+      add(d, '', 'Day'); for (let i = 1; i <= 31; i++) add(d, i, i);
+      add(m, '', 'Month'); MONTHS.forEach((name, i) => add(m, i + 1, name));
+      add(y, '', 'Year'); for (let yr = new Date().getFullYear() - 18; yr >= new Date().getFullYear() - 90; yr--) add(y, yr, yr);
+    }
+    const dobRead = p => {
+      const d = Number($(p + '-d').value), m = Number($(p + '-m').value), y = Number($(p + '-y').value);
+      if (!d || !m || !y) return null;
+      const date = new Date(Date.UTC(y, m - 1, d));
+      if (date.getUTCMonth() !== m - 1) return 'bad';           // 31 February and the like
+      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    };
+    function dobWrite(p, iso) {
+      const [y, m, d] = iso ? iso.split('-').map(Number) : ['', '', ''];
+      $(p + '-d').value = d; $(p + '-m').value = m; $(p + '-y').value = y;
+    }
+    const ageOf = iso => { const t = new Date(), b = new Date(iso + 'T12:00'); let a = t.getFullYear() - b.getFullYear(); if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) a--; return a; };
+    // null if fine, otherwise what to tell the person
+    function dobProblem(iso) {
+      if (!iso) return 'Please add your date of birth.';
+      if (iso === 'bad') return 'Check your date of birth.';
+      return ageOf(iso) < 18 ? 'You must be 18 or over to use SiteUnion.' : null;
+    }
+    ['su', 'dt'].forEach(dobSetup);
+    let myDob = null, dobReady = false;
+    async function loadDob(id) {
+      const { data, error } = await db.from('profiles').select('date_of_birth').eq('id', id).maybeSingle();
+      dobReady = !error && !!data && 'date_of_birth' in data;   // stays off until worker_dob.sql has been run
+      myDob = !error && data ? data.date_of_birth : null;
+      $('dt-dob').hidden = !dobReady;
+      dobWrite('dt', myDob);
+    }
+    const bookedAge = {};
+
     // Fills the details form with what was saved before
     async function loadProfile(id) {
       userId = id;
       $('profile').reset();
+      await loadDob(id);
       const { data, error } = await db.from('worker_profiles').select('*').eq('id', id).maybeSingle();
       // Keep saving switched off if loading failed, so saved details can't be overwritten with blanks
       $('save').disabled = !!error;
@@ -1142,6 +1201,12 @@
       event.preventDefault();
       const roles = roleBoxes().filter(box => box.checked).map(box => box.value);
       if (!roles.length) return say('Pick at least one job role.'), scrollTo(0, 0);
+      let dob = null;
+      if (dobReady) {
+        dob = dobRead('dt');
+        const problem = dobProblem(dob);
+        if (problem) return say(problem), scrollTo(0, 0);
+      }
       $('save').disabled = true;
       const { error } = await db.from('worker_profiles').upsert({
         id: userId,
@@ -1152,6 +1217,10 @@
       });
       $('save').disabled = false;
       if (error) return say("Couldn't save your details. Please try again."), scrollTo(0, 0);
+      if (dobReady && dob !== myDob) {
+        const saved = await db.rpc('set_my_dob', { p_dob: dob });
+        if (saved.error) return say(saved.error.message), scrollTo(0, 0);
+      }
       await loadProfile(userId);
       goBack();
       say('Saved.');
@@ -1225,7 +1294,8 @@
           r.append(icon(picture), words, el('span', 'v', value));
           return r;
         };
-        list.append(row('pin', 'Where I live', 'Postcode area', wp.postcode_area),
+        list.append(...(myDob ? [row('person', 'My age', 'Agencies see this', String(ageOf(myDob)))] : []),
+          row('pin', 'Where I live', 'Postcode area', wp.postcode_area),
           row('car', 'I will travel', 'From home', `${wp.travel_miles} miles`),
           row('tool', 'My jobs', '', wp.job_roles.join(', ')),
           row('pound', 'Lowest pay', 'Per hour', wp.min_rate == null ? 'Any' : money(wp.min_rate)));
@@ -1233,6 +1303,7 @@
         const checklist = el('div', 'sbtns');
         checklist.append(el('div', 'sech', 'TAP TO OPEN'));
         checklist.append(stepRow({ cls: 'ok', icon: 'check' }, 'My details', 'Postcode, travel, jobs, pay', 'Open', () => go('s-details')));
+        if (dobReady && !myDob) checklist.append(stepRow({ cls: 'todo', text: '+' }, 'Date of birth', 'Add it to book shifts', 'Add', () => go('s-details')));
         if (docsReady) checklist.append(stepRow(nVerified ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '+' }, 'My cards', cardsSub, nVerified || nPending ? 'Open' : 'Add', () => go('s-cards')));
         if (rtwReady) checklist.append(stepRow(rtwDone && !declared.problem ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '!' }, 'Right to work', rtwSub, rtwDone && !declared.problem ? 'Open' : 'Add', () => go('s-rtw')));
         if (offReady) checklist.append(stepRow({ icon: 'cal' }, "Days I can't work", offSet.size ? `${plural(offSet.size, 'day')} added` : 'None added', 'Open', () => go('s-off')));
@@ -1466,6 +1537,11 @@
     // ---- Booking, cancelling and deleting: used by the card and by the shift screen ----
     const needsPhoto = () => photosReady && !(declared && declared.photo_path);
     async function bookShift(s, title) {
+      if (dobReady && !myDob) {
+        say('Add your date of birth first. You do it once, in your Profile.');
+        openTab('settings'); go('s-details');
+        return false;
+      }
       if (needsPhoto()) {
         say('Add your right to work photo first. You do it once, in your Profile.');
         openTab('settings'); go('s-rtw');
@@ -1666,7 +1742,7 @@
     // What an agency sees for one person on one shift
     function personRow(s, b) {
       const row = el('div', 'person wide', b.status === 'booked'
-        ? `${b.full_name}, booked\n${b.email}\n${b.postcode_area || ''} · ${(b.job_roles || []).join(', ')}`
+        ? `${b.full_name}, booked\n${b.email}\n${bookedAge[b.id] ? `Age ${bookedAge[b.id].age} · ` : ''}${b.postcode_area || ''} · ${(b.job_roles || []).join(', ')}`
         : `${b.full_name}, ${b.status}\nReason: ${b.reason}`);
       const button = (label, onclick) => row.append(actionButton(label, 'link', onclick));
 
@@ -1911,6 +1987,10 @@
       const { data, error } = await db.rpc('booking_right_to_work');
       rtwReady = !error && Array.isArray(data);
       rtw = rtwReady ? data : [];
+      // Ages of the people booked (stays empty until worker_dob.sql has been run)
+      const ages = await db.rpc('booked_worker_ages');
+      Object.keys(bookedAge).forEach(k => delete bookedAge[k]);
+      (ages.data || []).forEach(a => bookedAge[a.booking_id] = a);
       // Each person counts once, and finished shifts don't nag
       const due = new Set();
       for (const b of bookings) {
@@ -1937,6 +2017,7 @@
       photosReady = !views.error && Array.isArray(views.data);
       rtwViews = photosReady ? views.data : [];
       declared = mine.data?.[0] || null;
+      shareDob = !!(declared && declared.share_dob);
       if (declared && !rtwKind) rtwKind = declared.proof;
       rtw = checks.data || [];
       rtwMissing = rtwReady && (!declared || (photosReady && !declared.photo_path));
@@ -1952,6 +2033,25 @@
       return note;
     }
 
+    // The worker decides whether agencies see their birthday for a share code check
+    let shareDob = false;
+    function shareToggle(live) {
+      const tile = el('button', 'tile toggle' + (shareDob ? ' sel' : ''));
+      tile.type = 'button';
+      const words = el('div');
+      words.append('Show my date of birth', el('small', '', 'Only to agencies you book with, so they can check your share code. Off unless you turn it on.'));
+      tile.append(words, el('span', 'sw', shareDob ? 'On ✓' : 'Off'));
+      tile.onclick = async () => {
+        shareDob = !shareDob;
+        if (live) {
+          const { error } = await db.rpc('set_share_dob', { p_share: shareDob });
+          if (error) { shareDob = !shareDob; say("Couldn't change that. Please try again."); }
+          else if (declared) declared.share_dob = shareDob;
+        }
+        drawRtwScreen();
+      };
+      return tile;
+    }
     function drawRtwScreen() {
       const body = $('rtw-body');
       if (!workerMode) return;
@@ -1984,6 +2084,7 @@
         if (!rtwViews.length) looked.append(el('div', 'how', 'No agency has opened it yet.'));
         else looked.append(...rtwViews.slice(0, 6).map(v => el('div', 'how', `${v.agency}, ${new Date(v.viewed_at).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`)));
         parts.push(looked, privacyNote());
+        if (dobReady && declared.proof === 'Home Office share code') parts.splice(parts.length - 2, 0, shareToggle(true));
         return $('rtw-body').replaceChildren(...parts);
       }
 
@@ -2000,7 +2101,7 @@
         parts.push(tile);
       }
       if (photosReady && rtwKind === 'Home Office share code' && !rtwPending)
-        parts.push(el('p', 'pnote blue', 'Share code: take a photo or screenshot of the code. The agency checks it on the Home Office website.'));
+        parts.push(el('p', 'pnote blue', 'Share code: take a photo or screenshot of the code. The agency checks it on the Home Office website.'), ...(dobReady ? [shareToggle(false)] : []));
       if (rtwPending) {
         const photo = el('div', 'rphoto');
         const img = el('img');
@@ -2055,6 +2156,7 @@
       const { data: old, error } = await db.rpc('save_rtw', { p_proof: rtwKind, p_path: path });
       if (error) { await files.remove([path]); return say("Couldn't save your photo. Please try again."); }
       if (old) await files.remove([old]);
+      if (dobReady) await db.rpc('set_share_dob', { p_share: rtwKind === 'Home Office share code' && shareDob }).then(() => {}, () => {});
       URL.revokeObjectURL(rtwPending.url);
       rtwPending = null; rtwChange = false; rtwShown = null;
       await loadShifts(false);
@@ -3200,7 +3302,7 @@
         return {
           name: b.full_name, sub: `Booked: ${s.role} in ${s.location}, ${niceDate(s.start_date)}`,
           since: extra && extra.member_since, score: b.score, area: b.postcode_area, miles: extra && extra.travel_miles,
-          email: b.email, roles: b.job_roles, cards: mine,
+          email: b.email, roles: b.job_roles, cards: mine, age: bookedAge[b.id] ? bookedAge[b.id].age : null, dob: bookedAge[b.id] ? bookedAge[b.id].dob : null,
           missing: s.end_date >= today() ? requiredCards(s.requirements).filter(c => !have.includes(c.toLowerCase())) : [],
           check: check || null, daysOffTitle: 'Availability',
           daysOff: clashes.filter(c => c.booking_id === b.id).map(c => ({ ...c, text: `Says they can't work: ${dayRange(c)}` })),
@@ -3254,7 +3356,9 @@
         }));
       } else {
         const advice = check.proof === 'Home Office share code'
-          ? `Check the code on the Home Office website (GOV.UK) with ${first}'s date of birth. Then tap below.`
+          ? (v.dob
+            ? `Check the code on the Home Office website (GOV.UK) with ${first}'s date of birth: ${shortDate(v.dob)}. Then tap below.`
+            : `Check the code on the Home Office website (GOV.UK). It asks for ${first}'s date of birth, which ${first} hasn't chosen to show. Ask them for it. Then tap below.`)
           : `Check the photo matches ${first} and the document is in date. A photo on its own is not a legal check: see the original with them, or use an approved online check. Then tap below.`;
         box.append(el('p', 'pnote', advice));
         const method = el('select');
@@ -3295,7 +3399,7 @@
       $('wprofile-title').textContent = v.name;
       const head = el('div', 'pro-head');
       const names = el('div');
-      names.append(el('h2', '', v.name), el('div', 'how', v.sub));
+      names.append(el('h2', '', v.name), ...(v.age ? [el('div', 'how', `Age ${v.age}`)] : []), el('div', 'how', v.sub));
       if (v.since) names.append(el('div', 'how', `On SiteUnion since ${monthYear(v.since)}`));
       head.append(el('span', 'avatar', initials(v.name)), names);
       const parts = [head];
@@ -3435,10 +3539,16 @@
       $('submit').disabled = true;
       const email = $('email').value.trim();
       const password = $('password').value;
+      let birth = null;
+      if (signingUp && $('type').value === 'worker') {
+        birth = dobRead('su');
+        const problem = dobProblem(birth);
+        if (problem) { $('submit').disabled = false; return say(problem); }
+      }
       try {
         const { data, error } = signingUp
           ? await db.auth.signUp({ email, password, options: {
-              data: { full_name: $('name').value.trim(), account_type: $('type').value },
+              data: { full_name: $('name').value.trim(), account_type: $('type').value, ...(birth ? { date_of_birth: birth } : {}) },
               emailRedirectTo: location.origin + location.pathname
             } })
           : await db.auth.signInWithPassword({ email, password });
@@ -3730,7 +3840,8 @@
 
     // The front page sends new people here with the right kind of sign-up already chosen
     const joinKind = new URLSearchParams(location.search).get('join');
-    if (joinKind === 'worker' || joinKind === 'agency') { setMode(true); $('type').value = joinKind; }
+    $('type').onchange = () => { $('su-dob').hidden = $('type').value !== 'worker'; };
+    if (joinKind === 'worker' || joinKind === 'agency') { setMode(true); $('type').value = joinKind; $('type').onchange(); }
     show();
     if (badLink) say('That link is out of date. Tap Forgot password to get a new one.');
   </script>
