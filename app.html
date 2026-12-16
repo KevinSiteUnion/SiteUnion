@@ -516,15 +516,18 @@
     /* ---- Back button, and settings as rows ---- */
     .backlink { display: inline-flex; align-items: center; gap: 4px; background: none; color: var(--link); padding: 8px 0; margin: 0 0 4px -4px; font-weight: 700; }
     .backlink .i { width: 22px; height: 22px; }
-    .setcard { border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 2px 16px; margin: 10px 0 8px; }
-    .srow { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; background: none; color: var(--text); padding: 15px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; font-weight: 700; text-align: left; }
+    .setcard { border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 2px 16px; margin: 10px 0 12px; }
+    .srow { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; background: none; color: var(--text); padding: 15px 0; border: 0; border-top: 1px solid var(--line2); border-radius: 0; font-weight: 700; text-align: left; }
     .setcard > .srow:first-child { border-top: 0; }
-    .srow .sv { color: var(--link); font-weight: 800; }
-    .srow .sv::after { content: "›"; display: inline-block; margin-left: 8px; transition: transform .15s; }
-    #logout { color: #c0392b; }
-    .srow[aria-expanded=true] .sv::after { transform: rotate(90deg); }
-    .slist { padding: 0 0 6px; }
-    .slist button { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; color: var(--text); padding: 12px 4px; border: 0; border-top: 1px solid var(--line2); border-radius: 0; font-weight: 600; text-align: left; }
+    .srow .sl small { display: block; font-weight: 500; font-size: .85rem; color: var(--muted); margin-top: 1px; }
+    .srow .sv { color: var(--link); font-weight: 800; flex: none; }
+    .srow .sv::after { content: "›"; display: inline-block; margin-left: 8px; }
+    #notif-row .sv::after { content: ""; margin: 0; }
+    #logout { color: #c0392b; justify-content: flex-start; }
+    .srow[aria-expanded=true] { color: var(--link); }
+    .slist { border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 2px 16px; margin: 0 0 12px; }
+    .slist button { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; color: var(--text); padding: 15px 0; border: 0; border-top: 1px solid var(--line2); border-radius: 0; font-weight: 600; text-align: left; }
+    .slist button:first-child { border-top: 0; }
     .slist button[aria-pressed=true]::after { content: "✓"; color: #1f9d55; font-weight: 800; }
     /* ---- Agency checks and team code ---- */
     label.inline { display: flex; align-items: center; gap: 10px; font-weight: 600; }
@@ -885,25 +888,25 @@
       <!-- Opened by the cog at the top -->
       <div id="prefs" hidden>
         <div class="row"><h2 data-i="set_title">Settings</h2><button type="button" class="link" id="prefs-done" data-i="done">Done</button></div>
-        <div class="setcard">
-          <button type="button" class="srow" data-pick="seg-theme" aria-expanded="false"><span data-i="dark">Dark mode</span><span class="sv" id="sv-seg-theme"></span></button>
-          <div class="slist" id="seg-theme" role="group" hidden>
-            <button type="button" data-value="auto" data-i="t_auto">Match my phone</button><button type="button" data-value="light" data-i="t_light">Light</button><button type="button" data-value="dark" data-i="t_dark">Dark</button>
-          </div>
+        <div class="setcard" id="setrows">
+          <button type="button" class="srow" data-pick="seg-theme" aria-expanded="false"><span class="sl"><span data-i="dark">Dark mode</span><small id="sub-seg-theme"></small></span><span class="sv" id="sv-seg-theme"></span></button>
           <button type="button" class="srow" data-pick="seg-size" aria-expanded="false"><span data-i="textsize">Text size</span><span class="sv" id="sv-seg-size"></span></button>
-          <div class="slist" id="seg-size" role="group" hidden>
-            <button type="button" data-value="normal" data-i="normal">Normal</button><button type="button" data-value="large" data-i="large">Large</button>
-          </div>
           <button type="button" class="srow" data-pick="seg-intro" aria-expanded="false"><span data-i="anim">Opening animation</span><span class="sv" id="sv-seg-intro"></span></button>
-          <div class="slist" id="seg-intro" role="group" hidden>
-            <button type="button" data-value="on" data-i="on">On</button><button type="button" data-value="off" data-i="off">Off</button>
-          </div>
+          <button type="button" class="srow" id="notif-row" hidden><span data-i="notif">Phone notifications</span><span class="sv" id="sv-notif"></span></button>
           <button type="button" class="srow" data-pick="seg-lang" aria-expanded="false"><span data-i="lang">Language</span><span class="sv" id="sv-seg-lang"></span></button>
-          <div class="slist" id="seg-lang" role="group" hidden></div>
+          <button type="button" class="srow" id="logout" data-i="logout">Log out</button>
         </div>
-        <p class="how" data-i="kept">Kept on this phone or computer.</p>
+        <div class="slist" id="seg-theme" role="group" hidden>
+          <button type="button" data-value="auto" data-i="t_auto">Match my phone</button><button type="button" data-value="light" data-i="t_light">Light</button><button type="button" data-value="dark" data-i="t_dark">Dark</button>
+        </div>
+        <div class="slist" id="seg-size" role="group" hidden>
+          <button type="button" data-value="normal" data-i="normal">Normal</button><button type="button" data-value="large" data-i="large">Large</button>
+        </div>
+        <div class="slist" id="seg-intro" role="group" hidden>
+          <button type="button" data-value="on" data-i="on">On</button><button type="button" data-value="off" data-i="off">Off</button>
+        </div>
+        <div class="slist" id="seg-lang" role="group" hidden></div>
         <div id="alerts" hidden>
-          <h2 data-i="alerts">Phone alerts</h2>
           <p class="how" id="alerts-text"></p>
           <button id="alerts-button" type="button" hidden>Turn on alerts</button>
           <button id="alerts-test" class="link" type="button" hidden>Send me a test alert</button>
@@ -918,7 +921,6 @@
         </details>
         <p class="links"><a href="privacy.html" data-i="privacy">Privacy</a><a href="terms.html" data-i="terms">Terms</a></p>
         <div class="row">
-          <button id="logout" class="link" type="button" data-i="logout">Log out</button>
           <button id="delete-account" class="link" type="button" hidden>Delete my account</button>
         </div>
       </div>
@@ -1027,7 +1029,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 43</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 44</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1127,7 +1129,7 @@
       $('account').hidden = !session || recovering;
       $('reset').hidden = !session || !recovering;
       ['post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'wprof', 's-shift', 's-details', 's-rtw', 's-cards', 's-off', 'plan', 'plan-banner', 'plans-admin',
-        'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'pending', 'apps-admin', 'invite'].forEach(id => $(id).hidden = true);
+        'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'pending', 'apps-admin', 'invite', 'notif-row'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
       ['team-list', 'history-list', 'wprof', 'off-card', 'rtw-body', 'doc-list', 'cal'].forEach(id => $(id).replaceChildren());
       document.body.classList.remove('sub'); shownShift = null;
@@ -3645,23 +3647,27 @@
     };
     $('prefs-done').onclick = () => { if (beforePrefs) openTab(beforePrefs); };
 
-    // Each setting is a row. Tap it to open its choices. The chosen one has a tick.
+    // Each setting is a row. Tap it and its choices open as their own list, with a tick on the chosen one.
     const drawSegs = [];
+    const closeLists = () => { document.querySelectorAll('.slist').forEach(l => l.hidden = true); document.querySelectorAll('[data-pick]').forEach(r => r.setAttribute('aria-expanded', 'false')); };
     function segment(box, key, fallback, after) {
       const buttons = [...$(box).children];
       const draw = () => {
         buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.value === suPref(key, fallback)));
         const on = buttons.find(b => b.getAttribute('aria-pressed') === 'true');
-        if ($('sv-' + box) && on) $('sv-' + box).textContent = on.textContent;
+        if (!on) return;
+        $('sv-' + box).textContent = box === 'seg-theme' ? suT(({ auto: 'auto_short', light: 't_light', dark: 't_dark' })[on.dataset.value]) : on.textContent;
+        if (box === 'seg-theme') $('sub-seg-theme').textContent = on.textContent;
       };
-      buttons.forEach(b => b.onclick = () => { suSetPref(key, b.dataset.value); draw(); $(box).hidden = true; document.querySelector(`[data-pick=${box}]`).setAttribute('aria-expanded', 'false'); if (after) after(); });
+      buttons.forEach(b => b.onclick = () => { suSetPref(key, b.dataset.value); draw(); closeLists(); if (after) after(); });
       drawSegs.push(draw);
       draw();
     }
     document.querySelectorAll('[data-pick]').forEach(row => row.onclick = () => {
-      const list = $(row.dataset.pick);
-      list.hidden = !list.hidden;
-      row.setAttribute('aria-expanded', String(!list.hidden));
+      const list = $(row.dataset.pick), wasOpen = !list.hidden;
+      closeLists();
+      list.hidden = wasOpen;
+      row.setAttribute('aria-expanded', String(!wasOpen));
     });
     suLangs.forEach(l => { const b = el('button', '', l[1]); b.type = 'button'; b.dataset.value = l[0]; b.lang = l[0]; $('seg-lang').append(b); });
     segment('seg-theme', 'su-theme', 'auto', applyLook);
@@ -3959,7 +3965,11 @@
       $('alerts-button').textContent = on ? 'Turn off alerts' : 'Turn on alerts';
       $('alerts-button').dataset.on = on ? '1' : '';
       $('alerts-test').hidden = !on;
+      $('notif-row').hidden = false;
+      $('sv-notif').textContent = suT(on ? 'non' : 'noff');
     }
+    // The row turns alerts on or off. If this phone can't, the reason is shown under the list.
+    $('notif-row').onclick = () => { if (!$('alerts-button').hidden) $('alerts-button').click(); };
     async function loadAlerts() {
       if ((await db.rpc('push_ready')).error) return; // alerts.sql not run yet
       $('alerts').hidden = false;
@@ -4075,6 +4085,7 @@
       if ($('su-code').value) checkCode(); else $('su-code-ok').textContent = suT('codehint');
       if (signedInAs) $('signed-in').textContent = suT('signedin', { e: signedInAs });
       drawSegs.forEach(draw => draw());
+      if (!$('notif-row').hidden) $('sv-notif').textContent = suT($('alerts-button').dataset.on ? 'non' : 'noff');
     });
     $('type').onchange = typeChanged;
     $('su-sole').onchange = typeChanged;

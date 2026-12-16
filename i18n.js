@@ -2,7 +2,7 @@
 // The translations were written by Claude, not by native speakers. Have a native speaker check them before
 // real people rely on them. English is always the fallback for anything not translated yet.
 (function () {
-  var LANGS = [['en', 'English', 'en-GB'], ['fr', 'Français', 'fr'], ['ro', 'Română', 'ro'], ['pl', 'Polski', 'pl'], ['bg', 'Български', 'bg'], ['lt', 'Lietuvių', 'lt'], ['pt', 'Português', 'pt-PT']];
+  var LANGS = [['en', 'English', 'en-GB'], ['fr', 'Français', 'fr'], ['es', 'Español', 'es'], ['ro', 'Română', 'ro'], ['pl', 'Polski', 'pl'], ['bg', 'Български', 'bg'], ['lt', 'Lietuvių', 'lt'], ['pt', 'Português', 'pt-PT']];
   var T = {
  "en": {
   "f_slogan": "Finding work shouldn't be harder than doing the work.",
@@ -85,7 +85,11 @@
   "newpw": "New password",
   "savepw": "Save password",
   "logout": "Log out",
-  "signedin": "Signed in as {e}"
+  "signedin": "Signed in as {e}",
+  "notif": "Phone notifications",
+  "non": "On",
+  "noff": "Off",
+  "auto_short": "Auto"
  },
  "fr": {
   "f_slogan": "Trouver du travail ne devrait pas être plus difficile que de travailler.",
@@ -168,7 +172,98 @@
   "newpw": "Nouveau mot de passe",
   "savepw": "Enregistrer le mot de passe",
   "logout": "Se déconnecter",
-  "signedin": "Connecté en tant que {e}"
+  "signedin": "Connecté en tant que {e}",
+  "notif": "Notifications sur le téléphone",
+  "non": "Activées",
+  "noff": "Désactivées",
+  "auto_short": "Auto"
+ },
+ "es": {
+  "f_slogan": "Encontrar trabajo no debería ser más difícil que trabajar.",
+  "f_sub": "Reserva turnos en la construcción con unos toques.",
+  "f_how": "CÓMO FUNCIONA",
+  "f_s1": "Crea tu perfil",
+  "f_s1s": "2 minutos",
+  "f_s2": "Toca un turno para reservarlo",
+  "f_s2s": "Sin esperar respuesta",
+  "f_s3": "Preséntate y cobra",
+  "f_work": "Busco trabajo",
+  "f_agency": "Soy una agencia",
+  "f_login": "Ya tengo una cuenta · Iniciar sesión",
+  "f_foot": "Seguimos construyendo. Esta es una versión de prueba.",
+  "privacy": "Privacidad",
+  "terms": "Condiciones",
+  "lang": "Idioma",
+  "langnote": "Algunas pantallas siguen en inglés.",
+  "back": "Atrás",
+  "login": "Iniciar sesión",
+  "create": "Crear cuenta",
+  "agsign": "Registro de agencia",
+  "jointeam": "Unirte a un equipo",
+  "joinx": "Unirte a {n}",
+  "yourname": "Tu nombre completo",
+  "iam": "Soy",
+  "opt_worker": "Un trabajador",
+  "opt_agency": "Una agencia (nueva)",
+  "opt_team": "Me uno al equipo de mi agencia",
+  "invite": "Te han invitado a unirte al equipo de esta agencia. Únete solo si trabajas allí.",
+  "dob": "Fecha de nacimiento",
+  "dobhint": "Debes tener 18 años o más. Las agencias con las que reservas ven tu edad, no tu fecha de nacimiento.",
+  "day": "Día",
+  "month": "Mes",
+  "year": "Año",
+  "v_dob1": "Añade tu fecha de nacimiento.",
+  "v_dob2": "Revisa tu fecha de nacimiento.",
+  "v_dob3": "Debes tener 18 años o más para usar SiteUnion.",
+  "coname": "Nombre de la agencia o empresa",
+  "cn": "Número de Companies House",
+  "cnhint": "8 caracteres. Se consulta gratis, así podemos comprobar que es real.",
+  "sole": "Soy autónomo y no tengo número de empresa",
+  "about": "Cuéntanos sobre tu negocio",
+  "phone": "Número de teléfono",
+  "web": "Sitio web (si tienes)",
+  "checknote": "Revisamos cada agencia antes de que pueda publicar turnos o ver trabajadores. Normalmente el mismo día.",
+  "teamcode": "Código de equipo",
+  "codehint": "Tu jefe lo encuentra en Cuenta, en Tu equipo.",
+  "codebad": "Ese código no funciona. Revísalo o pide uno nuevo.",
+  "email": "Correo electrónico",
+  "password": "Contraseña",
+  "send_app": "Enviar solicitud",
+  "join_btn": "Unirme al equipo",
+  "newhere": "¿Eres nuevo? Crea una cuenta",
+  "haveacc": "¿Ya tienes una cuenta? Inicia sesión",
+  "forgot": "¿Olvidaste la contraseña?",
+  "v_co": "Escribe el nombre de la agencia o empresa.",
+  "v_ph": "Escribe un número de teléfono.",
+  "v_cn": "Escribe el número de Companies House de 8 caracteres, o marca autónomo.",
+  "v_ab": "Cuéntanos un poco sobre el negocio.",
+  "v_code": "Escribe primero un código de equipo válido.",
+  "checkmail": "Revisa tu correo y toca el enlace para confirmar tu cuenta.",
+  "noconn": "No se pudo conectar. Revisa tu internet e inténtalo de nuevo.",
+  "set_title": "Ajustes",
+  "done": "Listo",
+  "dark": "Modo oscuro",
+  "t_auto": "Igual que mi teléfono",
+  "t_light": "Claro",
+  "t_dark": "Oscuro",
+  "textsize": "Tamaño del texto",
+  "normal": "Normal",
+  "large": "Grande",
+  "anim": "Animación de apertura",
+  "on": "Activada",
+  "off": "Desactivada",
+  "kept": "Guardado en este teléfono u ordenador.",
+  "alerts": "Alertas en el teléfono",
+  "account": "Cuenta",
+  "chpw": "Cambiar contraseña",
+  "newpw": "Nueva contraseña",
+  "savepw": "Guardar contraseña",
+  "logout": "Cerrar sesión",
+  "signedin": "Sesión iniciada como {e}",
+  "notif": "Notificaciones en el teléfono",
+  "non": "Activadas",
+  "noff": "Desactivadas",
+  "auto_short": "Auto"
  },
  "ro": {
   "f_slogan": "Găsirea unui loc de muncă nu ar trebui să fie mai grea decât munca în sine.",
@@ -251,7 +346,11 @@
   "newpw": "Parolă nouă",
   "savepw": "Salvează parola",
   "logout": "Deconectare",
-  "signedin": "Conectat ca {e}"
+  "signedin": "Conectat ca {e}",
+  "notif": "Notificări pe telefon",
+  "non": "Activate",
+  "noff": "Dezactivate",
+  "auto_short": "Auto"
  },
  "pl": {
   "f_slogan": "Szukanie pracy nie powinno być trudniejsze niż sama praca.",
@@ -334,7 +433,11 @@
   "newpw": "Nowe hasło",
   "savepw": "Zapisz hasło",
   "logout": "Wyloguj się",
-  "signedin": "Zalogowano jako {e}"
+  "signedin": "Zalogowano jako {e}",
+  "notif": "Powiadomienia na telefonie",
+  "non": "Włączone",
+  "noff": "Wyłączone",
+  "auto_short": "Auto"
  },
  "bg": {
   "f_slogan": "Намирането на работа не бива да е по-трудно от самата работа.",
@@ -417,7 +520,11 @@
   "newpw": "Нова парола",
   "savepw": "Запази паролата",
   "logout": "Изход",
-  "signedin": "Влязъл като {e}"
+  "signedin": "Влязъл като {e}",
+  "notif": "Известия на телефона",
+  "non": "Включени",
+  "noff": "Изключени",
+  "auto_short": "Авто"
  },
  "lt": {
   "f_slogan": "Darbo paieška neturėtų būti sunkesnė nei pats darbas.",
@@ -500,7 +607,11 @@
   "newpw": "Naujas slaptažodis",
   "savepw": "Išsaugoti slaptažodį",
   "logout": "Atsijungti",
-  "signedin": "Prisijungta kaip {e}"
+  "signedin": "Prisijungta kaip {e}",
+  "notif": "Pranešimai telefone",
+  "non": "Įjungti",
+  "noff": "Išjungti",
+  "auto_short": "Auto"
  },
  "pt": {
   "f_slogan": "Encontrar trabalho não devia ser mais difícil do que trabalhar.",
@@ -583,7 +694,11 @@
   "newpw": "Nova palavra-passe",
   "savepw": "Guardar palavra-passe",
   "logout": "Terminar sessão",
-  "signedin": "Sessão iniciada como {e}"
+  "signedin": "Sessão iniciada como {e}",
+  "notif": "Notificações no telemóvel",
+  "non": "Ligadas",
+  "noff": "Desligadas",
+  "auto_short": "Auto"
  }
 };
   function code() {
