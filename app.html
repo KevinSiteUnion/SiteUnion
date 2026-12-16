@@ -72,7 +72,7 @@
     :root[data-size=large] .welcome { flex-wrap: wrap; }
     :root[data-size=large] .welcome > svg { display: none; }
     :root[data-size=large] .welcome .who { flex: 1 0 100%; }
-    :root[data-size=large] .score { flex: 1 0 100%; border-left: 0; padding-left: 0; border-top: 1.5px solid var(--tint-line); padding-top: 10px; white-space: normal; }
+    :root[data-size=large] .score { max-width: none; flex: 1 0 100%; border-left: 0; padding-left: 0; border-top: 1.5px solid var(--tint-line); padding-top: 10px; white-space: normal; }
     * { box-sizing: border-box; margin: 0; }
     [hidden] { display: none !important; }
     body { font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
@@ -109,7 +109,10 @@
     .welcome { display: flex; align-items: center; gap: 14px; background: var(--tint); border-radius: 20px; padding: 16px 18px; margin-bottom: 16px; }
     .welcome > svg { width: 40px; height: 40px; fill: #38bdf0; stroke: none; }
     .welcome .who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-    .welcome strong { display: block; font-size: 1.35rem; line-height: 1.2; }
+    .welcome strong { display: block; font-size: clamp(1.05rem, 5.6vw, 1.35rem); line-height: 1.2; }
+    .welcome .score { flex: none; max-width: 38%; }
+    @media (max-width: 350px) { .welcome { gap: 10px; padding: 14px; } .welcome > svg { display: none; } .welcome .who { overflow-wrap: break-word; } .welcome .score { padding-left: 10px; } }
+    .authlinks { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-bottom: 8px; }
     .score { border-left: 1.5px solid var(--tint-line); padding-left: 16px; font-size: .85rem; white-space: nowrap; }
     #details { margin-bottom: 14px; }
     .search { display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 18px; background: var(--surface); color: var(--muted2); margin-bottom: 12px; }
@@ -131,7 +134,8 @@
     .agency { text-align: center; font-size: .75rem; font-weight: 600; }
     .agency span { display: grid; place-items: center; width: 56px; height: 56px; margin: 4px auto 6px; border-radius: 16px; background: var(--tint); color: var(--tint-text); font-size: 1.25rem; font-weight: 800; }
     article h3 { font-size: 1.2rem; }
-    .top { display: flex; justify-content: space-between; align-items: start; gap: 8px; margin-bottom: 4px; }
+    .top { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 4px; }
+    .top h3 { overflow-wrap: break-word; min-width: 0; }
     .spots { white-space: nowrap; background: var(--ok-bg); color: var(--ok-text); border-radius: 999px; padding: 5px 10px; font-size: .75rem; }
     .line { display: flex; gap: 8px; align-items: start; font-size: .9rem; margin-top: 3px; }
     .line .i { color: var(--link2); width: 17px; height: 17px; margin-top: 2px; }
@@ -553,8 +557,10 @@
         <label>Password <input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
         <button id="submit">Log in</button>
       </form>
-      <button id="switch" class="link" type="button">New here? Create an account</button>
-      <button id="forgot" class="link" type="button" style="float:right">Forgot password?</button>
+      <div class="authlinks">
+        <button id="switch" class="link" type="button">New here? Create an account</button>
+        <button id="forgot" class="link" type="button">Forgot password?</button>
+      </div>
     </section>
 
     <!-- Shown after tapping the link in a password email -->
@@ -1542,13 +1548,13 @@
       if (b.status === 'booked') {
         const mark = (result, done) => act('mark_attendance', { p_booking: b.id, p_result: result }, done);
         if (b.attendance) {
-          row.append(el('div', 'info', b.attendance === 'completed' ? 'Marked: completed ✓' : "Marked: didn't turn up"));
+          row.append(el('div', 'info', b.attendance === 'completed' ? 'Marked: completed ✓' : 'Marked: absent'));
           button('Undo', () => mark(null, 'Mark removed.'));
         } else {
           if (today() >= s.end_date) button('Mark completed', () => mark('completed', 'Marked as completed.'));
-          if (today() >= s.start_date) button("Didn't turn up", async () => {
-            if (await ask(`${b.full_name} didn't turn up?`, 'This lowers their score. Only mark it if they did not contact you.', 'Confirm', false))
-              mark('no_show', 'Marked as a no-show.');
+          if (today() >= s.start_date) button('Mark absent', async () => {
+            if (await ask(`Mark ${b.full_name} as absent?`, 'This lowers their Reliability Score by 15. Only do it if they did not turn up and did not contact you. They can dispute it.', 'Mark absent', false))
+              mark('no_show', 'Marked as absent.');
           });
           else row.append(el('div', 'how', 'You can mark attendance once the shift starts.'));
           button('Reject', async () => {
