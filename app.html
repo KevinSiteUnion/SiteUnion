@@ -434,6 +434,37 @@
     .linkrow { text-align: center; margin: 6px 0 14px; }
     .prow .lab { flex: none; white-space: nowrap; }
     @media (max-width: 350px) { .phero { gap: 10px; padding: 14px 12px; } .phero .av { width: 52px; height: 52px; font-size: 1.15rem; } .phero .nm b { font-size: 1.15rem; } }
+
+    /* ---- Shift screen, tap-to-open cards, attendance boxes ---- */
+    article.tap { cursor: pointer; }
+    article.tap:focus-visible { outline: 3px solid #06b0ea; outline-offset: 2px; }
+    article .action.two { gap: 10px; justify-content: stretch; }
+    article .action.two button { flex: 1; padding: 13px 10px; }
+    article .action button.ghost { background: var(--chip); color: var(--chip-text); }
+    button.danger { background: none; color: var(--bad-text); border: 2px solid var(--bad-text); border-radius: 14px; font-weight: 800; }
+    button.danger .i { width: 18px; height: 18px; vertical-align: -4px; margin-right: 6px; }
+    article .action button.danger { padding: 11px 18px; }
+    #popup-ok.danger-ok { background: #d62f2f; }
+    .shift-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .shift-head h2 { margin: 0; font-size: 1.7rem; }
+    .shift-head .spots { flex: none; }
+    .who { color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+    .sec { padding: 10px 0; border-bottom: 1px solid var(--line2); }
+    .sec .lab { font-size: .72rem; font-weight: 800; letter-spacing: .06em; color: var(--muted); }
+    .sec .val { font-size: 1.02rem; font-weight: 600; margin-top: 2px; white-space: pre-line; overflow-wrap: anywhere; }
+    #shift-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--surface); border-top: 1.5px solid var(--line2); padding: 10px 18px calc(env(safe-area-inset-bottom) + 12px); }
+    #shift-bar > button { max-width: 404px; margin: 0 auto; }
+    #shift-bar > button.danger { background: var(--surface); width: 100%; padding: 16px; font-size: 1.1rem; border-radius: 18px; }
+    #s-shift { padding-bottom: 90px; }
+    .abox { margin-top: 12px; border-radius: 16px; padding: 12px 14px; border: 1.5px solid #ecd9a8; background: var(--warn-bg); color: var(--warn-text); }
+    .abox b { display: block; font-size: .95rem; }
+    .abox p { font-size: .86rem; font-weight: 600; line-height: 1.4; margin: 3px 0 0; white-space: pre-line; }
+    .abox.blue { border-color: var(--tint-line); background: var(--tint); color: var(--tint-text); }
+    .abox.ok { border-color: #bfe6cf; background: var(--ok-bg); color: var(--ok-text); }
+    .abox .btns { display: flex; gap: 10px; margin-top: 10px; }
+    .abox .btns button { flex: 1; padding: 10px; font-size: .9rem; border-radius: 12px; }
+    .abox .btns .dark { background: var(--text); color: var(--bg); }
+    .abox .btns .ghost { background: var(--chip); color: var(--chip-text); }
   </style>
 </head>
 <body>
@@ -647,6 +678,12 @@
       </div>
 
       <!-- Worker screens, opened from Profile and My Shifts. Back goes to where you were. -->
+      <div id="s-shift" hidden>
+        <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Shift</h2></div>
+        <div id="shift-body"></div>
+        <div id="shift-bar" hidden></div>
+      </div>
+
       <div id="s-details" hidden>
         <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>My details</h2></div>
         <form id="profile">
@@ -887,11 +924,11 @@
       $('auth').hidden = !!session;
       $('account').hidden = !session || recovering;
       $('reset').hidden = !session || !recovering;
-      ['post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'wprof', 's-details', 's-rtw', 's-cards', 's-off',
+      ['post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'wprof', 's-shift', 's-details', 's-rtw', 's-cards', 's-off',
         'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'code-box'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
       ['team-list', 'history-list', 'wprof', 'off-card', 'rtw-body', 'doc-list', 'cal'].forEach(id => $(id).replaceChildren());
-      document.body.classList.remove('sub');
+      document.body.classList.remove('sub'); shownShift = null;
       myName = ''; wp = null; myRel = null; workerMode = false; scoreOpen = false; docs = []; docsReady = false; declared = null; photosReady = false;
       rtwViews = []; rtwKind = ''; rtwPending = null; rtwChange = false; rtwShown = null; rtwReady = false;
       offSet = new Set(); offIds = []; offSaved = ''; offReady = false; calMonth = null;
@@ -1051,7 +1088,18 @@
     };
 
     // ---- The Profile tab: everything in one clear picture ----
-    const SCORE_TEXT = 'Your Reliability Score starts at 100. A completed shift adds 5 (up to 100). Cancelling the day before or later takes off 10. Not turning up takes off 15. Approved emergencies and agency cancellations never count.';
+    const SCORE_LINES = ['Completed shift: +5 (up to 100)', 'Cancel the day before or later: −10', 'Not turning up: −15', 'Approved emergencies and agency cancellations never count.'];
+    function scoreNote() {
+      const note = el('div', 'pnote blue');
+      note.id = 'score-note-box';
+      note.append(el('b', '', 'It starts at 100.'), ...SCORE_LINES.flatMap(line => [el('br'), line]));
+      return note;
+    }
+    function toggleScore() {
+      scoreOpen = !scoreOpen;
+      drawWProf();
+      if (scoreOpen) $('score-note-box')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
     // One line in a list. With onclick it is a button.
     function stepRow(dot, title, sub, go, onclick) {
       const row = el(onclick ? 'button' : 'div', 'prow');
@@ -1072,7 +1120,8 @@
       const first = myName.split(' ')[0];
       const nVerified = docs.filter(d => d.status === 'verified').length;
       const nPending = docs.filter(d => d.status === 'pending').length;
-      const finished = !!wp && !!declared;
+      const rtwDone = !!declared && (!photosReady || !!declared.photo_path);
+      const finished = !!wp && rtwDone;
       const parts = [];
 
       const hero = el('div', 'phero');
@@ -1081,16 +1130,16 @@
       else who.append(el('b', '', `Welcome, ${first}`), el('small', '', "Let's get you ready for work"));
       hero.append(el('div', 'av', initials(myName)), who);
       if (finished) {
-        const score = actionButton('', 'sc', () => { scoreOpen = !scoreOpen; drawWProf(); });
+        const score = actionButton('', 'sc', toggleScore);
         score.append(el('b', '', myRel ? String(myRel.score) : '–'), el('small', '', 'Score'));
         score.setAttribute('aria-label', 'Reliability Score. Tap to see how it works.');
         hero.append(score);
       }
       parts.push(hero);
-      if (scoreOpen) parts.push(el('p', 'pnote blue', SCORE_TEXT));
 
       const cardsSub = nVerified ? `${nVerified} checked${nPending ? `, ${nPending} waiting` : ''}` : nPending ? `${nPending} waiting to be checked` : 'None added yet';
-      const rtwSub = !declared ? 'Not added yet' : declared.problem ? 'Needs a new photo' : declared.photo_path ? 'Photo added' : 'You said yes, no photo';
+      const checkedByAgency = rtw.some(c => c.checked_on);
+      const rtwSub = !declared ? 'Not added yet' : declared.problem ? 'Needs a new photo' : declared.photo_path ? (checkedByAgency ? 'Checked by an agency' : 'Photo added. Waiting for an agency') : 'Add a photo to book shifts';
       if (finished) {
         const list = el('div', 'pcard');
         const row = (picture, title, sub, value) => {
@@ -1109,14 +1158,15 @@
         const checklist = el('div', 'pcard');
         checklist.append(stepRow({ cls: 'ok', icon: 'check' }, 'My details'));
         if (docsReady) checklist.append(stepRow(nVerified ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '+' }, 'My cards', cardsSub, 'Open', () => go('s-cards')));
-        if (rtwReady) checklist.append(stepRow(declared && !declared.problem ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '!' }, 'Right to work', rtwSub, 'Open', () => go('s-rtw')));
+        if (rtwReady) checklist.append(stepRow(rtwDone && !declared.problem ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '!' }, 'Right to work', rtwSub, 'Open', () => go('s-rtw')));
         if (offReady) checklist.append(stepRow({ icon: 'cal' }, "Days I can't work", offSet.size ? `${plural(offSet.size, 'day')} added` : 'None added', 'Open', () => go('s-off')));
         parts.push(checklist);
-        parts.push(actionButton('How my score works', 'link', () => { scoreOpen = !scoreOpen; drawWProf(); }));
+        parts.push(actionButton(scoreOpen ? 'How my score works ▴' : 'How my score works ▾', 'link', toggleScore));
+        if (scoreOpen) parts.push(scoreNote());
       } else {
         const steps = el('div', 'pcard');
         steps.append(stepRow(wp ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '1' }, '1. My details', wp ? 'Done' : 'Where you live, your work, your pay', '', () => go('s-details')));
-        if (rtwReady) steps.append(stepRow(declared ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '2' }, '2. Right to work', declared ? 'Done' : 'Needed before your first day', '', () => go('s-rtw')));
+        if (rtwReady) steps.append(stepRow(rtwDone ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '2' }, '2. Right to work', rtwDone ? 'Photo added' : declared ? 'Add a photo to book shifts' : 'Needed before your first day', '', () => go('s-rtw')));
         if (docsReady) steps.append(stepRow(nVerified ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '3' }, '3. My cards', nVerified ? cardsSub : 'CSCS card, tickets', '', () => go('s-cards')));
         parts.push(steps);
         const next = !wp ? ['Next: add my details', 's-details'] : ['Next: add my right to work', 's-rtw'];
@@ -1140,7 +1190,8 @@
       isAgency = agency;
       const { data, error } = await db.from('shifts').select('*').order('start_date');
       if (error) return say("We couldn't load shifts. Has shifts.sql been run?");
-      shifts = data;
+      // A deleted shift stays in the database only for the workers who were booked on it
+      shifts = agency ? data.filter(x => !x.cancelled_at) : data;
       const result = agency ? await db.rpc('agency_bookings') : await db.from('bookings').select('*');
       bookings = result.data || [];
       if (result.error) say("We couldn't load bookings. Has booking.sql been run?");
@@ -1203,6 +1254,7 @@
       const { error } = await db.rpc(name, values);
       await loadShifts(isAgency);
       say(error ? error.message : done);
+      return !error;
     }
     // Within a day of the start, a cancellation counts as late
     function isLate(s) {
@@ -1214,6 +1266,7 @@
     // Opens the pop-up. Gives back null if the person goes back,
     // otherwise the typed reason (or true when no reason is needed).
     function ask(title, text, okLabel, needsReason, canBeEmergency, label = 'Reason') {
+      $('popup-ok').classList.remove('danger-ok');
       $('popup-label-text').textContent = label;
       $('popup-title').textContent = title;
       $('popup-text').textContent = text;
@@ -1238,16 +1291,115 @@
       return button;
     }
 
-    // One shift card, used on Home and My Shifts
+    // ---- Booking, cancelling and deleting: used by the card and by the shift screen ----
+    const needsPhoto = () => photosReady && !(declared && declared.photo_path);
+    async function bookShift(s, title) {
+      if (needsPhoto()) {
+        say('Add your right to work photo first. You do it once, in your Profile.');
+        openTab('settings'); go('s-rtw');
+        return false;
+      }
+      const clash = unavailable.some(u => u.from_date <= s.end_date && u.to_date >= s.start_date);
+      if (!await ask(title, 'The agency will see your name, email and profile.' +
+        (clash ? " Careful: you marked some of these dates as days you can't work." : '') +
+        (isLate(s) ? ' It starts very soon, so cancelling would count as late.' : ''), 'Book', false)) return false;
+      return act('join_shift', { p_shift: s.id }, 'Your place is reserved. See My Shifts.');
+    }
+    async function cancelBooking(s, booking) {
+      const late = isLate(s);
+      const reason = await ask('Cancel this booking?', late
+        ? 'This is late notice, so it will lower your score unless the agency accepts it as an emergency. Keep your reason short. No medical details needed.'
+        : 'The agency will see your reason. You have given enough notice, so your score stays the same.', 'Cancel booking', true, late);
+      if (!reason) return false;
+      const values = { p_booking: booking.id, p_reason: reason };
+      if (late && $('popup-kind').value) values.p_emergency = $('popup-kind').value;
+      return act('cancel_booking', values, 'Booking cancelled.');
+    }
+    async function deleteShift(s) {
+      const n = bookings.filter(b => b.shift_id === s.id && b.status === 'booked').length;
+      const what = `${s.role} in ${s.location}, ${niceDate(s.start_date)}.`;
+      const p = ask('Delete this shift?', n
+        ? `${what} ${plural(n, 'worker')} ${n === 1 ? 'is' : 'are'} booked. Their places will be cancelled and they will be told. It won't lower their score. This can't be undone.`
+        : `${what} Nobody has booked it. This can't be undone.`, 'Yes, delete the shift', false);
+      $('popup-ok').classList.add('danger-ok');
+      if (!await p) return false;
+      let { error } = await db.rpc('delete_shift', { p_shift: s.id });
+      // Before shifts_manage.sql has been run, fall back to the old way
+      if (error && error.code === 'PGRST202') error = (await db.from('shifts').delete().eq('id', s.id)).error;
+      await loadShifts(true);
+      say(error ? error.message : n ? `Shift deleted. ${plural(n, 'worker')} told.` : 'Shift deleted.');
+      return !error;
+    }
+    const trash = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>';
+    function deleteButton(s) {
+      const button = actionButton('Delete shift', 'danger', () => deleteShift(s));
+      button.insertAdjacentHTML('afterbegin', `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${trash}</svg>`);
+      return button;
+    }
+    // Quick book, or the Book button on the shift screen: the same rules
+    function bookLabel(s, booking) {
+      const left = Math.max(s.places - (s.booked || 0), 0);
+      const state = booking && booking.status;
+      return state === 'booked' ? 'Booked ✓' : state === 'rejected' ? 'Not available' : left ? null : 'Full';
+    }
+
+    // ---- The shift on its own screen: every detail, no extra tap ----
+    let shownShift = null;
+    function openShift(s, mine) { shownShift = { id: s.id, mine }; drawShift(); go('s-shift'); }
+    function drawShift() {
+      const s = shifts.find(x => x.id === shownShift.id);
+      if (!s) { shownShift = null; return goBack(); }
+      const booking = !isAgency && bookings.find(b => b.shift_id === s.id);
+      const left = Math.max(s.places - (s.booked || 0), 0);
+      const parts = [];
+      const head = el('div', 'shift-head');
+      const pill = el('div', 'spots', s.cancelled_at ? 'Cancelled' : s.visibility === 'direct' ? 'Direct offer' : left ? `${plural(left, 'spot')} left` : 'Full');
+      head.append(el('h2', '', s.role), pill);
+      parts.push(head, el('div', 'who', s.agency_name));
+      const sec = (label, text) => { if (!text || !String(text).trim()) return; const box = el('div', 'sec'); box.append(el('div', 'lab', label), el('div', 'val', String(text).trim())); parts.push(box); };
+      const when = s.start_date === s.end_date ? niceDate(s.start_date) : `${niceDate(s.start_date)} to ${niceDate(s.end_date)}`;
+      sec('PAY', `£${Number(s.pay_rate).toFixed(2)} an hour · paid ${s.pay_frequency.toLowerCase()}`);
+      sec('WHERE', s.location);
+      sec('WHEN', `${when} (${length(s)})\n${s.hours}`);
+      sec('CLIENT', `${s.client_name} · ${s.job_type}`);
+      sec('WORK', s.duties);
+      sec('SAFETY', s.safety_risks);
+      sec('EXPENSES', s.expenses);
+      sec('YOU NEED', s.requirements.split(',').map(t => t.trim()).filter(Boolean).join(', '));
+      if (isAgency) sec('BOOKED', `${s.booked || 0} of ${s.places} places`);
+      $('shift-body').replaceChildren(...parts);
+
+      const bar = [];
+      if (isAgency) bar.push(deleteButton(s));
+      else if (shownShift.mine) {
+        if (booking && booking.status === 'booked' && !booking.attendance && s.end_date >= today())
+          bar.push(bigButton('Cancel booking', '', 'ghost', async () => { if (await cancelBooking(s, booking)) goBack(); }));
+      } else {
+        const label = bookLabel(s, booking);
+        const button = bigButton(label || 'Book this shift', '', '', async () => { if (await bookShift(s, 'Book this shift?')) goBack(); });
+        button.disabled = !!label;
+        bar.push(button);
+      }
+      $('shift-bar').replaceChildren(...bar);
+      $('shift-bar').hidden = !bar.length;
+    }
+
+    // One shift card, used on Home and My Shifts. Tap it anywhere to open the shift.
     function shiftCard(s, mine) {
       const booking = !isAgency && bookings.find(b => b.shift_id === s.id);
-      const card = el('article');
+      const card = el('article', 'tap');
+      card.tabIndex = 0;
+      card.setAttribute('aria-label', `${s.role} in ${s.location}. Open the shift.`);
+      card.onclick = event => { if (!event.target.closest('button, a, select, input, textarea, label')) openShift(s, mine); };
+      card.onkeydown = event => { if (event.key === 'Enter' && event.target === card) openShift(s, mine); };
       const agency = el('div', 'agency');
       agency.append(el('span', '', s.agency_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()), s.agency_name);
 
       const left = Math.max(s.places - (s.booked || 0), 0);
       const top = el('div', 'top');
-      top.append(el('h3', '', s.role), el('div', 'spots', s.visibility === 'direct' ? 'Direct offer' : left ? `${left} spot${left > 1 ? 's' : ''} left` : 'Full'));
+      const finished = s.end_date < today();
+      const status = !mine ? null : s.cancelled_at ? 'Cancelled' : booking && booking.status !== 'booked' ? null : finished ? 'Finished' : null;
+      top.append(el('h3', '', s.role), el('div', 'spots', status || (s.visibility === 'direct' ? 'Direct offer' : left ? `${left} spot${left > 1 ? 's' : ''} left` : 'Full')));
       const day = new Date(s.start_date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
       const info = el('div');
       info.append(top, line(pound, `£${Number(s.pay_rate).toFixed(2)}/hr`), line('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>', s.location),
@@ -1255,86 +1407,82 @@
 
       const tags = el('div', 'tags wide');
       tags.append(...s.requirements.split(',').filter(t => t.trim()).map(t => el('span', '', t.trim())));
-      const more = el('details', 'wide');
-      more.append(el('summary', '', 'Shift details'), [
-        `Client: ${s.client_name}`, `${s.job_type}, paid ${s.pay_frequency.toLowerCase()}`,
-        `Ends: ${niceDate(s.end_date)}`, `Work: ${s.duties}`, `Safety: ${s.safety_risks}`, `Expenses: ${s.expenses}`
-      ].join('\n'));
-      card.append(agency, info, tags, more);
+      card.append(agency, info, tags);
 
       const action = el('div', 'action wide');
       if (isAgency) {
         bookings.filter(b => b.shift_id === s.id).forEach(b => card.append(personRow(s, b)));
-        action.append(actionButton('Delete shift', 'link', async () => {
-          if (!await ask('Delete this shift?', 'This cannot be undone.', 'Delete', false)) return;
-          const { error } = await db.from('shifts').delete().eq('id', s.id);
-          if (error) return say("A shift with booking records can't be deleted.");
-          await loadShifts(true);
-        }));
+        action.append(deleteButton(s));
       } else if (mine) {
-        const note = text => card.append(el('div', 'info wide', text));
-        const finished = s.end_date < today();
+        let shownMessage = false;
         if (booking.status !== 'booked') {
-          note(`${booking.status === 'rejected' ? 'Removed by the agency' : 'You cancelled'}: ${booking.reason}`);
+          card.append(abox(s.cancelled_at ? 'blue' : 'warn', s.cancelled_at ? 'Cancelled by the agency' : booking.status === 'rejected' ? 'Removed by the agency' : 'You cancelled',
+            s.cancelled_at ? `${s.agency_name} deleted this shift. It doesn't affect your score.` : booking.reason));
         } else if (booking.attendance === 'completed') {
-          note('Completed ✓ This counts towards your score.');
-        } else if (booking.attendance === 'no_show') {
-          note("The agency marked that you didn't turn up.");
-        } else if (finished) {
-          note('Finished. Waiting for the agency to mark attendance.');
-        } else {
+          card.append(abox('ok', 'Attendance: completed ✓', 'This counts towards your Reliability Score.'));
+        } else if (finished && booking.attendance !== 'no_show') {
+          card.append(abox('blue', 'Attendance: waiting', `${s.agency_name} hasn't marked attendance yet.`));
+        } else if (!finished) {
           const state = rtwState(rtw.find(c => c.agency_id === s.agency_id));
-          note(state === 'ok'
-            ? `Place reserved. ${s.agency_name} has checked your right to work.`
-            : `Place reserved. Before your first day, ${s.agency_name} must check your right to work and ID. They can see your email.`);
-          action.append(actionButton('Cancel booking', 'link', async () => {
-            const late = isLate(s);
-            const reason = await ask('Cancel this booking?', late
-              ? 'This is late notice, so it will lower your score unless the agency accepts it as an emergency. Keep your reason short. No medical details needed.'
-              : 'The agency will see your reason. You have given enough notice, so your score stays the same.', 'Cancel booking', true, late);
-            if (!reason) return;
-            const values = { p_booking: booking.id, p_reason: reason };
-            if (late && $('popup-kind').value) values.p_emergency = $('popup-kind').value;
-            act('cancel_booking', values, 'Booking cancelled.');
-          }));
+          card.append(abox('blue', 'Place reserved', state === 'ok'
+            ? `${s.agency_name} has checked your right to work.`
+            : `Before your first day, ${s.agency_name} must check your right to work and ID. They can see your email.`));
+          action.append(actionButton('Cancel booking', 'link', () => cancelBooking(s, booking)));
         }
-        if (messagesReady && (booking.status === 'booked' || chatForBooking(booking.id)))
+        const mineRecords = records.filter(r => r.booking_id === booking.id && r.kind !== 'completed');
+        mineRecords.forEach(r => card.append(myRecord(r, s)));
+        if (booking.attendance === 'no_show' && !mineRecords.some(r => r.kind === 'no_show'))
+          card.append(abox('warn', 'Attendance: absent', `${s.agency_name} recorded you as absent on ${niceDate(s.start_date)}. This counts towards your Reliability Score.`));
+        shownMessage = mineRecords.some(r => r.kind === 'no_show' && !r.dispute && messagesReady);
+        if (messagesReady && !shownMessage && (booking.status === 'booked' || chatForBooking(booking.id)))
           action.append(actionButton(booking.status !== 'booked' ? 'View messages' : unreadFor(booking.id) ? `Message (${unreadFor(booking.id)})` : 'Message',
             'link', () => openChat(s.agency_id)));
-        records.filter(r => r.booking_id === booking.id && r.kind !== 'completed').forEach(r => card.append(myRecord(r)));
       } else {
-        const state = booking && booking.status;
-        const label = state === 'booked' ? 'Booked ✓' : state === 'rejected' ? 'Not available' : left ? 'Join Shift' : 'Full';
-        const button = actionButton(label, '', async () => {
-          const clash = unavailable.some(u => u.from_date <= s.end_date && u.to_date >= s.start_date);
-          if (await ask('Join this shift?', 'The agency will see your name, email and profile.' +
-            (clash ? " Careful: you marked some of these dates as days you can't work." : '') +
-            (isLate(s) ? ' It starts very soon, so cancelling would count as late.' : ''), 'Join Shift', false))
-            act('join_shift', { p_shift: s.id }, 'Your place is reserved. See My Shifts.');
-        });
-        button.disabled = label !== 'Join Shift';
-        action.append(button);
+        const label = bookLabel(s, booking);
+        const button = actionButton(label || 'Quick book', '', () => bookShift(s, 'Quick book this shift?'));
+        button.disabled = !!label;
+        const more = actionButton('See details ›', 'ghost', () => openShift(s, mine));
+        action.classList.add('two');
+        action.append(button, more);
       }
       card.append(action);
       return card;
     }
 
+    // A calm box for attendance and cancellations, with the actions inside it
+    function abox(kind, title, text, ...buttons) {
+      const box = el('div', `abox wide ${kind === 'warn' ? '' : kind}`.trim());
+      box.append(el('b', '', title));
+      if (text) box.append(el('p', '', text));
+      if (buttons.length) { const row = el('div', 'btns'); row.append(...buttons); box.append(row); }
+      return box;
+    }
+
     const describe = r => r.kind === 'completed' ? 'Completed shift'
-      : r.kind === 'no_show' ? "Didn't turn up"
+      : r.kind === 'no_show' ? 'Absent'
       : r.emergency === 'pending' ? 'Late cancellation, emergency waiting for a decision (not counted)'
       : r.emergency === 'approved' ? 'Emergency approved (not counted)'
       : r.emergency === 'declined' ? 'Late cancellation, emergency not accepted'
       : 'Late cancellation';
 
-    // One line of a worker's own history, with a way to say it's wrong
-    function myRecord(r) {
-      const box = el('div', 'record wide', `${niceDate(new Date(r.created_at).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }))}: ${describe(r)}`);
-      if (r.dispute) box.append(el('div', '', `You disputed this: ${r.dispute}. It still counts unless it is removed.`));
-      else if (r.emergency !== 'approved' && r.emergency !== 'pending') box.append(actionButton('This is wrong', 'link', async () => {
-        const text = await ask('Dispute this record?', 'Say what is wrong. The agency will see it.', 'Send', true);
-        if (text) act('dispute_record', { p_record: r.id, p_text: text }, 'Sent to the agency.');
-      }));
-      return box;
+    // One line of a worker's own history, with a way to dispute it
+    function myRecord(r, s) {
+      if (r.dispute) return abox('blue', 'Dispute sent', `Waiting for ${s.agency_name} to review it. The record still counts until they change it.\nYou wrote: ${r.dispute}`);
+      let kind = 'warn', title, text;
+      if (r.kind === 'no_show') { title = 'Attendance: absent'; text = `${s.agency_name} recorded you as absent on ${niceDate(s.start_date)}. This counts towards your Reliability Score.`; }
+      else if (r.emergency === 'pending') { kind = 'blue'; title = 'Emergency waiting for a decision'; text = "It isn't counted while the agency decides."; }
+      else if (r.emergency === 'approved') { kind = 'ok'; title = 'Emergency approved'; text = "This doesn't count against you."; }
+      else if (r.emergency === 'declined') { title = 'Emergency not accepted'; text = 'It counts as a late cancellation.'; }
+      else { title = 'Late cancellation'; text = 'You cancelled with less than a day of notice. This counts towards your Reliability Score.'; }
+      const buttons = [];
+      if (r.emergency !== 'approved' && r.emergency !== 'pending') {
+        buttons.push(actionButton('Dispute', 'dark', async () => {
+          const text = await ask('Dispute this record?', 'Say what is wrong. The agency will see it.', 'Send', true);
+          if (text) act('dispute_record', { p_record: r.id, p_text: text }, 'Sent to the agency.');
+        }));
+        if (r.kind === 'no_show' && messagesReady) buttons.push(actionButton('Message', 'ghost', () => openChat(s.agency_id)));
+      }
+      return abox(kind, title, text, ...buttons);
     }
 
     // What an agency sees for one person on one shift
@@ -1414,7 +1562,7 @@
       const has = (text, part) => text.toLowerCase().includes(part.trim().toLowerCase());
       // Workers don't see finished shifts on Home
       const matches = shifts.filter(s => isAgency || (
-        s.end_date >= today() &&
+        s.end_date >= today() && !s.cancelled_at &&
         Number(s.pay_rate) >= Number($('min-pay').value) &&
         has(s.location, $('place').value) &&
         s.start_date >= $('from').value &&
@@ -1423,6 +1571,7 @@
       fill('list', matches.map(s => shiftCard(s)), 'No shifts to show yet.');
       if (!isAgency) fill('my-list', shifts.filter(s => bookings.some(b => b.shift_id === s.id)).map(s => shiftCard(s, true)),
         'Shifts you join will show here.');
+      if (shownShift && !$('s-shift').hidden) drawShift();
     }
 
     const filters = ['search', 'min-pay', 'place', 'from', 'role-filter'];
@@ -1612,7 +1761,7 @@
       declared = mine.data?.[0] || null;
       if (declared && !rtwKind) rtwKind = declared.proof;
       rtw = checks.data || [];
-      rtwMissing = rtwReady && !declared;
+      rtwMissing = rtwReady && (!declared || (photosReady && !declared.photo_path));
       drawRtwScreen();
       drawWProf();
     }
@@ -1637,6 +1786,7 @@
         const card = el('div', 'pbox');
         card.append(el('h3', '', 'Right to work'), el('span', 'state ok', 'Photo added ✓'),
           el('div', 'how', `${rtwTitle(declared.proof)}, added ${shortDate(declared.photo_at.slice(0, 10))}`));
+        const checked = rtw.some(c => c.checked_on);
         const photo = el('div', 'rphoto');
         if (rtwShown) { const img = el('img'); img.src = rtwShown; img.alt = 'Your right to work photo'; photo.append(img); }
         else {
@@ -1645,7 +1795,9 @@
           inner.append(icon(RTW.find(k => k.key === declared.proof)?.picture || 'file'), actionButton('Show my photo', '', showOwnRtw));
           photo.append(inner);
         }
-        card.append(photo,
+        card.append(photo, checked
+          ? el('p', 'pnote blue', 'An agency has checked your right to work ✓')
+          : el('p', 'pnote', "Waiting for an agency. They check it before your first day. You don't need to do anything."),
           bigButton('Take a new photo', 'camera', '', () => { rtwChange = true; rtwPending = null; drawRtwScreen(); }),
           bigButton('Delete my photo', '', 'ghost', deleteRtwPhoto));
         parts.push(card);
@@ -1657,10 +1809,8 @@
         return $('rtw-body').replaceChildren(...parts);
       }
 
-      if (declared && !hasPhoto && !rtwPending) {
-        parts.push(el('span', 'state ok', 'You said you have the right to work ✓'),
-          el('p', 'pnote blue', photosReady ? "Add a photo so agencies don't have to ask you again." : 'Agencies you book with will ask to see your documents.'));
-      }
+      if (photosReady && !hasPhoto && !rtwPending) parts.push(el('p', 'pnote', 'A photo is needed before you can book a shift. You only do this once.'));
+      else if (declared && !photosReady) parts.push(el('span', 'state ok', 'You said you have the right to work ✓'));
       parts.push(el('p', 'prompt', 'What can you show?'));
       for (const k of RTW) {
         const tile = el('button', k.key === rtwKind ? 'tile sel' : 'tile');
@@ -1671,6 +1821,8 @@
         tile.onclick = () => { rtwKind = k.key; drawRtwScreen(); };
         parts.push(tile);
       }
+      if (photosReady && rtwKind === 'Home Office share code' && !rtwPending)
+        parts.push(el('p', 'pnote blue', 'Share code: take a photo or screenshot of the code. The agency checks it on the Home Office website.'));
       if (rtwPending) {
         const photo = el('div', 'rphoto');
         const img = el('img');
@@ -1683,7 +1835,6 @@
           if (!rtwKind) return say('Tap what you can show first.');
           $('rtw-file').click();
         }));
-        if (!declared) parts.push(el('div', 'linkrow')), parts[parts.length - 1].append(actionButton("I'd rather not add a photo", 'link', () => declareOnly()));
       } else {
         parts.push(bigButton('I have the right to work in the UK', 'check', '', () => declareOnly()));
       }
@@ -1759,7 +1910,7 @@
       const panel = el('div', state === 'ok' ? 'rtw' : 'rtw rtw-due');
       panel.append(rtwBadge(state));
       if (check.checked_on) panel.append(el('div', 'how', `${check.method}, ${shortDate(check.checked_on)}${check.recheck_on ? `. Check again by ${shortDate(check.recheck_on)}` : ''}`));
-      else if (check.proof) panel.append(el('div', 'how', `They plan to show: ${check.proof}${check.has_photo ? ' (photo added)' : ''}`));
+      else if (check.proof) panel.append(el('div', 'how', `Shows: ${check.proof}${check.has_photo ? ' (photo added)' : ''}`));
       panel.append(actionButton(state === 'ok' ? 'See the check' : 'Check right to work', 'link', () => {
         const s = shifts.find(x => x.id === b.shift_id);
         if (s) openProfile(s, b);
@@ -1964,7 +2115,7 @@
       return [
         waiting && { count: waiting, text: `${waiting} card${s(waiting)} waiting to be checked`, tab: 'settings', target: '#checks' },
         rtwDue && { count: rtwDue, text: `${rtwDue} worker${s(rtwDue)} need${rtwDue === 1 ? 's' : ''} a right to work check`, tab: 'shifts', target: '.rtw-due' },
-        rtwMissing && { count: 1, text: 'Confirm your right to work to join shifts', tab: 'settings', target: '#wprof', open: 's-rtw' },
+        rtwMissing && { count: 1, text: photosReady ? 'Add your right to work photo to book shifts' : 'Confirm your right to work to join shifts', tab: 'settings', target: '#wprof', open: 's-rtw' },
         offersOpen() && { count: offersOpen(), text: `${offersOpen()} job offer${offersOpen() === 1 ? '' : 's'} waiting for your answer`, tab: 'mine', target: '#offers' },
         unread && { count: unread, text: `${unread} new message${s(unread)}`, tab: 'messages', target: '#threads' }
       ].filter(Boolean);
@@ -2061,9 +2212,9 @@
     const icons = { people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.7 3.5 2.7 3.5 6"/>', home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' };
     let screens = [];
     // Screens that aren't in the bottom menu: Settings, a conversation, a worker's profile
-    const extras = ['prefs', 'thread', 'wprofile', 's-details', 's-rtw', 's-cards', 's-off'];
+    const extras = ['prefs', 'thread', 'wprofile', 's-shift', 's-details', 's-rtw', 's-cards', 's-off'];
     // Full screens with their own back arrow: no logo bar, no bottom menu
-    const subs = ['wprofile', 's-details', 's-rtw', 's-cards', 's-off'];
+    const subs = ['wprofile', 's-shift', 's-details', 's-rtw', 's-cards', 's-off'];
     const visibleScreen = () => [...screens.map(([screen]) => screen), ...extras].find(id => !$(id).hidden);
     // Opens a screen and remembers where you were, so Back returns there
     function go(name) {
@@ -2925,7 +3076,7 @@
         }));
       } else {
         const advice = check.proof === 'Home Office share code'
-          ? `Check the code on the GOV.UK right to work service, with ${first}'s date of birth. Then tap below.`
+          ? `Check the code on the Home Office website (GOV.UK) with ${first}'s date of birth. Then tap below.`
           : `Check the photo matches ${first} and the document is in date. A photo on its own is not a legal check: see the original with them, or use an approved online check. Then tap below.`;
         box.append(el('p', 'pnote', advice));
         const method = el('select');
@@ -2971,8 +3122,6 @@
       head.append(el('span', 'avatar', initials(v.name)), names);
       const parts = [head];
       const card = (title, ...children) => { const c = el('div', 'pro-card'); c.append(el('h3', '', title), ...children); parts.push(c); return c; };
-      // Right to work comes first: it is the thing the agency has to do
-      if (v.check) rtwCard(card, v);
 
       if (v.score) {
         const flagged = v.score.flagged ? [el('div', 'record', 'Several emergency cancellations in the last 90 days.')] : [];
@@ -2993,6 +3142,8 @@
         cards.append(tags);
       } else cards.append(el('div', 'how', 'No verified cards yet'));
       if (v.missing.length) cards.append(el('div', 'record', `Missing required card: ${v.missing.join(', ')}`));
+
+      if (v.check) rtwCard(card, v);
 
       if (v.daysOff.length) card(v.daysOffTitle, ...v.daysOff.map(c => el('div', 'record', c.text)));
 
