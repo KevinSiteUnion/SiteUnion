@@ -39,6 +39,8 @@
           root.classList.add('returning');
           if (window.suPref('su-intro', 'on') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('intro-now');
         }
+        // Logged out, with nothing else asked for: the front page comes first, not a log-in form
+        else if (!saved && !location.hash && !/[?&](join|team|login)=/.test(location.search)) location.replace('index.html');
       } catch (e) {}
       if (phone.addEventListener) phone.addEventListener('change', window.applyLook);
     })();
@@ -511,6 +513,28 @@
     .savebox summary { font-weight: 800; cursor: pointer; }
     .savebox .how { margin: 8px 0; }
 
+    /* ---- Agency checks and team code ---- */
+    label.inline { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    label.inline input { display: inline-block; width: auto; margin: 0; flex: none; }
+    #su-code-ok.ok { color: var(--ok-text); font-weight: 700; } #su-code-ok.bad { color: var(--danger, #c0392b); font-weight: 700; }
+    #pending { margin: 10px 0 16px; padding: 18px; border-radius: 18px; background: var(--surface); border: 1.5px solid var(--line); text-align: center; }
+    #pending h2 { margin: 0 0 6px; }
+    #apps-admin, #checks, #plans-admin { margin-top: 24px; }
+    .appl a { color: var(--link); font-weight: 700; }
+    .appl .btns { display: flex; gap: 8px; margin-top: 10px; } .appl .btns button { flex: 1; margin: 0; }
+    .appl .btns .ghost { background: var(--chip); color: var(--chip-text); }
+    #invite { margin-top: 14px; }
+    .tc { border: 1.5px solid var(--line); border-radius: 16px; padding: 14px; background: var(--surface); }
+    .tc .codebig { font-size: 1.7rem; font-weight: 800; letter-spacing: .1em; text-align: center; background: var(--tint); border-radius: 12px; padding: 12px 6px; margin: 8px 0 10px; user-select: all; -webkit-user-select: all; }
+    .tc .two { display: flex; gap: 8px; } .tc .two button { flex: 1; margin: 0; }
+    .tc .two .ghost { background: var(--chip); color: var(--chip-text); }
+    .tc .swrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0 0; margin-top: 12px; border-top: 1px solid var(--line); font-weight: 700; }
+    .tc .swrow small { display: block; font-weight: 500; color: var(--muted); font-size: .8rem; }
+    .tc .swrow input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 46px; height: 27px; margin: 0; padding: 0; border-radius: 99px; background: var(--line); position: relative; flex: none; border: 0; cursor: pointer; }
+    .tc .swrow input[type=checkbox]::after { content: ""; position: absolute; left: 3px; top: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; transition: left .15s; }
+    .tc .swrow input[type=checkbox]:checked { background: #1f9d55; } .tc .swrow input[type=checkbox]:checked::after { left: 22px; }
+    .tc .warn { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: #fff4dc; color: #7a5200; font-size: .85rem; font-weight: 600; }
+
     /* ---- Date of birth ---- */
     .dob[hidden] { display: none; }
     .dob { display: block; margin: 12px 0; }
@@ -611,13 +635,27 @@
       <h1 id="title">Log in</h1>
       <form id="form">
         <div id="signup-fields" hidden>
-          <label>Full name <input id="name" autocomplete="name" maxlength="100"></label>
-          <label>I am
+          <label>Your full name <input id="name" autocomplete="name" maxlength="100"></label>
+          <label id="type-row">I am
             <select id="type">
               <option value="worker">A worker</option>
-              <option value="agency">An agency</option>
+              <option value="agency">An agency (new)</option>
+              <option value="team">Joining my agency's team</option>
             </select>
           </label>
+          <div id="su-invite" class="info" hidden>You were invited to join this agency's team. Only join if you work there.</div>
+          <div id="su-agency" hidden>
+            <label>Agency or company name <input id="su-co" maxlength="100" autocomplete="organization"></label>
+            <label id="su-cn-row">Companies House number <input id="su-cn" maxlength="12" autocapitalize="characters" autocomplete="off"><span class="hint">8 characters. It's free to look up, so we can check it's real.</span></label>
+            <label class="inline"><input type="checkbox" id="su-sole"> I'm a sole trader with no company number</label>
+            <label id="su-about-row" hidden>Tell us about your business <textarea id="su-about" rows="3" maxlength="500"></textarea></label>
+            <label>Phone number <input id="su-ph" type="tel" autocomplete="tel" maxlength="30"></label>
+            <label>Website (if you have one) <input id="su-web" inputmode="url" autocapitalize="none" autocomplete="url" maxlength="200"></label>
+            <div class="info">We check every agency before you can post shifts or see workers. Usually the same day.</div>
+          </div>
+          <div id="su-team" hidden>
+            <label>Team code <input id="su-code" maxlength="16" autocapitalize="characters" autocomplete="off"><span class="hint" id="su-code-ok">Your boss can find it in Account, under Your team.</span></label>
+          </div>
           <div class="dob" id="su-dob"><span class="dobl">Date of birth</span>
             <div class="row3"><select id="su-d" aria-label="Day"></select><select id="su-m" aria-label="Month"></select><select id="su-y" aria-label="Year"></select></div>
             <span class="hint">You must be 18 or over. Agencies you book with see your age, not your birthday.</span></div>
@@ -649,6 +687,7 @@
         <div class="score"><span id="score-label"></span><strong id="score"></strong><span id="score-note"></span></div>
       </div>
       <p id="details"></p>
+      <div id="pending" hidden></div>
 
       <div id="shifts" hidden>
         <div id="worker-tools">
@@ -870,6 +909,12 @@
       <!-- Worker profile, only shown to workers -->
       <div id="wprof" hidden></div>
 
+      <!-- Only shown to you: agencies waiting to be let in -->
+      <div id="apps-admin" hidden><h2>Agency applications</h2>
+        <p class="how">New agencies can't post shifts or see workers until you approve them. Look the company up on Companies House first.</p>
+        <div id="apps-list"></div>
+      </div>
+
       <!-- Only shown to the person who checks cards -->
       <div id="checks" hidden><h2>Card checks</h2>
         <p class="how">For CSCS cards, type the surname and registration number into <a href="https://www.cscssmartcheck.co.uk" target="_blank" rel="noopener">CSCS Smart Check</a> before you tap Verify. A photo on its own can be faked.</p>
@@ -898,8 +943,18 @@
         <!-- Approved agencies and their staff -->
         <div id="team" hidden>
           <h2>Your team</h2>
+          <div id="invite" hidden>
+            <div class="tc">
+              <span class="how">Your agency's private team code</span>
+              <div class="codebig" id="tc-code"></div>
+              <div class="two"><button id="tc-share" type="button">Share invite link</button><button id="tc-copy" type="button" class="ghost">Copy code</button></div>
+              <label class="swrow" for="tc-open"><span>New staff can join</span><input type="checkbox" id="tc-open"></label>
+              <div class="swrow"><span>Make a new code<small>The old code and links stop working. Staff already in stay in.</small></span><button id="tc-reset" type="button" class="link">Reset</button></div>
+              <p class="warn">Staff can see your workers' details. Only share the code with people who work for you. If it leaks, tap Reset.</p>
+              <p class="how" id="tc-count"></p>
+            </div>
+          </div>
           <div id="team-list"></div>
-          <div id="invite"><button id="new-code" type="button">Add a staff member</button><div id="code-box" class="info" hidden></div></div>
           <details id="history"><summary>Recent activity</summary><div id="history-list"></div></details>
         </div>
 
@@ -954,7 +1009,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 39</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 40</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1013,8 +1068,37 @@
       $('submit').textContent = signup ? 'Create account' : 'Log in';
       $('switch').textContent = signup ? 'Already have an account? Log in' : 'New here? Create an account';
       $('forgot').hidden = signup;
-      $('su-dob').hidden = !signup || $('type').value !== 'worker';
       $('password').autocomplete = signup ? 'new-password' : 'current-password';
+      typeChanged();
+    }
+    // Shows the sign-up boxes that fit who they are
+    let teamName = null, teamFromLink = false;
+    function typeChanged() {
+      const kind = $('type').value;
+      $('su-dob').hidden = !signingUp || kind !== 'worker';
+      $('su-agency').hidden = !signingUp || kind !== 'agency';
+      $('su-team').hidden = !signingUp || kind !== 'team';
+      $('su-invite').hidden = !signingUp || !teamFromLink || kind !== 'team';
+      $('type-row').hidden = teamFromLink;
+      const sole = $('su-sole').checked;
+      $('su-cn-row').hidden = sole; $('su-about-row').hidden = !sole;
+      if (!signingUp) return;
+      $('title').textContent = kind === 'agency' ? 'Agency sign-up' : kind === 'team' ? (teamName ? `Join ${teamName}` : 'Join a team') : 'Create account';
+      $('submit').textContent = kind === 'agency' ? 'Send application' : kind === 'team' ? 'Join the team' : 'Create account';
+    }
+    // Looks the team code up, so they can see it is the right agency before they sign up
+    const codeClean = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    async function checkCode() {
+      const code = codeClean($('su-code').value);
+      teamName = null;
+      $('su-code-ok').className = 'hint';
+      if (code.length !== 12) { $('su-code-ok').textContent = 'Your boss can find it in Account, under Your team.'; return typeChanged(); }
+      const { data, error } = await db.rpc('team_code_agency', { p_code: code });
+      if (codeClean($('su-code').value) !== code) return;
+      teamName = error ? null : data;
+      $('su-code-ok').textContent = teamName ? `✓ ${teamName}` : "That code isn't working. Check it, or ask for a new one.";
+      $('su-code-ok').className = 'hint ' + (teamName ? 'ok' : 'bad');
+      typeChanged();
     }
 
     // Shows the account screen if someone is logged in, otherwise the form
@@ -1024,7 +1108,7 @@
       $('account').hidden = !session || recovering;
       $('reset').hidden = !session || !recovering;
       ['post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'wprof', 's-shift', 's-details', 's-rtw', 's-cards', 's-off', 'plan', 'plan-banner', 'plans-admin',
-        'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'code-box'].forEach(id => $(id).hidden = true);
+        'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'pending', 'apps-admin', 'invite'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
       ['team-list', 'history-list', 'wprof', 'off-card', 'rtw-body', 'doc-list', 'cal'].forEach(id => $(id).replaceChildren());
       document.body.classList.remove('sub'); shownShift = null;
@@ -1043,7 +1127,7 @@
       isAdmin = false;
       lastChecks = '';
       $('check-list').replaceChildren();
-      waiting = rtwDue = 0;
+      waiting = rtwDue = appsWaiting = 0;
       rtwMissing = false;
       rtw = [];
       refreshBadges();
@@ -1079,8 +1163,15 @@
       myName = data.full_name;
       workerMode = !agency;
       $('details').textContent = !agency ? ''
-        : !approved ? 'Your agency account is waiting for approval.' + (team ? ' Joining a colleague? Enter their code under Account.' : '')
+        : !approved ? ''
         : team && !team.owner ? `Staff at ${team.name}` : '';
+      $('pending').hidden = !agency || approved;
+      if (agency && !approved) {
+        const no = !!team?.rejected;
+        $('pending').replaceChildren(el('h2', '', no ? 'Application not accepted' : 'Application received'),
+          el('p', 'how', no ? (team.reason ? `Reason: ${team.reason}` : '') : `We're checking ${team?.name || 'your agency'}. You'll get a notification when you're approved. Usually the same day.`),
+          el('p', 'how', no ? 'If you think this is a mistake, contact us using the details on the Privacy page.' : 'Joining a colleague? Enter their team code under Account.'));
+      }
       $('worker-tools').hidden = $('see-all').hidden = agency;
       if (!agency) await loadProfile(session.user.id);
       if (!agency) await loadAvailability();
@@ -1096,7 +1187,7 @@
       isAdmin = admin;
       $('checks').hidden = !admin;
       if (!agency) await loadDocuments();
-      if (admin) { await loadChecks(); loadPlansAdmin(); }
+      if (admin) { await loadChecks(); loadApps(); loadPlansAdmin(); }
       $('join').hidden = !team || approved;
       $('team').hidden = !team || !approved;
       if (team && approved) await loadTeam(team.owner);
@@ -1526,6 +1617,42 @@
     }
 
     // Admin: set each agency's plan
+    // ---- Agencies waiting to be let in (only you) ----
+    let appsWaiting = 0;
+    async function loadApps() {
+      const { data, error } = await db.rpc('admin_applications');
+      $('apps-admin').hidden = !!error;
+      appsWaiting = error ? 0 : data.length;
+      refreshBadges();
+      if (error) return;
+      const done = async (values, text) => {
+        const result = await db.rpc('admin_decide_agency', values);
+        await loadApps(); loadPlansAdmin();
+        say(result.error ? result.error.message : text);
+      };
+      fill('apps-list', data.map(a => {
+        const card = el('div', 'record appl');
+        card.append(el('b', '', a.name),
+          el('div', 'how', `${a.contact || ''} · ${a.email}`),
+          el('div', 'how', [a.phone, a.website].filter(Boolean).join(' · ')),
+          el('div', 'how', a.number ? `Companies House ${a.number}` : `Sole trader: ${a.about || ''}`));
+        const look = el('a', '', 'Look it up on Companies House →');
+        look.href = a.number ? `https://find-and-update.company-information.service.gov.uk/company/${encodeURIComponent(a.number)}`
+          : `https://find-and-update.company-information.service.gov.uk/search/companies?q=${encodeURIComponent(a.name)}`;
+        look.target = '_blank'; look.rel = 'noopener';
+        const row = el('div', 'btns');
+        row.append(actionButton('Approve', '', async () => {
+          if (await ask(`Approve ${a.name}?`, 'They will be able to post shifts and see workers who book with them. Only do this once you have checked them.', 'Approve', false))
+            done({ p_agency: a.id, p_approve: true, p_reason: null }, 'Approved.');
+        }), actionButton('Reject', 'ghost', async () => {
+          const reason = await ask(`Reject ${a.name}?`, 'They will see your reason.', 'Reject', true);
+          if (reason) done({ p_agency: a.id, p_approve: false, p_reason: reason }, 'Rejected.');
+        }));
+        card.append(el('div', 'how'), look, row);
+        return card;
+      }), 'Nobody is waiting.');
+    }
+
     async function loadPlansAdmin() {
       const { data, error } = await db.rpc('admin_agencies');
       $('plans-admin').hidden = !!error;
@@ -2407,6 +2534,7 @@
     function notifications() {
       const s = n => n === 1 ? '' : 's';
       return [
+        appsWaiting && { count: appsWaiting, text: `${appsWaiting} agenc${appsWaiting === 1 ? 'y' : 'ies'} waiting to be approved`, tab: 'settings', target: '#apps-admin' },
         waiting && { count: waiting, text: `${waiting} card${s(waiting)} waiting to be checked`, tab: 'settings', target: '#checks' },
         rtwDue && { count: rtwDue, text: `${rtwDue} worker${s(rtwDue)} need${rtwDue === 1 ? 's' : ''} a right to work check`, tab: 'shifts', target: '.rtw-due' },
         rtwMissing && { count: 1, text: photosReady ? 'Add your right to work photo to book shifts' : 'Confirm your right to work to join shifts', tab: 'settings', target: '#wprof', open: 's-rtw' },
@@ -3530,7 +3658,7 @@
       const open = $('notes').hidden;
       drawNotes();
       showNotes(open);
-      if (open && isAdmin) loadChecks();
+      if (open && isAdmin) { loadChecks(); loadApps(); }
     };
     // Tapping anywhere else closes it
     document.addEventListener('click', event => {
@@ -3538,7 +3666,7 @@
     });
     document.addEventListener('keydown', event => { if (event.key === 'Escape') showNotes(false); });
     // Looks for new cards while the app is open, and when you come back to it
-    const refreshChecks = () => { if (isAdmin && !document.hidden) loadChecks(); };
+    const refreshChecks = () => { if (isAdmin && !document.hidden) { loadChecks(); loadApps(); } };
     setInterval(refreshChecks, 60000);
     document.addEventListener('visibilitychange', refreshChecks);
     $('switch').onclick = () => { say(''); setMode(!signingUp); };
@@ -3564,10 +3692,26 @@
         const problem = dobProblem(birth);
         if (problem) { $('submit').disabled = false; return say(problem); }
       }
+      const kind = $('type').value;
+      let extra = {};
+      if (signingUp && kind === 'agency') {
+        const sole = $('su-sole').checked, number = codeClean($('su-cn').value);
+        const problem = $('su-co').value.trim().length < 2 ? 'Enter the agency or company name.'
+          : $('su-ph').value.replace(/\D/g, '').length < 10 ? 'Enter a phone number.'
+          : !sole && !/^[A-Z0-9]{8}$/.test(number) ? 'Enter the 8 character Companies House number, or tick sole trader.'
+          : sole && $('su-about').value.trim().length < 20 ? 'Tell us a little about the business.' : '';
+        if (problem) { $('submit').disabled = false; return say(problem); }
+        extra = { company_name: $('su-co').value.trim(), company_number: sole ? '' : number, sole_trader: sole ? 'true' : '',
+          phone: $('su-ph').value.trim(), website: $('su-web').value.trim(), about: sole ? $('su-about').value.trim() : '' };
+      }
+      if (signingUp && kind === 'team') {
+        if (!teamName) { $('submit').disabled = false; await checkCode(); return say(teamName ? '' : 'Enter a working team code first.'); }
+        extra = { team_code: codeClean($('su-code').value) };
+      }
       try {
         const { data, error } = signingUp
           ? await db.auth.signUp({ email, password, options: {
-              data: { full_name: $('name').value.trim(), account_type: $('type').value, ...(birth ? { date_of_birth: birth } : {}) },
+              data: { full_name: $('name').value.trim(), account_type: kind === 'worker' ? 'worker' : 'agency', ...extra, ...(birth ? { date_of_birth: birth } : {}) },
               emailRedirectTo: location.origin + location.pathname
             } })
           : await db.auth.signInWithPassword({ email, password });
@@ -3677,10 +3821,10 @@
     async function loadTeam(owner) {
       const people = await db.rpc('team');
       if (people.error) return;
-      $('invite').hidden = !owner;
+      if (owner) loadTeamCode(); else $('invite').hidden = true;
       $('team-list').replaceChildren(...people.data.map(person => {
         const box = el('div', 'doc');
-        box.append(el('strong', '', person.full_name), el('div', 'how', `${person.is_owner ? 'Owner' : 'Staff'} · ${person.email}`));
+        box.append(el('strong', '', person.full_name), el('div', 'how', `${person.is_owner ? 'Owner' : 'Staff'} · ${person.email}${!person.is_owner && person.joined ? ` · joined ${niceDate(person.joined.slice(0, 10))}` : ''}`));
         if (owner && !person.is_owner) box.append(actionButton('Remove', 'link', async () => {
           if (!await ask(`Remove ${person.full_name}?`, "They will no longer see your agency's shifts or bookings.", 'Remove', false)) return;
           const { error } = await db.rpc('remove_staff', { p_id: person.id });
@@ -3694,12 +3838,36 @@
         `${new Date(a.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}: ${a.actor} ${a.action}${a.worker ? ` (${a.worker})` : ''}`)),
         'Nothing yet.');
     }
-    $('new-code').onclick = async () => {
-      const { data, error } = await db.rpc('create_staff_code');
-      if (error) return say(error.message);
-      $('code-box').textContent = `Code: ${data}\nGive it to one colleague. It works once and lasts 7 days. They create an account as "An agency", open Account and type it in.`;
-      $('code-box').style.whiteSpace = 'pre-line';
-      $('code-box').hidden = false;
+    // The owner's one private code, and the link that carries it
+    let teamCode = '';
+    const codeDashed = c => c.replace(/(.{4})(?=.)/g, '$1-');
+    const inviteLink = () => new URL('app.html?team=' + teamCode, location.href).href;
+    async function loadTeamCode() {
+      const { data, error } = await db.rpc('my_team_code');
+      $('invite').hidden = !!error || !data?.code;
+      if (error || !data?.code) return;
+      teamCode = data.code;
+      $('tc-code').textContent = codeDashed(data.code);
+      $('tc-open').checked = data.open;
+      $('tc-count').textContent = `${data.people} of ${data.max} staff places used.`;
+    }
+    const copyText = async text => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
+    $('tc-copy').onclick = async () => say(await copyText(codeDashed(teamCode)) ? 'Code copied.' : 'Press and hold the code to copy it.');
+    $('tc-share').onclick = async () => {
+      const text = `Join our team on SiteUnion: ${inviteLink()}`;
+      if (navigator.share) { try { await navigator.share({ title: 'Join our team on SiteUnion', text }); } catch {} return; }
+      say(await copyText(text) ? 'Invite link copied. Paste it into WhatsApp or an email.' : 'Could not copy it. Copy the code instead.');
+    };
+    $('tc-open').onchange = async () => {
+      const { error } = await db.rpc('set_team_open', { p_open: $('tc-open').checked });
+      await loadTeamCode();
+      say(error ? error.message : $('tc-open').checked ? 'New staff can join.' : 'Joining is turned off.');
+    };
+    $('tc-reset').onclick = async () => {
+      if (!await ask('Make a new team code?', 'The old code and any links you sent will stop working. Staff already on your team stay on it.', 'Make a new code', false)) return;
+      const { error } = await db.rpc('reset_team_code');
+      await loadTeamCode();
+      say(error ? error.message : 'New code made. Share the new link.');
     };
     $('join-form').onsubmit = async event => {
       event.preventDefault();
@@ -3854,13 +4022,24 @@
       setMode(false);
       say('');
       await show();
+      // Back to the front page, where you choose worker or agency
+      location.replace('index.html');
     }
     $('logout').onclick = logOut;
 
     // The front page sends new people here with the right kind of sign-up already chosen
     const joinKind = new URLSearchParams(location.search).get('join');
-    $('type').onchange = () => { $('su-dob').hidden = $('type').value !== 'worker'; };
+    $('type').onchange = typeChanged;
+    $('su-sole').onchange = typeChanged;
+    $('su-code').oninput = checkCode;
     if (joinKind === 'worker' || joinKind === 'agency') { setMode(true); $('type').value = joinKind; $('type').onchange(); }
+    // A team invite link: sign-up opens with the code already in
+    const inviteCode = codeClean(new URLSearchParams(location.search).get('team'));
+    if (inviteCode) {
+      teamFromLink = true; setMode(true);
+      $('type').value = 'team'; $('su-code').value = codeDashed(inviteCode); $('su-code').readOnly = true;
+      typeChanged(); checkCode().then(() => { if (!teamName) { teamFromLink = false; $('su-code').readOnly = false; typeChanged(); say("That invite link isn't working any more. Ask for a new one."); } });
+    }
     show();
     if (badLink) say('That link is out of date. Tap Forgot password to get a new one.');
   </script>
