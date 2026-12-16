@@ -87,8 +87,8 @@
   "logout": "Log out",
   "signedin": "Signed in as {e}",
   "notif": "Phone notifications",
-  "non": "On",
-  "noff": "Off",
+  "non": "Alerts on",
+  "noff": "Alerts off",
   "auto_short": "Auto"
  },
  "fr": {
@@ -174,8 +174,8 @@
   "logout": "Se déconnecter",
   "signedin": "Connecté en tant que {e}",
   "notif": "Notifications sur le téléphone",
-  "non": "Activées",
-  "noff": "Désactivées",
+  "non": "Alertes activées",
+  "noff": "Alertes désactivées",
   "auto_short": "Auto"
  },
  "es": {
@@ -261,8 +261,8 @@
   "logout": "Cerrar sesión",
   "signedin": "Sesión iniciada como {e}",
   "notif": "Notificaciones en el teléfono",
-  "non": "Activadas",
-  "noff": "Desactivadas",
+  "non": "Alertas activadas",
+  "noff": "Alertas desactivadas",
   "auto_short": "Auto"
  },
  "ro": {
@@ -348,8 +348,8 @@
   "logout": "Deconectare",
   "signedin": "Conectat ca {e}",
   "notif": "Notificări pe telefon",
-  "non": "Activate",
-  "noff": "Dezactivate",
+  "non": "Alerte pornite",
+  "noff": "Alerte oprite",
   "auto_short": "Auto"
  },
  "pl": {
@@ -435,8 +435,8 @@
   "logout": "Wyloguj się",
   "signedin": "Zalogowano jako {e}",
   "notif": "Powiadomienia na telefonie",
-  "non": "Włączone",
-  "noff": "Wyłączone",
+  "non": "Alerty włączone",
+  "noff": "Alerty wyłączone",
   "auto_short": "Auto"
  },
  "bg": {
@@ -522,8 +522,8 @@
   "logout": "Изход",
   "signedin": "Влязъл като {e}",
   "notif": "Известия на телефона",
-  "non": "Включени",
-  "noff": "Изключени",
+  "non": "Известия включени",
+  "noff": "Известия изключени",
   "auto_short": "Авто"
  },
  "lt": {
@@ -609,8 +609,8 @@
   "logout": "Atsijungti",
   "signedin": "Prisijungta kaip {e}",
   "notif": "Pranešimai telefone",
-  "non": "Įjungti",
-  "noff": "Išjungti",
+  "non": "Pranešimai įjungti",
+  "noff": "Pranešimai išjungti",
   "auto_short": "Auto"
  },
  "pt": {
@@ -696,8 +696,8 @@
   "logout": "Terminar sessão",
   "signedin": "Sessão iniciada como {e}",
   "notif": "Notificações no telemóvel",
-  "non": "Ligadas",
-  "noff": "Desligadas",
+  "non": "Alertas ligados",
+  "noff": "Alertas desligados",
   "auto_short": "Auto"
  }
 };
