@@ -224,6 +224,11 @@
     #note-list button { display: block; width: 100%; margin-top: 10px; text-align: left; background: var(--tint); color: var(--text); font-weight: 500; font-size: .92rem; }
     #tabs button[aria-pressed=true] { color: var(--link2); }
     #message { position: fixed; left: 18px; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 90px); max-width: 404px; margin: 0 auto; z-index: 70; background: var(--toast); color: var(--toast-text); padding: 14px 16px; border-radius: 14px; }
+    #message.bad { display: flex; align-items: flex-start; gap: 10px; background: var(--bad-bg); color: var(--bad-text); font-weight: 700; border: 1.5px solid color-mix(in srgb, var(--bad-text) 30%, transparent); }
+    .ferr { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; color: var(--bad-text); font-weight: 700; font-size: .92rem; line-height: 1.35; }
+    .ferr[hidden] { display: none; }
+    #message.bad::before, .ferr::before { content: "!"; flex: none; width: 20px; height: 20px; border-radius: 50%; background: #d92d20; color: #fff; font-size: .8rem; font-weight: 800; display: grid; place-items: center; margin-top: 1px; }
+    input.bad, select.bad { border-color: #d92d20 !important; }
     dialog { width: min(92vw, 400px); margin: auto; border: 0; border-radius: 20px; padding: 22px; color: var(--text); background: var(--surface); }
     dialog::backdrop { background: rgba(12, 29, 56, .55); }
     dialog h2 { margin-top: 0; }
@@ -701,7 +706,7 @@
     <section id="auth">
       <button type="button" id="auth-back" class="backlink"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-i="back">Back</span></button>
       <h1 id="title">Log in</h1>
-      <form id="form">
+      <form id="form" novalidate>
         <div id="signup-fields" hidden>
           <label><span data-i="yourname">Your full name</span> <input id="name" autocomplete="name" maxlength="100"></label>
           <label id="type-row"><span data-i="iam">I am</span>
@@ -730,6 +735,7 @@
         </div>
         <label><span data-i="email">Email</span> <input id="email" type="email" autocomplete="email" required></label>
         <label><span data-i="password">Password</span> <input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
+        <p class="ferr" id="autherr" role="alert" hidden></p>
         <button id="submit">Log in</button>
       </form>
       <div class="authlinks">
@@ -741,8 +747,9 @@
     <!-- Shown after tapping the link in a password email -->
     <section id="reset" hidden>
       <h1 data-i="newpw">New password</h1>
-      <form id="reset-form">
+      <form id="reset-form" novalidate>
         <label><span data-i="newpw">New password</span> <input id="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <p class="ferr" id="reseterr" role="alert" hidden></p>
         <button data-i="savepw">Save password</button>
       </form>
     </section>
@@ -1080,7 +1087,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 50</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 51</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1107,7 +1114,7 @@
   </dialog>
 
   <!-- Supabase library (MIT licence), kept here so no other site can change it -->
-  <script src="i18n.js?v=5"></script>
+  <script src="i18n.js?v=6"></script>
   <script src="supabase-2.119.2.js"></script>
 <div id="sure" hidden>
   <div class="dim" id="sure-dim"></div>
@@ -1132,11 +1139,49 @@
     let signingUp = false;
 
     let timer;
-    function say(text) {
+    // Anything that sounds like a problem is shown in red. Good news stays in the dark box.
+    const soundsBad = text => /couldn.t|can.t|cannot|unable|wrong|invalid|failed|error|please|must|no longer|too many|try again|choose|type your|enter|doesn.t|not |sorry/i.test(text);
+    // Turns anything the database or the internet says into a normal sentence
+    function friendly(error) {
+      const raw = typeof error === 'string' ? error : (error?.message || '');
+      const code = typeof error === 'string' ? '' : (error?.code || '');
+      const status = typeof error === 'string' ? 0 : (error?.status || 0);
+      const out = (key, field) => ({ text: suT(key), field });
+      if (/unable to validate email|invalid format|email address.*invalid|is invalid|email_address_invalid/i.test(raw + ' ' + code) && /email/i.test(raw + code)) return out('e_email', 'email');
+      if (/invalid login credentials|invalid_credentials/i.test(raw + ' ' + code)) return out('e_login', 'password');
+      if (/already registered|already been registered|user_already_exists|email_exists/i.test(raw + ' ' + code)) return out('e_exists', 'email');
+      if (/same_password|different from the old/i.test(raw + ' ' + code)) return out('e_same', 'password');
+      if (/weak_password|password should be|at least \d+ characters|password is too short/i.test(raw + ' ' + code)) return out('e_weak', 'password');
+      if (/email_not_confirmed|not confirmed/i.test(raw + ' ' + code)) return out('e_confirm');
+      if (status === 429 || /rate.?limit|too many requests|over_(email|request)/i.test(raw + ' ' + code)) return out('e_rate');
+      if (/error sending|sending (recovery|confirmation|magic)/i.test(raw)) return out('e_send');
+      if (/database error saving new user|signup_disabled|signups not allowed/i.test(raw + ' ' + code)) return out('e_signup');
+      if (/jwt|session_expired|session.*(expired|missing)|not authenticated|refresh_token/i.test(raw + ' ' + code)) return out('e_session');
+      if (/failed to fetch|networkerror|network request failed|load failed|fetch failed|timed? ?out/i.test(raw) || error instanceof TypeError) return out('noconn');
+      // Technical text from the database never reaches the screen
+      if (!raw || /violates|schema cache|permission denied|row-level|duplicate key|invalid input|syntax|does not exist|undefined|null value|could not find|PGRST|AuthApiError|AuthRetryable|Unexpected token|relation |column |function public|\[object/i.test(raw) || /^(PGRST|42|22|23|XX|08)/.test(code)) return out('e_generic');
+      return { text: raw };   // our own messages are already plain English
+    }
+    function say(text, bad) {
       clearTimeout(timer);
+      document.querySelectorAll('input.bad, select.bad').forEach(i => i.classList.remove('bad'));
+      ['autherr', 'reseterr'].forEach(id => $(id).hidden = true);
+      $('message').hidden = true;
+      if (!text) return;
+      if (bad === undefined) bad = soundsBad(text);
+      const inline = bad && (!$('auth').hidden ? $('autherr') : !$('reset').hidden ? $('reseterr') : null);
+      if (inline) { inline.textContent = text; inline.hidden = false; return; }
       $('message').textContent = text;
-      $('message').hidden = !text;
-      if (text) timer = setTimeout(() => $('message').hidden = true, 6000);
+      $('message').className = bad ? 'bad' : '';
+      $('message').hidden = false;
+      timer = setTimeout(() => $('message').hidden = true, bad ? 8000 : 6000);
+    }
+    // For problems: turns the error into plain words, in red, and marks the box that needs fixing
+    function fail(error) {
+      const { text, field } = friendly(error);
+      say(text, true);
+      const box = field === 'email' ? $('email') : field === 'password' ? ($('reset').hidden ? $('password') : $('new-password')) : null;
+      if (box && (!$('auth').hidden || !$('reset').hidden)) box.classList.add('bad');
     }
     $('message').onclick = () => say('');
 
@@ -1411,7 +1456,7 @@
       if (error) return say("Couldn't save your details. Please try again."), scrollTo(0, 0);
       if (dobReady && dob !== myDob) {
         const saved = await db.rpc('set_my_dob', { p_dob: dob });
-        if (saved.error) return say(saved.error.message), scrollTo(0, 0);
+        if (saved.error) return fail(saved.error), scrollTo(0, 0);
       }
       await loadProfile(userId);
       goBack();
@@ -1595,7 +1640,7 @@
     async function act(name, values, done) {
       const { error } = await db.rpc(name, values);
       await loadShifts(isAgency);
-      say(error ? error.message : done);
+      error ? fail(error) : say(done);
       return !error;
     }
     // Within a day of the start, a cancellation counts as late
@@ -1715,7 +1760,7 @@
       const done = async (values, text) => {
         const result = await db.rpc('admin_decide_agency', values);
         await loadApps(); loadPlansAdmin();
-        say(result.error ? result.error.message : text);
+        result.error ? fail(result.error) : say(text);
       };
       fill('apps-list', data.map(a => {
         const card = el('div', 'record appl');
@@ -1803,7 +1848,7 @@
       // Before shifts_manage.sql has been run, fall back to the old way
       if (error && error.code === 'PGRST202') error = (await db.from('shifts').delete().eq('id', s.id)).error;
       await loadShifts(true);
-      say(error ? error.message : n ? `Shift deleted. ${plural(n, 'worker')} told.` : 'Shift deleted.');
+      error ? fail(error) : say(n ? `Shift deleted. ${plural(n, 'worker')} told.` : 'Shift deleted.');
       return !error;
     }
     const trash = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>';
@@ -2681,7 +2726,7 @@
         const result = await db.rpc('review_document', values);
         await loadChecks();
         if (!isAgency) { await loadDocuments(); await loadShifts(false); }
-        say(result.error ? result.error.message : done);
+        result.error ? fail(result.error) : say(done);
       };
       fill('check-list', data.map(d => {
         const box = el('div', 'doc');
@@ -2729,7 +2774,7 @@
           p_requirements: shift.requirements, p_duties: shift.duties, p_safety_risks: shift.safety_risks,
           p_expenses: shift.expenses, p_note: $('s-note').value.trim() || null });
         $('publish').disabled = false;
-        if (offerError) return say(offerError.message), scrollTo(0, 0);
+        if (offerError) return fail(offerError), scrollTo(0, 0);
         setOfferMode(null);
         await loadProposals();
         openTab('workers');
@@ -2857,7 +2902,7 @@
     // Opens a chat. Several screens lead here, so Back always goes to where you came from.
     async function openChat(id) {
       const { data, error } = await db.rpc('chat', { p_other: id });
-      if (error) return say(error.message);
+      if (error) return fail(error);
       if (openWith !== id) { $('compose-text').value = ''; pendingMsgs = []; growBox(); }
       openWith = id; shownKey = null; chatData = data;
       const back = navStack.lastIndexOf('thread');
@@ -3058,7 +3103,7 @@
       const local = await getMedia(kind);
       if (!local) return;
       const { data, error } = await db.rpc('start_call', { p_other: other, p_kind: kind });
-      if (error) { local.getTracks().forEach(t => t.stop()); return say(error.message); }
+      if (error) { local.getTracks().forEach(t => t.stop()); return fail(error); }
       call = fresh(data, kind, true, name, local);
       showCall('calling', name, kind);
       playTone('back');
@@ -3076,7 +3121,7 @@
       if (!local) { db.rpc('decline_call', { p_call: inc.id }).then(() => {}, () => {}); incoming = null; $('call').hidden = true; return; }
       const { error } = await db.rpc('answer_call', { p_call: inc.id });
       incoming = null;
-      if (error) { local.getTracks().forEach(t => t.stop()); $('call').hidden = true; return say(error.message); }
+      if (error) { local.getTracks().forEach(t => t.stop()); $('call').hidden = true; return fail(error); }
       call = fresh(inc.id, inc.kind, false, inc.from_name, local);
       showCall('connecting', inc.from_name, inc.kind);
       makePeer();
@@ -3238,7 +3283,7 @@
           if (blob.size > 10485760) throw new Error('That photo is too big.');
           draft = { blob, kind: 'image', name: 'Photo.jpg', preview: URL.createObjectURL(blob) };
         }
-      } catch (problem) { closeAttach(); return say(problem.message); }
+      } catch (problem) { closeAttach(); return fail(problem); }
       $('attach-title').textContent = kind === 'pdf' ? 'Send this PDF?' : 'Send this photo?';
       if (kind === 'pdf') $('attach-thumb').replaceChildren(fileView({ kind: 'pdf', name: draft.name, size: draft.blob.size }, true));
       else { const img = el('img'); img.src = draft.preview; img.alt = 'Preview'; $('attach-thumb').replaceChildren(img); }
@@ -3261,7 +3306,7 @@
       if (up.error) problem = "Couldn't upload that. Check your signal and try again.";
       else {
         const sent = await db.rpc('send_chat_file', { p_other: id, p_path: path, p_name: d.name, p_kind: d.kind, p_body: caption });
-        if (sent.error) { problem = sent.error.message; await store.remove([path]); }
+        if (sent.error) { problem = friendly(sent.error).text; await store.remove([path]); }
       }
       sending = false;
       pendingMsgs = pendingMsgs.filter(p => p !== mine);
@@ -3311,7 +3356,7 @@
       sending = false;
       pendingMsgs = pendingMsgs.filter(p => p !== mine);
       if (error) {
-        say(error.message);
+        fail(error);
         if (!box.value) box.value = body;
         growBox();
         if (chatData) drawChat(id, chatData, true);
@@ -3411,12 +3456,12 @@
           const { error } = await db.rpc('accept_proposal', { p_id: o.id });
           await loadProposals();
           await loadShifts(false);
-          say(error ? error.message : 'Offer accepted. The shift is in My Shifts.');
+          error ? fail(error) : say('Offer accepted. The shift is in My Shifts.');
         }), actionButton('Decline', 'link', async () => {
           if (!await ask('Decline this offer?', `${o.agency_name} will be told. Declining doesn't affect your score.`, 'Decline', false)) return;
           const { error } = await db.rpc('decline_proposal', { p_id: o.id });
           await loadProposals();
-          say(error ? error.message : 'Offer declined.');
+          error ? fail(error) : say('Offer declined.');
         }));
         card.append(action);
       }
@@ -3467,7 +3512,7 @@
           if (!await ask('Take back this offer?', `${o.worker_name} won't be able to accept it any more.`, 'Take back', false)) return;
           const { error } = await db.rpc('withdraw_proposal', { p_id: o.id });
           await loadProposals();
-          say(error ? error.message : 'Offer taken back.');
+          error ? fail(error) : say('Offer taken back.');
         }));
         card.append(bar);
       }
@@ -3528,7 +3573,7 @@
     // From the Workers tab
     async function openWorker(id) {
       const { data, error } = await db.rpc('worker_overview', { p_worker: id });
-      if (error) return say(error.message);
+      if (error) return fail(error);
       profileFor = { kind: 'worker', id, ov: data };
       go('wprofile');
       drawProfile();
@@ -3538,7 +3583,7 @@
       const { error } = category
         ? await db.rpc('save_worker', { p_worker: workerId, p_category: category })
         : await db.rpc('unsave_worker', { p_worker: workerId });
-      if (error) return say(error.message);
+      if (error) return fail(error);
       if (profileFor.kind === 'worker') profileFor.ov.saved = category;
       else if (profileFor.extra) profileFor.extra.saved = category;
       drawProfile();
@@ -3640,7 +3685,7 @@
     // Asks the database for the photo (which writes the view down), then opens it
     async function showWorkerRtw(bookingId) {
       const opened = await db.rpc('open_rtw_photo', { p_booking: bookingId });
-      if (opened.error) return say(opened.error.message);
+      if (opened.error) return fail(opened.error);
       const { data, error } = await db.storage.from('rtw-photos').download(opened.data.path);
       if (error) return say("Couldn't open the photo.");
       if (rtwOpen) URL.revokeObjectURL(rtwOpen.url);
@@ -3763,8 +3808,8 @@
     $('pw-form').onsubmit = async event => {
       event.preventDefault();
       const { error } = await db.auth.updateUser({ password: $('pw-new').value });
-      if (error) return say(/reauth|recent/i.test(error.message)
-        ? 'For safety, log out, log in again, then change your password.' : error.message);
+      if (error) return /reauth|recent/i.test(error.message)
+        ? say('For safety, log out, log in again, then change your password.', true) : fail(error);
       $('pw-form').reset();
       $('pw').open = false;
       say('Password changed.');
@@ -3815,11 +3860,17 @@
       $('submit').disabled = true;
       const email = $('email').value.trim();
       const password = $('password').value;
+      const stop = (key, box) => { $('submit').disabled = false; fail(typeof key === 'string' ? suT(key) : key); if (box) box.classList.add('bad'); };
+      if (signingUp && !$('name').value.trim()) return stop('e_name', $('name'));
+      if (!email) return stop('e_emailreq', $('email'));
+      if (!looksLikeEmail(email)) return stop({ message: 'invalid format email' });
+      if (!password) return stop('e_pwreq', $('password'));
+      if (signingUp && password.length < 8) return stop({ message: 'password should be at least 8 characters' });
       let birth = null;
       if (signingUp && $('type').value === 'worker') {
         birth = dobRead('su');
         const problem = dobProblem(birth);
-        if (problem) { $('submit').disabled = false; return say(problem); }
+        if (problem) { $('submit').disabled = false; return say(problem, true); }
       }
       const kind = $('type').value;
       let extra = {};
@@ -3829,12 +3880,12 @@
           : $('su-ph').value.replace(/\D/g, '').length < 10 ? suT('v_ph')
           : !sole && !/^[A-Z0-9]{8}$/.test(number) ? suT('v_cn')
           : sole && $('su-about').value.trim().length < 20 ? suT('v_ab') : '';
-        if (problem) { $('submit').disabled = false; return say(problem); }
+        if (problem) { $('submit').disabled = false; return say(problem, true); }
         extra = { company_name: $('su-co').value.trim(), company_number: sole ? '' : number, sole_trader: sole ? 'true' : '',
           phone: $('su-ph').value.trim(), website: $('su-web').value.trim(), about: sole ? $('su-about').value.trim() : '' };
       }
       if (signingUp && kind === 'team') {
-        if (!teamName) { $('submit').disabled = false; await checkCode(); return say(teamName ? '' : suT('v_code')); }
+        if (!teamName) { $('submit').disabled = false; await checkCode(); return say(teamName ? '' : suT('v_code'), true); }
         extra = { team_code: codeClean($('su-code').value) };
       }
       try {
@@ -3845,11 +3896,11 @@
             } })
           : await db.auth.signInWithPassword({ email, password });
 
-        if (error) say(error.message);
+        if (error) fail(error);
         else if (!data.session) { setMode(false); say(suT('checkmail')); }
         else await show();
       } catch {
-        say(suT('noconn'));
+        say(suT('noconn'), true);
       }
       $('submit').disabled = false;
     };
@@ -3958,7 +4009,7 @@
           if (!await ask(`Remove ${person.full_name}?`, "They will no longer see your agency's shifts or bookings.", 'Remove', false)) return;
           const { error } = await db.rpc('remove_staff', { p_id: person.id });
           await loadTeam(owner);
-          say(error ? error.message : 'Removed.');
+          error ? fail(error) : say('Removed.');
         }));
         return box;
       }));
@@ -3990,18 +4041,18 @@
     $('tc-open').onchange = async () => {
       const { error } = await db.rpc('set_team_open', { p_open: $('tc-open').checked });
       await loadTeamCode();
-      say(error ? error.message : $('tc-open').checked ? 'New staff can join.' : 'Joining is turned off.');
+      error ? fail(error) : say($('tc-open').checked ? 'New staff can join.' : 'Joining is turned off.');
     };
     $('tc-reset').onclick = async () => {
       if (!await ask('Make a new team code?', 'The old code and any links you sent will stop working. Staff already on your team stay on it.', 'Make a new code', false)) return;
       const { error } = await db.rpc('reset_team_code');
       await loadTeamCode();
-      say(error ? error.message : 'New code made. Share the new link.');
+      error ? fail(error) : say('New code made. Share the new link.');
     };
     $('join-form').onsubmit = async event => {
       event.preventDefault();
       const { error } = await db.rpc('join_team', { p_code: $('join-code').value });
-      if (error) return say(error.message);
+      if (error) return fail(error);
       $('join-form').reset();
       await show();
       say("You've joined the team.");
@@ -4012,26 +4063,40 @@
       // Waits a tick, because Supabase can't be called from inside this
       if (event === 'PASSWORD_RECOVERY') { recovering = true; setTimeout(show); }
     });
+    // Starting to type again clears the red
+    ['form', 'reset-form'].forEach(id => $(id).addEventListener('input', event => {
+      event.target.classList.remove('bad');
+      const note = id === 'form' ? $('autherr') : $('reseterr');
+      if (!note.hidden) note.hidden = true;
+    }));
+    const looksLikeEmail = email => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email);
     $('forgot').onclick = async () => {
       const email = $('email').value.trim();
-      if (!email) return say('Type your email first, then tap Forgot password.');
+      if (!email) { fail(suT('e_forgot1')); $('email').classList.add('bad'); return; }
+      if (!looksLikeEmail(email)) return fail({ message: 'invalid format email' });
       $('forgot').disabled = true;
       const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
       $('forgot').disabled = false;
-      say(error ? (error.status === 429 || /rate limit/i.test(error.message)
-          ? 'Too many emails have been sent. Please wait a few minutes and try again.'
-          : `We couldn't send the email just now. Please try again later. (${error.message})`)
-        : "If that email has an account, we've sent a link. Check your inbox.");
+      if (error) return fail(/error sending|rate|429/i.test(error.message + error.status) ? error : { message: 'error sending recovery email' });
+      say("If that email has an account, we've sent a link. Check your inbox.", false);
     };
     $('reset-form').onsubmit = async event => {
       event.preventDefault();
-      const { error } = await db.auth.updateUser({ password: $('new-password').value });
-      if (error) return say(error.message);
+      say('');
+      const password = $('new-password').value;
+      if (!password) { fail(suT('e_pwreq')); $('new-password').classList.add('bad'); return; }
+      if (password.length < 8) return fail({ message: 'password should be at least 8 characters' });
+      const { error } = await db.auth.updateUser({ password });
+      if (error) return fail(error);
+      // The link logged them in to change the password. Now log them out and send them to the log in page.
+      try { await db.auth.signOut(); } catch {}
       recovering = false;
       $('reset-form').reset();
+      $('form').reset();
       history.replaceState(null, '', location.pathname);
+      setMode(false);
       await show();
-      say('Password changed.');
+      say(suT('pwchanged'), false);
     };
 
     // ---- Phone alerts ----
@@ -4107,7 +4172,7 @@
     };
     $('alerts-test').onclick = async () => {
       const { error } = await db.rpc('test_alert');
-      say(error ? error.message : 'Test sent. It should arrive in a few seconds.');
+      error ? fail(error) : say('Test sent. It should arrive in a few seconds.');
     };
 
     // ---- Deleting your account ----
@@ -4132,7 +4197,7 @@
         if (gone.error) return say("Couldn't remove your chat files, so nothing else was deleted. Please try again.");
       }
       const { error } = await db.rpc('delete_account');
-      if (error) return say(error.message);
+      if (error) return fail(error);
       await logOut();
       say('Your account has been deleted.');
     };
