@@ -169,6 +169,34 @@
     .person .link { margin-right: 18px; }
     div.record > .link { display: block; }
     .person div.record > .link { display: inline-block; }
+    .person.booked { white-space: normal; border: 1.5px solid var(--line); border-radius: 16px; padding: 14px; background: var(--bg); margin-top: 14px; }
+    .person .who { display: flex; gap: 12px; align-items: center; }
+    .person .av { width: 46px; height: 46px; border-radius: 50%; background: #006fa0; color: #fff; font-weight: 800; display: grid; place-items: center; flex: none; }
+    .person .wtext { min-width: 0; }
+    .person .wnm { font-weight: 800; color: var(--text); font-size: 1.05rem; overflow-wrap: anywhere; }
+    .person .wsub { color: var(--muted); font-size: .85rem; line-height: 1.35; margin-top: 1px; font-weight: 500; }
+    .person .sc { padding: 6px 10px; border-radius: 12px; margin-left: auto; }
+    .person .sc b { font-size: 1.05rem; } .person .sc small { font-size: .66rem; font-weight: 700; }
+    .person .wmail { color: var(--muted); font-size: .82rem; margin-top: 10px; overflow-wrap: anywhere; }
+    .person .rtw { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--warn-bg); border: 1.5px solid var(--warn-text); border-color: color-mix(in srgb, var(--warn-text) 28%, transparent); }
+    .person .rtw:not(.rtw-due) { background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok-text) 28%, transparent); }
+    .person .rtw .state { display: block; background: none; padding: 0; margin: 0; border-radius: 0; font-size: .92rem; font-weight: 800; }
+    .person .rtw .how { margin: 2px 0 8px; color: inherit; font-size: .82rem; }
+    .person .rtw.rtw-due { color: var(--warn-text); } .person .rtw:not(.rtw-due) { color: var(--ok-text); }
+    .person .rtw button { width: 100%; margin-top: 8px; }
+    .person .wchips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .person .wchips span { background: var(--chip); color: var(--chip-text); border-radius: 999px; padding: 6px 11px; font-size: .8rem; font-weight: 600; }
+    .person .wbtns { display: flex; gap: 10px; margin-top: 12px; }
+    .person .wbtns button, .person > button.reject { min-height: 46px; padding: 10px 12px; }
+    .person .wbtns button { flex: 1; }
+    .person button.outline { background: var(--surface); color: var(--link); border: 1.5px solid var(--link); }
+    .person button.reject { width: 100%; margin-top: 12px; background: var(--surface); color: var(--bad-text); border: 1.5px solid color-mix(in srgb, var(--bad-text) 35%, transparent); }
+    .person.booked details { margin-top: 12px; border-top: 1px solid var(--line2); padding-top: 4px; }
+    .person.booked summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0; font-weight: 700; list-style: none; }
+    .person.booked summary::-webkit-details-marker { display: none; }
+    .person.booked summary::after { content: "›"; color: var(--muted); font-size: 1.3rem; transition: transform .15s; }
+    .person.booked details[open] summary::after { transform: rotate(90deg); }
+    .person.booked .how { margin: 10px 0 0; }
     .doc { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 16px; padding: 14px; margin-bottom: 10px; overflow-wrap: anywhere; }
     .doc .link { margin-right: 18px; }
     .doc label { margin: 10px 0 0; }
@@ -1052,7 +1080,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 49</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 50</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1941,70 +1969,95 @@
 
     // What an agency sees for one person on one shift
     function personRow(s, b) {
-      const row = el('div', 'person wide', b.status === 'booked'
-        ? `${b.full_name}, booked\n${b.email}\n${bookedAge[b.id] ? `Age ${bookedAge[b.id].age} · ` : ''}${b.postcode_area || ''} · ${(b.job_roles || []).join(', ')}`
-        : `${b.full_name}, ${b.status}\nReason: ${b.reason}`);
-      const button = (label, onclick) => row.append(actionButton(label, 'link', onclick));
-
-      if (b.status === 'booked') {
-        const bar = el('div');
-        bar.append(actionButton('View profile', 'link', () => openProfile(s, b)));
-        if (messagesReady) bar.append(actionButton(unreadFor(b.id) ? `Message (${unreadFor(b.id)})` : 'Message', 'link', () => openChatByBooking(b.id)));
-        row.append(bar);
-        const panel = rtwPanel(b);
-        if (panel) row.append(panel);
+      if (b.status !== 'booked') {
+        const gone = el('div', 'person wide', `${b.full_name}, ${b.status}\nReason: ${b.reason}`);
+        for (const r of (b.records || []).filter(r => r.emergency || r.dispute)) gone.append(recordBox(b, r));
+        return gone;
       }
+      const row = el('div', 'person wide booked');
 
-      if (b.status === 'booked' && verified) {
+      // Who it is, and their score
+      const who = el('div', 'who');
+      who.append(el('div', 'av', initials(b.full_name)));
+      const text = el('div', 'wtext');
+      text.append(el('div', 'wnm', b.full_name),
+        el('div', 'wsub', [bookedAge[b.id] ? `Age ${bookedAge[b.id].age}` : '', b.postcode_area || ''].filter(Boolean).join(' · ')),
+        el('div', 'wsub', (b.job_roles || []).join(', ')));
+      who.append(text);
+      if (b.score) {
+        const box = el('div', 'sc');
+        // Same colour fade as the worker's profile: green at 100 down to red at 40
+        box.style.setProperty('--h', Math.round(Math.max(0, Math.min(1, (b.score.score - 40) / 60)) * 140));
+        box.append(el('b', '', `${b.score.score}/100`), el('small', '', hasHistory(b.score) ? 'Reliability' : 'No history yet'));
+        who.append(box);
+      }
+      row.append(who, el('div', 'wmail', b.email));
+
+      // Right to work
+      const panel = rtwPanel(b);
+      if (panel) row.append(panel);
+
+      // Cards and anything that needs a look
+      const chips = el('div', 'wchips');
+      if (verified) {
         const cards = verified.filter(c => c.booking_id === b.id).map(c => c.kind);
-        row.append(el('div', '', cards.length ? `Verified: ${cards.join(', ')}` : 'No verified cards yet'));
+        chips.append(el('span', '', cards.length ? `Verified: ${cards.join(', ')}` : 'No verified cards yet'));
+      }
+      if (b.score && hasHistory(b.score)) chips.append(el('span', '', summary(b.score)));
+      if (chips.children.length) row.append(chips);
+      if (verified) {
         // For anyone whose card has run out or been withdrawn since they booked
-        const have = cards.map(c => c.toLowerCase());
+        const have = verified.filter(c => c.booking_id === b.id).map(c => c.kind.toLowerCase());
         const missing = requiredCards(s.requirements).filter(c => !have.includes(c.toLowerCase()));
         if (missing.length && s.end_date >= today()) row.append(el('div', 'record', `Missing required card: ${missing.join(', ')}`));
       }
-
       for (const c of clashes.filter(c => c.booking_id === b.id))
         row.append(el('div', 'record', `Says they can't work: ${niceDate(c.from_date)}${c.to_date === c.from_date ? '' : ` to ${niceDate(c.to_date)}`}`));
+      if (b.score?.flagged) row.append(el('div', 'record', 'Several emergency cancellations in the last 90 days.'));
 
-      if (b.score) {
-        row.append(el('div', '', `Reliability ${b.score.score}/100 · ${hasHistory(b.score) ? summary(b.score) : 'No history yet'}`));
-        if (b.score.flagged) row.append(el('div', 'record', 'Several emergency cancellations in the last 90 days.'));
-        if (b.history) {
-          const past = el('details');
-          past.append(el('summary', '', 'Attendance history'), b.history.map(h => `${niceDate(h.day)}: ${describe(h)}`).join('\n'));
-          row.append(past);
-        }
+      // Main buttons
+      const bar = el('div', 'wbtns');
+      bar.append(actionButton('View profile', 'outline', () => openProfile(s, b)));
+      if (messagesReady) bar.append(actionButton(unreadFor(b.id) ? `Message (${unreadFor(b.id)})` : 'Message', '', () => openChatByBooking(b.id)));
+      row.append(bar);
+
+      if (b.score && b.history) {
+        const past = el('details');
+        past.append(el('summary', '', 'Attendance history'), b.history.map(h => `${niceDate(h.day)}: ${describe(h)}`).join('\n'));
+        row.append(past);
       }
 
-      if (b.status === 'booked') {
-        const mark = (result, done) => act('mark_attendance', { p_booking: b.id, p_result: result }, done);
-        if (b.attendance) {
-          row.append(el('div', 'info', b.attendance === 'completed' ? 'Marked: completed ✓' : 'Marked: absent'));
-          button('Undo', () => mark(null, 'Mark removed.'));
-        } else {
-          if (today() >= s.end_date) button('Mark completed', () => mark('completed', 'Marked as completed.'));
-          if (today() >= s.start_date) button('Mark absent', async () => {
-            if (await ask(`Mark ${b.full_name} as absent?`, 'This lowers their Reliability Score by 15. Only do it if they did not turn up and did not contact you. They can dispute it.', 'Mark absent', false))
-              mark('no_show', 'Marked as absent.');
-          });
-          else row.append(el('div', 'how', 'You can mark attendance once the shift starts.'));
-          button('Reject', async () => {
-            const reason = await ask(`Reject ${b.full_name}?`, 'They will see your reason.', 'Reject', true);
-            if (reason) act('reject_booking', { p_booking: b.id, p_reason: reason }, 'Booking rejected. The place is open again.');
-          });
-        }
+      // Attendance
+      const mark = (result, done) => act('mark_attendance', { p_booking: b.id, p_result: result }, done);
+      const marks = el('div', 'wbtns');
+      if (b.attendance) {
+        row.append(el('div', 'info', b.attendance === 'completed' ? 'Marked: completed ✓' : 'Marked: absent'));
+        marks.append(actionButton('Undo', 'outline', () => mark(null, 'Mark removed.')));
+      } else {
+        if (today() >= s.end_date) marks.append(actionButton('Mark completed', '', () => mark('completed', 'Marked as completed.')));
+        if (today() >= s.start_date) marks.append(actionButton('Mark absent', 'outline', async () => {
+          if (await ask(`Mark ${b.full_name} as absent?`, 'This lowers their Reliability Score by 15. Only do it if they did not turn up and did not contact you. They can dispute it.', 'Mark absent', false))
+            mark('no_show', 'Marked as absent.');
+        }));
+        else row.append(el('div', 'how', 'You can mark attendance once the shift starts.'));
       }
+      if (marks.children.length) row.append(marks);
+      if (!b.attendance) row.append(actionButton('Reject booking', 'reject', async () => {
+        const reason = await ask(`Reject ${b.full_name}?`, 'They will see your reason.', 'Reject', true);
+        if (reason) act('reject_booking', { p_booking: b.id, p_reason: reason }, 'Booking rejected. The place is open again.');
+      }));
 
-      (b.records || []).filter(r => r.emergency || r.dispute).forEach(r => {
-        const box = el('div', 'record', describe(r) + (r.emergency ? `\n${r.emergency_type}: ${r.explanation}` : ''));
-        const review = (action, done) => actionButton(action === 'remove' ? 'Remove record' : action === 'approve' ? 'Approve' : 'Decline', 'link',
-          () => act('review_record', { p_record: r.id, p_action: action }, done));
-        if (r.emergency === 'pending') box.append('\n', review('approve', 'Emergency approved.'), review('decline', 'Emergency declined.'));
-        if (r.dispute) box.append(`\nThe worker says this is wrong: ${r.dispute}\n`, review('remove', 'Record removed.'));
-        row.append(box);
-      });
+      for (const r of (b.records || []).filter(r => r.emergency || r.dispute)) row.append(recordBox(b, r));
       return row;
+    }
+    // An emergency or a dispute on someone's record, with what the agency can do about it
+    function recordBox(b, r) {
+      const box = el('div', 'record', describe(r) + (r.emergency ? `\n${r.emergency_type}: ${r.explanation}` : ''));
+      const review = (action, done) => actionButton(action === 'remove' ? 'Remove record' : action === 'approve' ? 'Approve' : 'Decline', 'link',
+        () => act('review_record', { p_record: r.id, p_action: action }, done));
+      if (r.emergency === 'pending') box.append('\n', review('approve', 'Emergency approved.'), review('decline', 'Emergency declined.'));
+      if (r.dispute) box.append(`\nThe worker says this is wrong: ${r.dispute}\n`, review('remove', 'Record removed.'));
+      return box;
     }
 
     function fill(list, cards, emptyText) {
@@ -2391,7 +2444,7 @@
       panel.append(rtwBadge(state));
       if (check.checked_on) panel.append(el('div', 'how', `${check.method}, ${shortDate(check.checked_on)}${check.recheck_on ? `. Check again by ${shortDate(check.recheck_on)}` : ''}`));
       else if (check.proof) panel.append(el('div', 'how', `Shows: ${check.proof}${check.has_photo ? ' (photo added)' : ''}`));
-      panel.append(actionButton(state === 'ok' ? 'See the check' : 'Check right to work', 'link', () => {
+      panel.append(actionButton(state === 'ok' ? 'See the check' : 'Check right to work', 'outline', () => {
         const s = shifts.find(x => x.id === b.shift_id);
         if (s) openProfile(s, b);
       }));
