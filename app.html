@@ -497,6 +497,20 @@
     button.sbtn .ch .i { width: 18px; height: 18px; stroke-width: 2.6; }
     button.sbtn .pillbtn { margin-left: auto; background: #06b0ea; color: #fff; border-radius: 999px; padding: 8px 16px; font-size: .9rem; font-weight: 800; flex: none; }
 
+    /* ---- Agency view of a worker ---- */
+    .ph { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin: 4px 0 10px; }
+    .ph .nm { font-size: 1.6rem; font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
+    .ph .ag { font-size: 1.05rem; font-weight: 800; margin-top: 5px; }
+    .ph .rl { font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .sc { --h: 140; flex: none; text-align: center; border: 1.5px solid hsl(var(--h) 55% 74%); background: hsl(var(--h) 70% 92%); color: hsl(var(--h) 75% 22%); border-radius: 16px; padding: 8px 12px; }
+    :root[data-theme=dark] .sc { border-color: hsl(var(--h) 40% 32%); background: hsl(var(--h) 45% 16%); color: hsl(var(--h) 70% 80%); }
+    .sc b { display: block; font-size: 1.35rem; line-height: 1.1; }
+    .sc small { font-size: .7rem; font-weight: 700; }
+    .mut { font-size: .86rem; font-weight: 600; color: var(--muted); margin: 0 2px 4px; }
+    .chip2 { display: inline-block; background: var(--chip); color: var(--chip-text); border-radius: 99px; padding: 5px 12px; font-size: .82rem; font-weight: 700; margin: 6px 0 12px; }
+    .savebox summary { font-weight: 800; cursor: pointer; }
+    .savebox .how { margin: 8px 0; }
+
     /* ---- Date of birth ---- */
     .dob[hidden] { display: none; }
     .dob { display: block; margin: 12px 0; }
@@ -940,7 +954,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 38</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 39</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -3397,25 +3411,28 @@
     function drawProfile() {
       const v = profileView();
       $('wprofile-title').textContent = v.name;
-      const head = el('div', 'pro-head');
+      // The top: name, age and area in bold, jobs, and the score on the right
+      $('wprofile-title').textContent = 'Profile';
+      const head = el('div', 'ph');
       const names = el('div');
-      names.append(el('h2', '', v.name), ...(v.age ? [el('div', 'how', `Age ${v.age}`)] : []), el('div', 'how', v.sub));
-      if (v.since) names.append(el('div', 'how', `On SiteUnion since ${monthYear(v.since)}`));
-      head.append(el('span', 'avatar', initials(v.name)), names);
-      const parts = [head];
-      const card = (title, ...children) => { const c = el('div', 'pro-card'); c.append(el('h3', '', title), ...children); parts.push(c); return c; };
-
+      names.append(el('div', 'nm', v.name),
+        el('div', 'ag', [v.age ? `Age ${v.age}` : '', v.area || 'Area not given'].filter(Boolean).join(' · ')),
+        el('div', 'rl', (v.roles || []).join(', ')));
+      head.append(names);
       if (v.score) {
-        const flagged = v.score.flagged ? [el('div', 'record', 'Several emergency cancellations in the last 90 days.')] : [];
-        card('Reliability Score', el('div', 'big', `${v.score.score}/100`),
-          el('div', 'how', hasHistory(v.score) ? summary(v.score) : 'No history yet'), ...flagged);
+        const box = el('div', 'sc');
+        // Green at 100, fading through yellow and orange to red at 40 or less
+        box.style.setProperty('--h', Math.round(Math.max(0, Math.min(1, (v.score.score - 40) / 60)) * 140));
+        box.append(el('b', '', `${v.score.score}/100`), el('small', '', 'Reliability'));
+        head.append(box);
       }
-      const about = card('About');
-      about.append(line(pin, `${v.area || 'Area not given'}${v.miles ? ` · will travel up to ${v.miles} miles` : ''}`),
-        line('<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>', v.email || ''));
-      const roles = el('div', 'tags');
-      roles.append(...(v.roles || []).map(r => el('span', '', r)));
-      about.append(roles);
+      const parts = [head];
+      const mut = text => { if (text) parts.push(el('div', 'mut', text)); };
+      mut([v.email, v.miles ? `travels up to ${v.miles} miles` : ''].filter(Boolean).join(' · '));
+      mut([v.since ? `On SiteUnion since ${monthYear(v.since)}` : '', v.score ? (hasHistory(v.score) ? summary(v.score) : 'No history yet') : ''].filter(Boolean).join(' · '));
+      if (v.sub) parts.push(el('div', 'chip2', v.sub));
+      if (v.score && v.score.flagged) parts.push(el('div', 'record', 'Several emergency cancellations in the last 90 days.'));
+      const card = (title, ...children) => { const c = el('div', 'pro-card'); c.append(el('h3', '', title), ...children); parts.push(c); return c; };
 
       const cards = card('Verified cards');
       if (v.cards.length) {
@@ -3438,8 +3455,9 @@
 
       // Save with a label, and offer work directly
       if (v.workerId && proposalsReady) {
-        const box = card('Saved workers');
-        box.append(el('div', 'how', v.saved ? `Saved as ${v.saved.toLowerCase()}. Tap a label to change it, or tap it again to remove.` : 'Save workers you trust. Pick a label.'));
+        const box = el('details', 'pro-card savebox');
+        box.append(el('summary', '', v.saved ? `Saved as ${v.saved.toLowerCase()}` : 'Save to my list'));
+        box.append(el('div', 'how', v.saved ? 'Tap a label to change it, or tap it again to remove.' : 'Save workers you trust. Pick a label.'));
         const labels = el('div', 'cat');
         labels.append(...categories.map(name => {
           const chip = actionButton(name, '', () => setSaved(v.workerId, v.saved === name ? null : name));
@@ -3447,6 +3465,7 @@
           return chip;
         }));
         box.append(labels);
+        parts.push(box);
       }
       const bar = el('div', 'pro-actions');
       if (v.workerId && proposalsReady) bar.append(actionButton('Offer work', '', () => startOffer(v.workerId, v.name, v.roleHint)));
