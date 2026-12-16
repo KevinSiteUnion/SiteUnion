@@ -465,6 +465,16 @@
     .abox .btns button { flex: 1; padding: 10px; font-size: .9rem; border-radius: 12px; }
     .abox .btns .dark { background: var(--text); color: var(--bg); }
     .abox .btns .ghost { background: var(--chip); color: var(--chip-text); }
+
+    .sbtns { margin-bottom: 6px; }
+    .sech { font-size: .78rem; font-weight: 800; letter-spacing: .06em; color: var(--muted); margin: 16px 4px 8px; }
+    button.sbtn { background: var(--surface); border: 1.5px solid var(--line2); border-bottom-width: 3px; border-radius: 18px; padding: 12px 12px 12px 14px; margin-bottom: 10px; width: 100%; cursor: pointer; }
+    button.sbtn:last-child { border-bottom: 3px solid var(--line2); }
+    button.sbtn.warn { border-color: #f0d9a0; }
+    button.sbtn:active { transform: translateY(2px); border-bottom-width: 1.5px; margin-bottom: 11.5px; }
+    button.sbtn .ch { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; background: var(--tint); color: var(--tint-text); display: grid; place-items: center; flex: none; }
+    button.sbtn .ch .i { width: 18px; height: 18px; stroke-width: 2.6; }
+    button.sbtn .pillbtn { margin-left: auto; background: #06b0ea; color: #fff; border-radius: 999px; padding: 8px 16px; font-size: .9rem; font-weight: 800; flex: none; }
   </style>
 </head>
 <body>
@@ -521,7 +531,7 @@
     <div class="brand"><img src="logo-main.png?v=2" alt="">Site<b>Un<svg class="man" viewBox="0 0 40 100"><use href="#hat-man"/></svg>on</b></div>
   </div>
 
-  <header><a class="logo" href="index.html" aria-label="SiteUnion"><img src="logo-header.png?v=2" alt=""><span aria-hidden="true">Site<b>Un<svg class="man" viewBox="0 0 40 100"><use href="#hat-man"/></svg>on</b></span></a><div class="tools"><button type="button" class="link" id="cog" aria-label="Settings" aria-pressed="false" hidden><svg class="i" style="width:28px;height:28px" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 10.5L21.9 10.7L21.9 13.3L19.4 13.5L18.3 16.2L19.9 18.1L18.1 19.9L16.2 18.3L13.5 19.4L13.3 21.9L10.7 21.9L10.5 19.4L7.8 18.3L5.9 19.9L4.1 18.1L5.7 16.2L4.6 13.5L2.1 13.3L2.1 10.7L4.6 10.5L5.7 7.8L4.1 5.9L5.9 4.1L7.8 5.7L10.5 4.6L10.7 2.1L13.3 2.1L13.5 4.6L16.2 5.7L18.1 4.1L19.9 5.9L18.3 7.8ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z"/></svg></button><button type="button" class="link" id="bell" aria-label="Notifications"><svg class="i" style="width:30px;height:30px" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button></div><div id="notes" role="dialog" aria-label="Notifications" hidden><strong>Notifications</strong><div id="note-list"></div></div></header>
+  <header><a class="logo" href="index.html" aria-label="SiteUnion"><img src="logo-header.png?v=2" alt=""><span aria-hidden="true">Site<b>Un<svg class="man" viewBox="0 0 40 100"><use href="#hat-man"/></svg>on</b></span></a><div class="tools"><button type="button" class="link" id="bell" aria-label="Notifications"><svg class="i" style="width:30px;height:30px" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button><button type="button" class="link" id="cog" aria-label="Settings" aria-pressed="false" hidden><svg class="i" style="width:28px;height:28px" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 10.5L21.9 10.7L21.9 13.3L19.4 13.5L18.3 16.2L19.9 18.1L18.1 19.9L16.2 18.3L13.5 19.4L13.3 21.9L10.7 21.9L10.5 19.4L7.8 18.3L5.9 19.9L4.1 18.1L5.7 16.2L4.6 13.5L2.1 13.3L2.1 10.7L4.6 10.5L5.7 7.8L4.1 5.9L5.9 4.1L7.8 5.7L10.5 4.6L10.7 2.1L13.3 2.1L13.5 4.6L16.2 5.7L18.1 4.1L19.9 5.9L18.3 7.8ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z"/></svg></button></div><div id="notes" role="dialog" aria-label="Notifications" hidden><strong>Notifications</strong><div id="note-list"></div></div></header>
 
   <main>
     <p id="message" role="status" hidden></p>
@@ -1101,8 +1111,9 @@
       if (scoreOpen) $('score-note-box')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
     // One line in a list. With onclick it is a button.
+    const chevron = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
     function stepRow(dot, title, sub, go, onclick) {
-      const row = el(onclick ? 'button' : 'div', 'prow');
+      const row = el(onclick ? 'button' : 'div', onclick ? 'prow sbtn' + (dot.cls === 'todo' ? ' warn' : '') : 'prow');
       if (onclick) row.type = 'button', row.onclick = onclick;
       const mark = el('span', `dot ${dot.cls || ''}`.trim());
       if (dot.icon) mark.innerHTML = ico(dot.icon); else mark.textContent = dot.text || '';
@@ -1110,7 +1121,11 @@
       words.append(title);
       if (sub) words.append(el('small', '', sub));
       row.append(mark, words);
-      if (go) row.append(el('span', 'go', go));
+      if (onclick) {
+        const end = el(go === 'Add' ? 'span' : 'span', go === 'Add' ? 'pillbtn' : 'ch', go === 'Add' ? 'Add' : '');
+        if (go !== 'Add') end.innerHTML = chevron;
+        row.append(end);
+      } else if (go) row.append(el('span', 'go', go));
       return row;
     }
     function drawWProf() {
@@ -1154,17 +1169,18 @@
           row('car', 'I will travel', 'From home', `${wp.travel_miles} miles`),
           row('tool', 'My jobs', '', wp.job_roles.join(', ')),
           row('pound', 'Lowest pay', 'Per hour', wp.min_rate == null ? 'Any' : money(wp.min_rate)));
-        parts.push(list, bigButton('Change my details', 'pencil', 'ghost', () => go('s-details')));
-        const checklist = el('div', 'pcard');
-        checklist.append(stepRow({ cls: 'ok', icon: 'check' }, 'My details'));
-        if (docsReady) checklist.append(stepRow(nVerified ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '+' }, 'My cards', cardsSub, 'Open', () => go('s-cards')));
-        if (rtwReady) checklist.append(stepRow(rtwDone && !declared.problem ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '!' }, 'Right to work', rtwSub, 'Open', () => go('s-rtw')));
+        parts.push(list);
+        const checklist = el('div', 'sbtns');
+        checklist.append(el('div', 'sech', 'TAP TO OPEN'));
+        checklist.append(stepRow({ cls: 'ok', icon: 'check' }, 'My details', 'Postcode, travel, jobs, pay', 'Open', () => go('s-details')));
+        if (docsReady) checklist.append(stepRow(nVerified ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '+' }, 'My cards', cardsSub, nVerified || nPending ? 'Open' : 'Add', () => go('s-cards')));
+        if (rtwReady) checklist.append(stepRow(rtwDone && !declared.problem ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '!' }, 'Right to work', rtwSub, rtwDone && !declared.problem ? 'Open' : 'Add', () => go('s-rtw')));
         if (offReady) checklist.append(stepRow({ icon: 'cal' }, "Days I can't work", offSet.size ? `${plural(offSet.size, 'day')} added` : 'None added', 'Open', () => go('s-off')));
         parts.push(checklist);
         parts.push(actionButton(scoreOpen ? 'How my score works ▴' : 'How my score works ▾', 'link', toggleScore));
         if (scoreOpen) parts.push(scoreNote());
       } else {
-        const steps = el('div', 'pcard');
+        const steps = el('div', 'sbtns');
         steps.append(stepRow(wp ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '1' }, '1. My details', wp ? 'Done' : 'Where you live, your work, your pay', '', () => go('s-details')));
         if (rtwReady) steps.append(stepRow(rtwDone ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '2' }, '2. Right to work', rtwDone ? 'Photo added' : declared ? 'Add a photo to book shifts' : 'Needed before your first day', '', () => go('s-rtw')));
         if (docsReady) steps.append(stepRow(nVerified ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '3' }, '3. My cards', nVerified ? cardsSub : 'CSCS card, tickets', '', () => go('s-cards')));
