@@ -31,13 +31,28 @@
         if (bar) bar.setAttribute('content', dark ? '#0b1626' : '#ffffff');
       };
       window.applyLook();
+      // A saved login means the opening animation (or the app) comes first, never the login form
+      try {
+        const saved = localStorage.getItem('sb-uspkpccqkyuqxuzvdxcl-auth-token');
+        if (saved && saved.length > 20 && !location.hash) {
+          const root = document.documentElement;
+          root.classList.add('returning');
+          if (window.suPref('su-intro', 'on') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('intro-now');
+        }
+      } catch (e) {}
       if (phone.addEventListener) phone.addEventListener('change', window.applyLook);
     })();
   </script>
   <meta name="apple-mobile-web-app-title" content="SiteUnion">
   <link rel="icon" href="icon-192.png?v=4">
   <title>SiteUnion - Log in</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://uspkpccqkyuqxuzvdxcl.supabase.co">
+  <!-- Loads after the first picture is drawn, so the page never waits for the font -->
+  <link id="fonts" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print">
+  <script>var f = document.getElementById('fonts'); f.addEventListener('load', function () { f.media = 'all'; });</script>
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
   <style>
     /* Colours live here, so dark mode only has to swap this list */
     :root {
@@ -186,6 +201,8 @@
     dialog .buttons button { flex: 1; }
     dialog button.back { background: var(--chip); color: var(--chip-text); }
     /* Opening animation: stick man, digger, then smoke */
+    html.returning #auth { display: none; }
+    html.intro-now #intro[hidden] { display: block; }
     #intro { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: linear-gradient(180deg, #1e9ff2 0%, #38b6ff 38%, #8bdcff 70%); animation: intro-out .5s 4.5s forwards; }
     #intro svg { position: absolute; }
     /* The camera follows the stick man, so he stays put and the world slides past. Nearer things move faster. */
@@ -964,8 +981,10 @@
       rtw = [];
       refreshBadges();
       showNotes(false);
-      if (!session || recovering) return;
+      const settled = () => document.documentElement.classList.remove('returning', 'intro-now');
+      if (!session || recovering) return settled();
       playIntro();
+      settled();
 
       const { data, error } = await db.from('profiles')
         .select('full_name, account_type, approved')
