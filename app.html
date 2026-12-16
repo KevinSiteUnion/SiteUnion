@@ -307,6 +307,16 @@
     #attach { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; }
     #attach .dim { position: absolute; inset: 0; background: rgba(8, 18, 34, .42); }
     #attach .sheet { position: relative; background: var(--surface); border-radius: 24px 24px 0 0; padding: 10px 18px calc(env(safe-area-inset-bottom) + 18px); }
+    #sure { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; justify-content: flex-end; }
+    #sure .dim { position: absolute; inset: 0; background: rgba(8, 18, 34, .42); }
+    #sure .sheet { position: relative; background: var(--surface); border-radius: 24px 24px 0 0; padding: 10px 18px calc(env(safe-area-inset-bottom) + 18px); width: 100%; max-width: 560px; margin: 0 auto; }
+    #sure .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 14px; }
+    #sure h3 { font-size: 1.15rem; font-weight: 800; margin: 0 0 4px; }
+    #sure p { margin: 0 0 16px; color: var(--muted); font-weight: 600; }
+    #sure .row { display: flex; gap: 10px; }
+    #sure .row button { flex: 1; }
+    #sure .no { background: var(--line); color: var(--text, inherit); }
+    #sure .yes { background: #d93a3a; color: #fff; }
     #attach .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 14px; }
     #attach h3 { font-size: 1.15rem; font-weight: 800; margin: 0 0 12px; }
     #attach .opts { display: flex; gap: 10px; }
@@ -530,6 +540,10 @@
     .slist button { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; color: var(--text); padding: 15px 0; border: 0; border-top: 1px solid var(--line2); border-radius: 0; font-weight: 600; text-align: left; }
     .slist button:first-child { border-top: 0; }
     .slist button[aria-pressed=true]::after { content: "✓"; color: #1f9d55; font-weight: 800; }
+    .pwwrap { position: relative; display: block; margin-top: 6px; }
+    .pwwrap input { margin-top: 0; padding-right: 50px; }
+    .eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; padding: 0; background: none; color: var(--muted); display: grid; place-items: center; border-radius: 12px; }
+    .eye .i { width: 22px; height: 22px; }
     /* ---- Agency checks and team code ---- */
     label.inline { display: flex; align-items: center; gap: 10px; font-weight: 600; }
     label.inline input { display: inline-block; width: auto; margin: 0; flex: none; }
@@ -1030,7 +1044,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 45</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 47</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1057,8 +1071,17 @@
   </dialog>
 
   <!-- Supabase library (MIT licence), kept here so no other site can change it -->
-  <script src="i18n.js?v=3"></script>
+  <script src="i18n.js?v=5"></script>
   <script src="supabase-2.119.2.js"></script>
+<div id="sure" hidden>
+  <div class="dim" id="sure-dim"></div>
+  <div class="sheet" role="alertdialog" aria-labelledby="sure-q">
+    <div class="grab"></div>
+    <h3 id="sure-q" data-i="lo_q">Log out?</h3>
+    <p data-i="lo_sub">Are you sure you want to log out?</p>
+    <div class="row"><button type="button" class="no" id="sure-no" data-i="cancel">Cancel</button><button type="button" class="yes" id="sure-yes" data-i="logout">Log out</button></div>
+  </div>
+</div>
   <script>
     // Set if the page was opened from a password reset email
     let recovering = location.hash.includes('type=recovery');
@@ -3934,7 +3957,9 @@
       $('forgot').disabled = true;
       const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
       $('forgot').disabled = false;
-      say(error ? "We couldn't send the email just now. Please try again later."
+      say(error ? (error.status === 429 || /rate limit/i.test(error.message)
+          ? 'Too many emails have been sent. Please wait a few minutes and try again.'
+          : `We couldn't send the email just now. Please try again later. (${error.message})`)
         : "If that email has an account, we've sent a link. Check your inbox.");
     };
     $('reset-form').onsubmit = async event => {
@@ -4074,11 +4099,30 @@
       // Back to the front page, where you choose worker or agency
       location.replace('index.html');
     }
-    $('logout').onclick = logOut;
+    // Ask first, so nobody logs out by accident
+    $('logout').onclick = () => { $('sure').hidden = false; $('sure-no').focus(); };
+    const closeSure = () => { $('sure').hidden = true; };
+    $('sure-no').onclick = closeSure;
+    $('sure-dim').onclick = closeSure;
+    $('sure-yes').onclick = () => { closeSure(); logOut(); };
 
     // The front page sends new people here with the right kind of sign-up already chosen
     const joinKind = new URLSearchParams(location.search).get('join');
     $('auth-back').onclick = () => { location.href = 'index.html'; };
+    // An eye on each password box, to see what you typed
+    const EYE = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 4-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+    const eyes = [];
+    ['password', 'new-password', 'pw-new'].forEach(id => {
+      const input = $(id), wrap = el('span', 'pwwrap'), button = el('button', 'eye');
+      button.type = 'button';
+      input.replaceWith(wrap); wrap.append(input, button);
+      const draw = () => { const shown = input.type === 'text'; button.innerHTML = shown ? EYE_OFF : EYE; button.setAttribute('aria-label', suT(shown ? 'hidepw' : 'showpw')); button.setAttribute('aria-pressed', String(shown)); };
+      button.onclick = () => { input.type = input.type === 'text' ? 'password' : 'text'; draw(); input.focus(); };
+      eyes.push(draw); draw();
+    });
+    document.addEventListener('su-lang', () => eyes.forEach(draw => draw()));
+    $('form').addEventListener('reset', () => { $('password').type = 'password'; eyes[0](); });
     // When the language changes, redraw the words that code writes
     document.addEventListener('su-lang', () => {
       setMode(signingUp);

@@ -89,7 +89,12 @@
   "notif": "Phone notifications",
   "non": "Alerts on",
   "noff": "Alerts off",
-  "auto_short": "Auto"
+  "auto_short": "Auto",
+  "showpw": "Show password",
+  "hidepw": "Hide password",
+  "lo_q": "Log out?",
+  "lo_sub": "Are you sure you want to log out?",
+  "cancel": "Cancel"
  },
  "fr": {
   "f_slogan": "Trouver du travail ne devrait pas être plus difficile que de travailler.",
@@ -176,7 +181,12 @@
   "notif": "Notifications sur le téléphone",
   "non": "Alertes activées",
   "noff": "Alertes désactivées",
-  "auto_short": "Auto"
+  "auto_short": "Auto",
+  "showpw": "Afficher le mot de passe",
+  "hidepw": "Masquer le mot de passe",
+  "lo_q": "Se déconnecter ?",
+  "lo_sub": "Voulez-vous vraiment vous déconnecter ?",
+  "cancel": "Annuler"
  },
  "es": {
   "f_slogan": "Encontrar trabajo no debería ser más difícil que trabajar.",
@@ -263,7 +273,12 @@
   "notif": "Notificaciones en el teléfono",
   "non": "Alertas activadas",
   "noff": "Alertas desactivadas",
-  "auto_short": "Auto"
+  "auto_short": "Auto",
+  "showpw": "Mostrar contraseña",
+  "hidepw": "Ocultar contraseña",
+  "lo_q": "¿Cerrar sesión?",
+  "lo_sub": "¿Seguro que quieres cerrar sesión?",
+  "cancel": "Cancelar"
  },
  "ro": {
   "f_slogan": "Găsirea unui loc de muncă nu ar trebui să fie mai grea decât munca în sine.",
@@ -350,7 +365,12 @@
   "notif": "Notificări pe telefon",
   "non": "Alerte pornite",
   "noff": "Alerte oprite",
-  "auto_short": "Auto"
+  "auto_short": "Auto",
+  "showpw": "Arată parola",
+  "hidepw": "Ascunde parola",
+  "lo_q": "Deconectare?",
+  "lo_sub": "Sigur vrei să te deconectezi?",
+  "cancel": "Anulează"
  },
  "pl": {
   "f_slogan": "Szukanie pracy nie powinno być trudniejsze niż sama praca.",
@@ -437,7 +457,12 @@
   "notif": "Powiadomienia na telefonie",
   "non": "Alerty włączone",
   "noff": "Alerty wyłączone",
-  "auto_short": "Auto"
+  "auto_short": "Auto",
+  "showpw": "Pokaż hasło",
+  "hidepw": "Ukryj hasło",
+  "lo_q": "Wylogować się?",
+  "lo_sub": "Na pewno chcesz się wylogować?",
+  "cancel": "Anuluj"
  },
  "bg": {
   "f_slogan": "Намирането на работа не бива да е по-трудно от самата работа.",
@@ -524,7 +549,12 @@
   "notif": "Известия на телефона",
   "non": "Известия включени",
   "noff": "Известия изключени",
-  "auto_short": "Авто"
+  "auto_short": "Авто",
+  "showpw": "Покажи паролата",
+  "hidepw": "Скрий паролата",
+  "lo_q": "Изход?",
+  "lo_sub": "Сигурен ли си, че искаш да излезеш?",
+  "cancel": "Отказ"
  },
  "lt": {
   "f_slogan": "Darbo paieška neturėtų būti sunkesnė nei pats darbas.",
@@ -611,7 +641,12 @@
   "notif": "Pranešimai telefone",
   "non": "Pranešimai įjungti",
   "noff": "Pranešimai išjungti",
-  "auto_short": "Auto"
+  "auto_short": "Auto",
+  "showpw": "Rodyti slaptažodį",
+  "hidepw": "Slėpti slaptažodį",
+  "lo_q": "Atsijungti?",
+  "lo_sub": "Ar tikrai nori atsijungti?",
+  "cancel": "Atšaukti"
  },
  "pt": {
   "f_slogan": "Encontrar trabalho não devia ser mais difícil do que trabalhar.",
@@ -698,7 +733,12 @@
   "notif": "Notificações no telemóvel",
   "non": "Alertas ligados",
   "noff": "Alertas desligados",
-  "auto_short": "Auto"
+  "auto_short": "Auto",
+  "showpw": "Mostrar palavra-passe",
+  "hidepw": "Ocultar palavra-passe",
+  "lo_q": "Terminar sessão?",
+  "lo_sub": "Tens a certeza de que queres terminar sessão?",
+  "cancel": "Cancelar"
  }
 };
   function code() {
