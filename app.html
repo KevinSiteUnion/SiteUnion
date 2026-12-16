@@ -1009,7 +1009,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 40</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 41</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -3849,7 +3849,7 @@
       teamCode = data.code;
       $('tc-code').textContent = codeDashed(data.code);
       $('tc-open').checked = data.open;
-      $('tc-count').textContent = `${data.people} of ${data.max} staff places used.`;
+      $('tc-count').textContent = `${data.people} staff ${data.people === 1 ? 'member' : 'members'} on your team.`;
     }
     const copyText = async text => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
     $('tc-copy').onclick = async () => say(await copyText(codeDashed(teamCode)) ? 'Code copied.' : 'Press and hold the code to copy it.');

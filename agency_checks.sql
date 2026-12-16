@@ -51,8 +51,6 @@ begin
     select o.id into boss from public.profiles o
     where o.team_code = team and o.team_open and o.approved and o.agency_id is null and o.account_type = 'agency';
     if boss is null then raise exception 'That team code is wrong, or the agency has turned joining off.'; end if;
-    if (select count(*) from public.profiles s where s.agency_id = boss) >= 10 then
-      raise exception 'That team is full.'; end if;
     insert into public.profiles (id, full_name, account_type, agency_id) values (new.id, person, 'agency', boss);
     insert into public.activity (agency_id, actor_id, action) values (boss, new.id, 'joined the team');
     perform public.queue_alert(boss, 'New team member', person || ' joined your team.');
@@ -139,7 +137,7 @@ begin
       exception when unique_violation then null; end;
     end loop;
   end if;
-  return json_build_object('code', c, 'open', o, 'people', (select count(*) from public.profiles where agency_id = me), 'max', 10);
+  return json_build_object('code', c, 'open', o, 'people', (select count(*) from public.profiles where agency_id = me));
 end;
 $$;
 
@@ -176,8 +174,7 @@ language sql stable security definer set search_path = '' as $$
   select o.full_name from public.profiles o
   where length(regexp_replace(upper(coalesce(p_code, '')), '[^A-Z0-9]', '', 'g')) = 12
     and o.team_code = regexp_replace(upper(p_code), '[^A-Z0-9]', '', 'g')
-    and o.team_open and o.approved and o.agency_id is null and o.account_type = 'agency'
-    and (select count(*) from public.profiles s where s.agency_id = o.id) < 10;
+    and o.team_open and o.approved and o.agency_id is null and o.account_type = 'agency';
 $$;
 
 -- For someone who already has a new agency account and then gets a code
@@ -195,8 +192,6 @@ begin
   where o.team_code = regexp_replace(upper(coalesce(p_code, '')), '[^A-Z0-9]', '', 'g')
     and o.team_open and o.approved and o.agency_id is null and o.account_type = 'agency';
   if boss is null then raise exception 'That code is wrong, or the agency has turned joining off.'; end if;
-  if (select count(*) from public.profiles s where s.agency_id = boss) >= 10 then
-    raise exception 'That team is full.'; end if;
   update public.profiles set agency_id = boss, applied_at = null where id = me;
   insert into public.activity (agency_id, actor_id, action) values (boss, me, 'joined the team');
   perform public.queue_alert(boss, 'New team member', who || ' joined your team.');
