@@ -14,17 +14,20 @@
   // Called by each language file: exact English text -> translation, templates and functions.
   // Templates use {} for any text and {n} for a number, and {1}, {2} ... in the translation.
   window.suAppDict = function (code, def) {
-    var rules = [];
+    var entry = loading[code] || (loading[code] = { exact: {}, rules: [], sub: null });
+    var add = [];
     (def.tpl || []).forEach(function (pair) {
       var src = pair[0].replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{n\}/g, '(\\d+)').replace(/\{A\}/g, '([A-Z0-9][\\s\\S]*?)').replace(/\{\}/g, '([\\s\\S]+?)');
-      rules.push([new RegExp('^' + src + '$'), function (m) {
-        return pair[1].replace(/\{(\d)\}/g, function (_, i) { var v = m[i]; var t = def.exact && Object.prototype.hasOwnProperty.call(def.exact, v) ? def.exact[v] : (def.sub ? def.sub(v) : null); return t !== null && t !== undefined ? t : v; });
+      add.push([new RegExp('^' + src + '$'), function (m) {
+        var o = pair[1].replace(/\{(\d)\}/g, function (_, i) { var v = m[i]; var t = translate(v); return t !== null && t !== undefined ? t : v; });
+        return o.replace(/([^.])\.\.(\s|$)/g, '$1.$2');   // "déc.." -> "déc."
       }]);
     });
-    (def.fn || []).forEach(function (pair) { rules.push(pair); });
-    var ex = {}; Object.keys(def.exact || {}).forEach(function (k) { ex[k.trim()] = def.exact[k].trim(); });
-    loading[code] = { exact: ex, rules: rules, sub: def.sub || null };
-    if (lang === code) { dict = loading[code]; cache = {}; run(document.body); }
+    (def.fn || []).forEach(function (pair) { add.push(pair); });
+    entry.rules = def.first ? add.concat(entry.rules) : entry.rules.concat(add);
+    Object.keys(def.exact || {}).forEach(function (k) { entry.exact[k.trim()] = def.exact[k].trim(); });
+    if (def.sub && !entry.sub) entry.sub = def.sub;
+    if (lang === code) { dict = entry; cache = {}; run(document.body); }
   };
 
   function translate(en) {
@@ -40,6 +43,11 @@
         var r = dict.rules[i][0].exec(core);
         if (r) { var o = dict.rules[i][1](r); if (o !== null && o !== undefined) { out = o; break; } }
       }
+    }
+    if (out === null && core.indexOf('\n') > -1) {
+      var parts = core.split('\n'), changed = false;
+      parts = parts.map(function (ln) { var t = translate(ln); if (t !== null && t !== ln) { changed = true; return t; } return ln; });
+      if (changed) out = parts.join('\n');
     }
     cache[core] = out;
     return out === null ? null : m[1] + out + m[3];
@@ -63,8 +71,8 @@
       var v = el.getAttribute(a);
       if (saved[a] && saved[a][1] === v) return;
       var out = translate(v);
-      saved[a] = [v, out !== null ? out : v];
-      if (out !== null && out !== v) el.setAttribute(a, out);
+      if (out !== null && out !== v) { saved[a] = [v, out]; el.setAttribute(a, out); }
+      else delete saved[a];                              // not translated (yet): try again later
     });
   }
   function run(root) {
@@ -116,9 +124,11 @@
     if (loading[code]) { dict = loading[code]; run(document.body); watch(); return; }
     dict = null; watch();
     if (!HAVE[code]) return;
-    var s = document.createElement('script');
-    s.src = 'i18n-app-' + code + '.js?v=3';
-    document.head.appendChild(s);
+    ['', '-ag'].forEach(function (part) {
+      var s = document.createElement('script');
+      s.src = 'i18n-app-' + code + part + '.js?v=4';
+      document.head.appendChild(s);
+    });
   }
   document.addEventListener('su-lang', apply);
   window.suAppApply = apply;
