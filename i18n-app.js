@@ -3,7 +3,7 @@
 // English back if the person switches back. Anything it doesn't know stays English.
 // The translations were written by Claude, not by native speakers. Have a native speaker check them.
 (function () {
-  var HAVE = { pl: 1 };   // languages that have an app dictionary so far
+  var HAVE = { pl: 1, fr: 1, es: 1, ro: 1, bg: 1, lt: 1, pt: 1 };   // languages that have an app dictionary so far
   var lang = 'en', dict = null, loading = {}, started = false;
   var SKIP = 'SCRIPT,STYLE,NOSCRIPT,TEXTAREA,INPUT,CODE';
   // Never touch what people typed: chat messages, names, notes.
@@ -117,7 +117,7 @@
     dict = null; watch();
     if (!HAVE[code]) return;
     var s = document.createElement('script');
-    s.src = 'i18n-app-' + code + '.js?v=2';
+    s.src = 'i18n-app-' + code + '.js?v=3';
     document.head.appendChild(s);
   }
   document.addEventListener('su-lang', apply);
