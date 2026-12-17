@@ -1197,7 +1197,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 66</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 67</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1224,7 +1224,7 @@
   </dialog>
 
   <!-- Supabase library (MIT licence), kept here so no other site can change it -->
-  <script src="i18n.js?v=8"></script>
+  <script src="i18n.js?v=9"></script>
   <script src="supabase-2.119.2.js"></script>
 <div id="langsheet" class="psheet" hidden>
   <div class="dim" id="lang-dim"></div>
@@ -1301,7 +1301,7 @@
       if (/invalid login credentials|invalid_credentials/i.test(raw + ' ' + code)) return out('e_login', 'password');
       if (/already registered|already been registered|user_already_exists|email_exists/i.test(raw + ' ' + code)) return out('e_exists', 'email');
       if (/same_password|different from the old/i.test(raw + ' ' + code)) return out('e_same', 'password');
-      if (/weak_password|password should be|at least \d+ characters|password is too short/i.test(raw + ' ' + code)) return out('e_weak', 'password');
+      if (/weak_password|password should (be|contain)|at least \d+ characters|password is too short/i.test(raw + ' ' + code)) return out('e_weak', 'password');
       if (/email_not_confirmed|not confirmed/i.test(raw + ' ' + code)) return out('e_confirm');
       if (status === 429 || /rate.?limit|too many requests|over_(email|request)/i.test(raw + ' ' + code)) return out('e_rate');
       if (/error sending|sending (recovery|confirmation|magic)/i.test(raw)) return out('e_send');
@@ -3741,7 +3741,9 @@
     }, 4000);
 
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
-    const APP_VERSION = 66;
+    // Same rule as Supabase: 8 or more characters, with letters and numbers
+    const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
+    const APP_VERSION = 67;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -4228,6 +4230,7 @@
 
     $('pw-form').onsubmit = async event => {
       event.preventDefault();
+      if (weakPw($('pw-new').value)) return fail({ message: 'password should be at least 8 characters' });
       const { error } = await db.auth.updateUser({ password: $('pw-new').value });
       if (error) return /reauth|recent/i.test(error.message)
         ? say('For safety, log out, log in again, then change your password.', true) : fail(error);
@@ -4287,7 +4290,7 @@
       if (!email) return stop('e_emailreq', $('email'));
       if (!looksLikeEmail(email)) return stop({ message: 'invalid format email' });
       if (!password) return stop('e_pwreq', $('password'));
-      if (signingUp && password.length < 8) return stop({ message: 'password should be at least 8 characters' });
+      if (signingUp && weakPw(password)) return stop({ message: 'password should be at least 8 characters' });
       let birth = null;
       if (signingUp && $('type').value === 'worker') {
         birth = dobRead('su');
@@ -4507,7 +4510,7 @@
       say('');
       const password = $('new-password').value;
       if (!password) { fail(suT('e_pwreq')); $('new-password').classList.add('bad'); return; }
-      if (password.length < 8) return fail({ message: 'password should be at least 8 characters' });
+      if (weakPw(password)) return fail({ message: 'password should be at least 8 characters' });
       const { error } = await db.auth.updateUser({ password });
       if (error) return fail(error);
       // The link logged them in to change the password. Now log them out and send them to the log in page.
