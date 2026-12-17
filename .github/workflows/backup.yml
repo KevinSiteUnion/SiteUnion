@@ -1,0 +1,61 @@
+# Nightly backup of the SiteUnion database.
+# The copy is locked with a passphrase BEFORE it is saved, because this repository is public.
+# Nothing secret is written in this file: the database link and the passphrase live in
+# GitHub's secrets box (Settings > Secrets and variables > Actions).
+name: Nightly database backup
+
+on:
+  schedule:
+    - cron: '17 3 * * *'      # every night at 03:17 (UTC)
+  workflow_dispatch: {}        # lets you press "Run workflow" to test it
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check the secrets are set
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PW: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$PW" ]; then
+            echo "::error::Backup secrets are not set yet (SUPABASE_DB_URL and BACKUP_PASSPHRASE)."
+            exit 1
+          fi
+
+      - name: Install the database tools
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Make the backup
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PW: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          STAMP=$(date -u +%Y-%m-%d)
+          /usr/lib/postgresql/17/bin/pg_dump "$DB" --no-owner --no-privileges -Fc \
+            -n public -n auth -n storage -f "siteunion-$STAMP.dump"
+          # prove the copy can be read before we trust it
+          /usr/lib/postgresql/17/bin/pg_restore --list "siteunion-$STAMP.dump" > /dev/null
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PW" \
+              --symmetric --cipher-algo AES256 -o "siteunion-$STAMP.dump.gpg" "siteunion-$STAMP.dump"
+          rm "siteunion-$STAMP.dump"
+          ls -l siteunion-*.gpg
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+
+      - name: Save the locked copy for 30 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: siteunion-backup-${{ env.STAMP }}
+          path: siteunion-*.gpg
+          retention-days: 30
+          if-no-files-found: error
