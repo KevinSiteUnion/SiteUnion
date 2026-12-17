@@ -128,6 +128,8 @@
     .times { display: flex; gap: 12px; } .times label { flex: 1; min-width: 0; }
     .picker { margin-bottom: 14px; }
     .picker > label { margin: 0; }
+    button.nocard { width: auto; margin: 8px 0 0; padding: 9px 16px; border-radius: 999px; background: var(--surface); color: var(--text); border: 1.5px solid var(--line); font-size: .9rem; font-weight: 700; }
+    button.nocard[aria-pressed=true] { background: #006fa0; border-color: #006fa0; color: #fff; }
     .picked { display: flex; flex-wrap: wrap; gap: 8px; }
     .picked:not(:empty) { margin-top: 8px; }
     .picked button { width: auto; background: var(--tint); color: var(--tint-text); border-radius: 999px; padding: 8px 14px; font-size: .88rem; }
@@ -286,6 +288,11 @@
     #far, #mid { left: 0; bottom: calc(30% - 2px); height: 60%; width: auto; will-change: transform; }
     #far { animation: pan 26s linear forwards; }
     #mid { animation: pan 13s linear forwards; }
+    #ptr { position: fixed; top: calc(env(safe-area-inset-top) + 6px); left: 50%; margin-left: -20px; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); color: var(--link); box-shadow: 0 4px 14px rgba(12, 29, 56, .22), 0 0 0 1px var(--line); display: grid; place-items: center; z-index: 65; opacity: 0; transform: translateY(-70px); pointer-events: none; }
+    #ptr.back { transition: transform .22s ease, opacity .22s ease; }
+    #ptr svg { width: 22px; height: 22px; transition: transform .15s; }
+    #ptr.busy svg { animation: ptrspin .8s linear infinite; }
+    @keyframes ptrspin { to { transform: rotate(360deg); } }
     @keyframes pan { to { transform: translateX(-25%); } }
     #crane { bottom: calc(30% - 2px); height: 60%; width: auto; left: 62%; animation: crane 5s linear forwards; will-change: transform; }
     @keyframes crane { to { transform: translateX(-400px); } }
@@ -423,7 +430,7 @@
     #call.video.live .cinfo .avatar { display: none; }
     #call .cinfo h2 { font-size: 1.7rem; font-weight: 800; margin: 0 0 6px; overflow-wrap: anywhere; }
     #call .cinfo p { margin: 0; font-weight: 600; opacity: .85; }
-    #call .bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; justify-content: center; gap: 22px; padding: 20px 18px calc(env(safe-area-inset-bottom) + 30px); }
+    #call .bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; justify-content: center; align-items: flex-start; gap: 22px; height: auto; margin: 0; border-radius: 0; overflow: visible; background: none; padding: 20px 18px calc(env(safe-area-inset-bottom) + 30px); }
     #call .bar button { width: auto; background: none; color: #fff; display: grid; justify-items: center; gap: 8px; padding: 0; font-size: .78rem; font-weight: 700; }
     #call .bar button i { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .18); }
     #call .bar button i svg { width: 28px; height: 28px; }
@@ -662,6 +669,9 @@
     .psheet .sheet { position: relative; background: var(--surface); border-radius: 24px 24px 0 0; padding: 10px 18px calc(env(safe-area-inset-bottom) + 18px); width: 100%; max-width: 560px; margin: 0 auto; max-height: 85vh; overflow-y: auto; }
     .psheet .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 14px; }
     .psheet h3 { font-size: 1.15rem; font-weight: 800; margin: 0 0 10px; }
+    #notifsheet h3 { text-align: center; }
+    .nbell { width: 64px; height: 64px; border-radius: 50%; background: var(--tint); color: var(--tint-text); display: grid; place-items: center; margin: 0 auto 12px; }
+    .nbell svg { width: 30px; height: 30px; }
     #seg-lang button { display: flex; align-items: center; width: 100%; background: var(--surface); color: var(--text); border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 8px; font-weight: 700; text-align: left; min-height: 50px; }
     #seg-lang button[aria-pressed=true] { border-color: var(--link); background: var(--tint); }
     #seg-lang .flag { font-size: 1.5rem; line-height: 1; margin-right: 12px; }
@@ -793,6 +803,7 @@
 
   <main>
     <p id="message" role="status" hidden></p>
+    <div id="ptr" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v11M7 12l5 5 5-5"/></svg></div>
 
     <!-- Log in and sign up share one form -->
     <section id="auth">
@@ -1141,17 +1152,17 @@
         <h2 id="post-title">Post a shift</h2>
         <div id="offer-banner" class="info" hidden><span id="offer-text"></span> <button type="button" class="link" id="offer-cancel">Cancel</button></div>
         <label>Job role <select id="s-role"><option>Labourer</option><option>Banksman</option><option>Traffic marshal</option><option>Skilled trade</option><option>Plant operator</option><option>Supervisor</option><option>Site manager</option></select></label>
-        <label>Client (the company the work is for) <input id="s-client_name" maxlength="100" required></label>
+        <label>Client (the company the work is for)<span class="req" aria-hidden="true">*</span> <input id="s-client_name" maxlength="100" required></label>
         <div class="picker" id="location-picker">
-          <label for="s-location">Location</label>
+          <label for="s-location">Location<span class="req" aria-hidden="true">*</span></label>
           <input id="s-location" maxlength="100" autocomplete="off" placeholder="Start typing, e.g. Barking" required>
           <div class="options" id="location-options" hidden></div>
         </div>
-        <label>Pay per hour, £ <input id="s-pay_rate" type="number" inputmode="decimal" min="1" max="200" step="0.01" required></label>
+        <label>Pay per hour, £<span class="req" aria-hidden="true">*</span> <input id="s-pay_rate" type="number" inputmode="decimal" min="1" max="200" step="0.01" required></label>
         <label>Paid <select id="s-pay_frequency"><option>Weekly</option><option>Fortnightly</option><option>Monthly</option></select></label>
         <label>Type <select id="s-job_type"><option>Temporary</option><option>Permanent</option></select></label>
-        <label>Start date <input id="s-start_date" type="date" required></label>
-        <label>Expected end date <input id="s-end_date" type="date" required></label>
+        <label>Start date<span class="req" aria-hidden="true">*</span> <input id="s-start_date" type="date" required></label>
+        <label>Expected end date<span class="req" aria-hidden="true">*</span> <input id="s-end_date" type="date" required></label>
         <label>Days <select id="s-days">
           <option value="Mon–Fri">Monday to Friday</option>
           <option value="Mon–Sat">Monday to Saturday</option>
@@ -1166,17 +1177,18 @@
           <label>Start time <select id="s-from"></select></label>
           <label>Finish time <select id="s-to"></select></label>
         </div>
-        <label id="s-places-label">Number of places <input id="s-places" type="number" inputmode="numeric" min="1" max="500" required></label>
+        <label id="s-places-label">Number of places<span class="req" aria-hidden="true">*</span> <input id="s-places" type="number" inputmode="numeric" min="1" max="500" required></label>
         <div class="picker" id="picker">
-          <label for="s-requirements">Cards and qualifications needed</label>
+          <label for="s-requirements">Cards and qualifications needed<span class="req" aria-hidden="true">*</span></label>
+          <button type="button" class="nocard" id="nocard" aria-pressed="false">No card needed</button>
           <div class="picked" id="picked"></div>
           <input id="s-requirements" maxlength="60" autocomplete="off" placeholder="Tap or type, e.g. green CSCS">
           <div class="options" id="options" hidden></div>
-          <p class="how">Workers need every card you pick from the list, or they won't see the shift. "Own PPE" and anything you type yourself are shown, but not checked.</p>
+          <p class="how">Workers need every card you pick from the list, or they won't see the shift. "Own PPE" and anything you type yourself are shown, but not checked. Pick "No card needed" if any worker can do it.</p>
         </div>
-        <label>What the work involves <textarea id="s-duties" rows="2" maxlength="1000" placeholder="" required></textarea></label>
-        <label>Health and safety risks, and how they are controlled <textarea id="s-safety_risks" rows="2" maxlength="1000" placeholder="Write None known if there are none" required></textarea></label>
-        <label>Expenses (paid to or by the worker) <textarea id="s-expenses" rows="2" maxlength="500" placeholder="Write None if there are none" required></textarea></label>
+        <label>What the work involves<span class="req" aria-hidden="true">*</span> <textarea id="s-duties" rows="2" maxlength="1000" placeholder="" required></textarea></label>
+        <label>Health and safety risks, and how they are controlled <textarea id="s-safety_risks" rows="2" maxlength="1000" placeholder="Leave empty if there are none"></textarea></label>
+        <label>Expenses (paid to or by the worker) <textarea id="s-expenses" rows="2" maxlength="500" placeholder="Leave empty if there are none"></textarea></label>
         <label id="s-note-label" hidden>Message to the worker (optional) <textarea id="s-note" rows="2" maxlength="500" placeholder="e.g. Good to have you back, same site as last time"></textarea></label>
         <button id="publish">Publish shift</button>
       </form>
@@ -1185,7 +1197,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 64</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 65</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1230,6 +1242,17 @@
     <button type="button" class="popt" id="pic-cam">Take a photo</button>
     <button type="button" class="popt" id="pic-lib">Choose from my photos</button>
     <button type="button" class="popt bad" id="pic-del" hidden>Remove picture</button>
+  </div>
+</div>
+<div id="notifsheet" class="psheet" hidden>
+  <div class="dim" id="notif-dim"></div>
+  <div class="sheet" role="dialog" aria-labelledby="notif-h">
+    <div class="grab"></div>
+    <div class="nbell" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg></div>
+    <h3 id="notif-h">Don't miss a shift</h3>
+    <p class="how" style="text-align:center;margin:0 0 16px">Turn on notifications to hear about new shifts, bookings and messages, even when the app is closed.</p>
+    <button type="button" class="pbtn" id="notif-yes">Turn on notifications</button>
+    <button type="button" class="popt" id="notif-no" style="text-align:center">Not now</button>
   </div>
 </div>
 <input type="file" id="pic-file-cam" accept="image/*" capture="user" hidden>
@@ -1493,7 +1516,7 @@
       if (asked && LINK_OK.test(asked)) pendingLink = asked;
       if (params.has('open')) { params.delete('open'); history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash); }
     } catch {}
-    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', event => {
+    if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('message', event => {
       const link = event.data && event.data.type === 'open' && event.data.link;
       if (link && LINK_OK.test(link)) { pendingLink = link; followLink(); }
     });
@@ -1834,17 +1857,18 @@
       'start_date', 'end_date', 'hours', 'places', 'requirements', 'duties', 'safety_risks', 'expenses'];
     const niceDate = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
-    async function loadShifts(agency) {
+    let lastShiftSig = '';
+    async function loadShifts(agency, quiet) {
       isAgency = agency;
       const { data, error } = await db.from('shifts').select('*').order('start_date');
       // Workers: which agencies are not taking new bookings (stays empty until fill_credits.sql has been run)
       if (!agency) paused = new Set((await db.rpc('paused_agencies')).data || []);
-      if (error) return say("We couldn't load shifts. Has shifts.sql been run?");
+      if (error) return quiet ? undefined : say("We couldn't load shifts. Has shifts.sql been run?");
       // A deleted shift stays in the database only for the workers who were booked on it
       shifts = agency ? data.filter(x => !x.cancelled_at) : data;
       const result = agency ? await db.rpc('agency_bookings') : await db.from('bookings').select('*');
       bookings = result.data || [];
-      if (result.error) say("We couldn't load bookings. Has booking.sql been run?");
+      if (result.error) { if (quiet) return; say("We couldn't load bookings. Has booking.sql been run?"); }
       $('shifts-title').textContent = agency ? 'Your shifts' : 'Available Shifts';
       if (agency) {
         $('score').textContent = shifts.length;
@@ -1858,7 +1882,12 @@
         await loadHidden();
         drawWProf();
       }
+      // A quiet refresh redraws only if something actually changed, so it never gets in the way of a tap
+      const sig = JSON.stringify([shifts, bookings, verified, rtw, clashes, records, myRel, [...paused]]);
+      if (quiet && sig === lastShiftSig) return;
+      lastShiftSig = sig;
       drawShifts();
+      if (!$('s-shift').hidden && shownShift) drawShift();
       refreshBadges();
     }
 
@@ -2456,13 +2485,23 @@
       qualifications.some(q => q !== 'Own PPE' && q.toLowerCase() === t.toLowerCase()));
 
     function drawPicked() {
+      drawNoCard();
       $('picked').replaceChildren(...picked.map(name => {
         const chip = actionButton(`${name} ✕`, '', () => { picked = picked.filter(p => p !== name); drawPicked(); });
         chip.setAttribute('aria-label', `Remove ${name}`);
         return chip;
       }));
     }
+    const NO_CARD = 'No card needed';
+    function drawNoCard() {
+      const on = picked.includes(NO_CARD);
+      $('nocard').setAttribute('aria-pressed', on);
+      $('s-requirements').disabled = on;
+      if (on) $('options').hidden = true;
+    }
+    $('nocard').onclick = () => { picked = picked.includes(NO_CARD) ? [] : [NO_CARD]; $('s-requirements').value = ''; drawPicked(); };
     function addPicked(name) {
+      picked = picked.filter(p => p !== NO_CARD);
       if (!picked.includes(name)) picked.push(name);
       $('s-requirements').value = '';
       $('options').hidden = true;
@@ -2968,7 +3007,16 @@
         rtwDue && { count: rtwDue, text: `${rtwDue} worker${s(rtwDue)} need${rtwDue === 1 ? 's' : ''} a right to work check`, tab: 'shifts', target: '.rtw-due' },
         rtwMissing && { count: 1, text: photosReady ? 'Add your right to work photo to book shifts' : 'Confirm your right to work to join shifts', tab: 'settings', target: '#wprof', open: 's-rtw' },
         offersOpen() && { count: offersOpen(), text: `${offersOpen()} job offer${offersOpen() === 1 ? '' : 's'} waiting for your answer`, tab: 'mine', target: '#offers' },
-        unread && { count: unread, text: `${unread} new message${s(unread)}`, tab: 'messages', target: '#threads' }
+        ...chats.filter(c => c.unread > 0).flatMap(c => {
+          // Missed calls are told apart from messages when the database can say; if not, a lone missed call is still spotted
+          let calls = missedBy.get(c.other_id) || 0;
+          if (!calls && c.unread === 1 && /^Missed (voice|video)? ?call/i.test(c.last_body || '')) calls = 1;
+          const texts = c.unread - Math.min(calls, c.unread);
+          return [
+            texts > 0 && { count: texts, text: texts === 1 ? `${c.other_name} sent you a message` : `${c.other_name} sent you ${texts} messages`, tab: 'messages', chat: c.other_id },
+            calls > 0 && { count: calls, text: calls === 1 ? `Missed call from ${c.other_name}` : `${calls} missed calls from ${c.other_name}`, tab: 'messages', chat: c.other_id }
+          ];
+        })
       ].filter(Boolean);
     }
 
@@ -3026,7 +3074,7 @@
       event.preventDefault();
       if ($('s-end_date').value < $('s-start_date').value) return say('The end date is before the start date.'), scrollTo(0, 0);
       if ($('s-requirements').value.trim()) return say('Tap a suggestion to add it, or clear the cards box.');
-      if (!picked.length) return say('Add at least one card or qualification.');
+      if (!picked.length) return say('Add a card or qualification, or pick "No card needed".');
       const needs = picked.join(', ');
       if (needs.length > 500) return say('Too many cards. Please remove a few.');
       const days = $('s-days').value || $('s-days-other').value.trim();
@@ -3123,11 +3171,18 @@
     const tick = seen => { const t = el('span', seen ? 'tick seen' : 'tick', seen ? '✓✓' : '✓'); t.setAttribute('aria-label', seen ? 'Seen' : 'Sent'); return t; };
     const aboutShift = c => `${c.role} · ${c.location}, ${niceDate(c.start_date)}${isAgency && c.score != null ? ` · ${c.score}/100` : ''}`;
 
+    let missedBy = new Map();
     async function loadChats() {
       const { data, error } = await db.rpc('my_chats');
       messagesReady = !error && Array.isArray(data);
       chats = messagesReady ? data : [];
       unread = chats.reduce((sum, c) => sum + c.unread, 0);
+      // How many of the unread things are missed calls (stays empty until alert_wording.sql has been run)
+      missedBy = new Map();
+      if (messagesReady && unread) {
+        const calls = await db.rpc('my_unread_calls');
+        if (!calls.error && Array.isArray(calls.data)) calls.data.forEach(r => missedBy.set(r.other_id, r.missed));
+      }
       drawChats();
       refreshBadges();
     }
@@ -3144,7 +3199,14 @@
       const side = el('div', 'side');
       if (talked) { side.append(el('span', 'when', listTime(c.last_at))); if (c.unread) side.append(el('span', 'count', String(c.unread))); }
       else side.append(el('span', 'hello', 'Say hello'));
-      row.append(el('span', 'avatar', initials(c.other_name)), mid, side);
+      const face = el('span', 'avatar', initials(c.other_name));
+      // For an agency, tapping the picture opens that worker's profile. Tapping anywhere else opens the chat.
+      if (isAgency && proposalsReady) {
+        face.setAttribute('role', 'button');
+        face.setAttribute('aria-label', `See ${c.other_name}'s profile`);
+        face.onclick = event => { event.stopPropagation(); openWorker(c.other_id); };
+      }
+      row.append(face, mid, side);
       row.onclick = () => openChat(c.other_id);
       return row;
     }
@@ -3678,10 +3740,64 @@
       } else if (!$('messages').hidden ? beat % 2 === 0 : beat % 8 === 0) loadChats();
     }, 4000);
 
+    // Keeps shifts and spots up to date by itself: every half minute, and when you come back to the app
+    let lastRefresh = Date.now();
+    const quietNow = () => document.hidden || $('tabs').hidden || $('popup').open || !$('thread').hidden || !$('post').hidden || (call || incoming);
+    async function refreshQuiet() {
+      if (quietNow() || Date.now() - lastRefresh < 4000) return;
+      lastRefresh = Date.now();
+      await loadShifts(isAgency, true);
+    }
+    setInterval(refreshQuiet, 30000);
+    document.addEventListener('visibilitychange', refreshQuiet);
+    addEventListener('online', refreshQuiet);
+    addEventListener('focus', refreshQuiet);
+
+    // Pull down from the top of a screen to refresh
+    async function refreshAll() {
+      lastRefresh = Date.now();
+      await Promise.all([loadShifts(isAgency), proposalsReady ? loadProposals() : null, messagesReady ? loadChats() : null]);
+    }
+    (() => {
+      const ptr = $('ptr');
+      let y0 = null, pull = 0, busy = false;
+      const blocked = target => document.hidden || $('tabs').hidden || document.body.classList.contains('sub') || document.body.classList.contains('chatting')
+        || $('popup').open || !$('call').hidden || !$('intro').hidden || !$('thread').hidden || !$('post').hidden || !$('wprofile').hidden
+        || !!(target.closest && target.closest('input, textarea, select, #bubbles, .psheet:not([hidden]), #notes'));
+      const rest = () => { ptr.classList.add('back'); ptr.classList.remove('busy'); ptr.style.opacity = 0; ptr.style.transform = 'translateY(-70px)'; };
+      addEventListener('touchstart', e => {
+        y0 = null;
+        if (busy || e.touches.length !== 1 || scrollY > 0 || blocked(e.target)) return;
+        y0 = e.touches[0].clientY; pull = 0; ptr.classList.remove('back');
+      }, { passive: true });
+      addEventListener('touchmove', e => {
+        if (y0 === null) return;
+        const dy = e.touches[0].clientY - y0;
+        if (dy <= 0 || scrollY > 0) { pull = 0; ptr.style.opacity = 0; return; }
+        pull = Math.min(dy * 0.5, 90);
+        ptr.style.opacity = Math.min(1, pull / 40);
+        ptr.style.transform = `translateY(${pull - 40}px)`;
+        ptr.firstElementChild.style.transform = `rotate(${pull >= 60 ? 180 : 0}deg)`;
+      }, { passive: true });
+      const release = async () => {
+        if (y0 === null) return;
+        y0 = null;
+        if (pull < 60) { pull = 0; return rest(); }
+        busy = true; pull = 0;
+        ptr.classList.add('back', 'busy'); ptr.style.opacity = 1; ptr.style.transform = 'translateY(16px)'; ptr.firstElementChild.style.transform = '';
+        try { await Promise.all([refreshAll(), new Promise(r => setTimeout(r, 600))]); } catch {}
+        busy = false; rest();
+      };
+      addEventListener('touchend', release, { passive: true });
+      addEventListener('touchcancel', () => { y0 = null; pull = 0; rest(); }, { passive: true });
+    })();
+
     // ---- Saved workers and direct offers ----
     const offersOpen = () => offersIn.filter(o => o.status === 'pending').length;
     const dayRange = c => c.from_date === c.to_date ? niceDate(c.from_date) : `${niceDate(c.from_date)} to ${niceDate(c.to_date)}`;
-    const categories = ['Favourite', 'Reliable', 'Banksman', 'Regular', 'Emergency cover'];
+    // Saving a worker needs no label. 'Favourite' is just "saved"; the others are optional extras.
+    const categories = ['Reliable', 'Banksman', 'Regular', 'Emergency cover'];
+    const labelOf = c => c === 'Favourite' ? 'Saved' : c;
     const pin = '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>';
     const calendar = '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>';
 
@@ -3717,8 +3833,8 @@
       const more = el('details', 'wide');
       more.append(el('summary', '', 'Offer details'), [
         `Client: ${o.client_name}`, `${o.job_type}, paid ${o.pay_frequency.toLowerCase()}`,
-        `Ends: ${niceDate(o.end_date)}`, `Work: ${o.duties}`, `Safety: ${o.safety_risks}`, `Expenses: ${o.expenses}`
-      ].join('\n'));
+        `Ends: ${niceDate(o.end_date)}`, `Work: ${o.duties}`, o.safety_risks && o.safety_risks.trim() ? `Safety: ${o.safety_risks}` : '', o.expenses && o.expenses.trim() ? `Expenses: ${o.expenses}` : ''
+      ].filter(Boolean).join('\n'));
       card.append(agency, info, tags, more);
       if (o.note) card.append(el('div', 'info wide', `${o.agency_name}: ${o.note}`));
       const note = text => card.append(el('div', 'info wide', text));
@@ -3754,7 +3870,7 @@
       const card = el('div', 'pro-card');
       const head = el('div', 'pro-head mini');
       const names = el('div');
-      names.append(el('strong', '', w.full_name), el('div', 'how', `${w.category} · ${w.postcode_area || 'Area not given'}`));
+      names.append(el('strong', '', w.full_name), el('div', 'how', `${labelOf(w.category)} · ${w.postcode_area || 'Area not given'}`));
       head.append(el('span', 'avatar', initials(w.full_name)), names);
       const tags = el('div', 'tags');
       tags.append(...(w.job_roles || []).map(r => el('span', '', r)));
@@ -3865,7 +3981,7 @@
       else if (profileFor.extra) profileFor.extra.saved = category;
       drawProfile();
       loadProposals();
-      say(category ? `Saved as ${category.toLowerCase()}.` : 'Removed from your saved workers.');
+      say(!category ? 'Removed from your saved workers.' : category === 'Favourite' ? 'Worker saved.' : `Saved as ${category.toLowerCase()}.`);
     }
 
     // Both ways in end up as the same picture
@@ -4015,19 +4131,23 @@
       }
       if (v.history && v.history.length) card('Recent attendance', el('div', 'how', v.history.map(h => `${niceDate(h.day)}: ${describe(h)}`).join('\n')));
 
-      // Save with a label, and offer work directly
+      // One tap to save. A label is an optional extra, once they are saved.
       if (v.workerId && proposalsReady) {
-        const box = el('details', 'pro-card savebox');
-        box.append(el('summary', '', v.saved ? `Saved as ${v.saved.toLowerCase()}` : 'Save to my list'));
-        box.append(el('div', 'how', v.saved ? 'Tap a label to change it, or tap it again to remove.' : 'Save workers you trust. Pick a label.'));
-        const labels = el('div', 'cat');
-        labels.append(...categories.map(name => {
-          const chip = actionButton(name, '', () => setSaved(v.workerId, v.saved === name ? null : name));
-          chip.setAttribute('aria-pressed', v.saved === name);
-          return chip;
-        }));
-        box.append(labels);
-        parts.push(box);
+        if (!v.saved) parts.push(bigButton('Save worker', '', '', () => setSaved(v.workerId, 'Favourite')));
+        else {
+          const box = el('details', 'pro-card savebox');
+          const label = v.saved === 'Favourite' ? '' : ` · ${v.saved.toLowerCase()}`;
+          box.append(el('summary', '', `Saved ✓${label}`));
+          box.append(el('div', 'how', 'Add a label if you want one. It is optional.'));
+          const labels = el('div', 'cat');
+          labels.append(...categories.map(name => {
+            const chip = actionButton(name, '', () => setSaved(v.workerId, v.saved === name ? 'Favourite' : name));
+            chip.setAttribute('aria-pressed', v.saved === name);
+            return chip;
+          }));
+          box.append(labels, actionButton('Remove from saved workers', 'link', () => setSaved(v.workerId, null)));
+          parts.push(box);
+        }
       }
       const bar = el('div', 'pro-actions');
       if (v.workerId && proposalsReady) bar.append(actionButton('Offer work', '', () => startOffer(v.workerId, v.name, v.roleHint)));
@@ -4059,7 +4179,7 @@
     const drawSegs = [];
     document.querySelectorAll('[data-ico]').forEach(box => { box.classList.add('ico-box'); box.innerHTML = ico(box.dataset.ico); });
     // While a sheet is open, only the sheet reacts to touch. The page behind stays put.
-    ['langsheet', 'picsheet', 'sure', 'attach'].forEach(id => $(id) && $(id).addEventListener('touchmove', event => {
+    ['langsheet', 'picsheet', 'notifsheet', 'sure', 'attach'].forEach(id => $(id) && $(id).addEventListener('touchmove', event => {
       const sheet = $(id).querySelector('.sheet');
       if (sheet.contains(event.target) && sheet.scrollHeight > sheet.clientHeight + 1) return;
       event.preventDefault();
@@ -4103,7 +4223,8 @@
       $('note-list').replaceChildren(...notifications().map(n => actionButton(`${n.text} →`, '', () => {
         showNotes(false);
         openTab(n.tab);
-        if (n.open) go(n.open);
+        if (n.chat) openChat(n.chat);
+        else if (n.open) go(n.open);
         else document.querySelector(n.target)?.scrollIntoView({ behavior: 'smooth' });
       })));
     }
@@ -4421,10 +4542,29 @@
       const subscription = await thisDevice();
       const on = !!subscription && Notification.permission === 'granted';
       if (on) await saveDevice(subscription);
+      askForAlerts(on);
       drawAlerts(on, on ? 'Alerts are on for this device.'
         : Notification.permission === 'denied' ? "Alerts are blocked. Allow them in your phone's settings for SiteUnion."
         : 'Get a buzz about new shifts, bookings and card checks, even when the app is closed.');
     }
+    // Like other apps: once, a friendly question on a tap, because phones only allow it that way.
+    // "Not now" asks again in a week. Allowing or blocking is final.
+    const ASK_KEY = 'su-notif-ask';
+    function askForAlerts(on) {
+      if (on || !canAlert || !alertsKey || Notification.permission !== 'default') return;
+      try { if (Date.now() - Number(localStorage.getItem(ASK_KEY) || 0) < 7 * 864e5) return; } catch {}
+      let tries = 0;
+      const attempt = () => {
+        if (Notification.permission !== 'default' || !$('notifsheet').hidden) return;
+        const busy = document.hidden || $('tabs').hidden || !$('intro').hidden || $('popup').open || !$('call').hidden || !!document.querySelector('.psheet:not([hidden])') || !$('crop').hidden;
+        if (!busy) { $('notifsheet').hidden = false; $('notif-yes').focus(); }
+        else if (++tries < 12) setTimeout(attempt, 2500); // the opening animation or something else is on screen: try again soon
+      };
+      setTimeout(attempt, 3000);
+    }
+    const closeNotif = () => { $('notifsheet').hidden = true; try { localStorage.setItem(ASK_KEY, String(Date.now())); } catch {} };
+    $('notif-no').onclick = $('notif-dim').onclick = closeNotif;
+    $('notif-yes').onclick = () => { closeNotif(); $('alerts-button').click(); };
     $('alerts-button').onclick = async () => {
       const button = $('alerts-button');
       button.disabled = true;
@@ -4567,6 +4707,7 @@
     }
     swipeToClose($('langsheet'), closeLang);
     swipeToClose($('picsheet'), closePic);
+    swipeToClose($('notifsheet'), closeNotif);
     swipeToClose($('attach'), closeAttach);
     (() => {
       const toast = $('message'); let x0 = null, y0 = null, dx = 0, dy = 0;
