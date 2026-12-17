@@ -1178,7 +1178,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 60</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 61</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1713,7 +1713,7 @@
       return row;
     }
     function drawWProf() {
-      if (gated && !$('setup').hidden) drawSetup();
+      if (gated) drawSetup(); // even while another screen is open, so it is up to date when you come back
       const box = $('wprof');
       box.hidden = !workerMode;
       if (!workerMode) return;
@@ -3047,6 +3047,7 @@
     function openTab(name) {
       // Until a new worker has finished setting up, everything leads back to the setup screen
       if (gated && !extras.includes(name)) name = 'setup';
+      if (gated && name === 'setup') drawSetup();
       if (!extras.includes(name)) navStack = [];
       [...screens.map(([screen]) => screen), ...extras].forEach(screen => $(screen).hidden = screen !== name);
       $('cog').setAttribute('aria-pressed', name === 'prefs');
