@@ -44,7 +44,7 @@ Deno.serve(async (request) => {
       try {
         const push = webpush.generateRequestDetails(
           { endpoint: alert.endpoint, keys: { p256dh: alert.p256dh, auth: alert.auth } },
-          JSON.stringify({ title: alert.title, body: alert.body }),
+          JSON.stringify({ title: alert.title, body: alert.body, link: alert.link ?? null }),
           {
             TTL: 86400,
             urgency: 'high',

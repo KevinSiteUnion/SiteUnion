@@ -37,7 +37,7 @@
         if (saved && saved.length > 20 && !location.hash) {
           const root = document.documentElement;
           root.classList.add('returning');
-          if (window.suPref('su-intro', 'on') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('su-back')) root.classList.add('intro-now');
+          if (window.suPref('su-intro', 'on') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('su-back') && !/[?&]open=/.test(location.search)) root.classList.add('intro-now');
         }
         // Logged out, with nothing else asked for: the front page comes first, not a log-in form
         else if (!saved && !location.hash && !/[?&](join|team|login)=/.test(location.search)) location.replace('index.html');
@@ -1185,7 +1185,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 63</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 64</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1365,6 +1365,7 @@
 
     // Shows the account screen if someone is logged in, otherwise the form
     async function show() {
+      linkReady = false;
       const { data: { session } } = await db.auth.getSession();
       $('auth').hidden = !!session;
       $('account').hidden = !session || recovering;
@@ -1468,6 +1469,8 @@
       drawWProf(); drawOffCard();
       refreshBadges();
       if (back && !gated && (screens.some(([name]) => name === back) || back === 'prefs')) openTab(back);
+      linkReady = true;
+      followLink();
     }
 
     // Plays once each time the app is opened, while the home screen loads underneath
@@ -1482,7 +1485,29 @@
       try { sessionStorage.setItem('su-back', JSON.stringify({ tab: visibleScreen() || null, prev: beforePrefs, agency: isAgency, t: Date.now() })); } catch {}
     }));
     addEventListener('pageshow', event => { if (event.persisted) try { sessionStorage.removeItem('su-back'); } catch {} });
-    let introPlayed = !!backTo, introTimer;
+    // A tap on a phone alert can open one shift: "shift:<id>" arrives in the address or from the alert handler
+    let pendingLink = null, linkReady = false;
+    const LINK_OK = /^shift:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    try {
+      const params = new URLSearchParams(location.search), asked = params.get('open');
+      if (asked && LINK_OK.test(asked)) pendingLink = asked;
+      if (params.has('open')) { params.delete('open'); history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash); }
+    } catch {}
+    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', event => {
+      const link = event.data && event.data.type === 'open' && event.data.link;
+      if (link && LINK_OK.test(link)) { pendingLink = link; followLink(); }
+    });
+    async function followLink() {
+      if (!pendingLink || !linkReady || gated) return;
+      const id = pendingLink.slice(6).toLowerCase();
+      pendingLink = null;
+      await loadShifts(isAgency); // fresh, in case it was booked or removed while the alert sat there
+      const s = shifts.find(x => x.id === id);
+      openTab('shifts'); // so Back comes here
+      if (!s) return say("That shift isn't available any more.");
+      openShift(s, !isAgency && bookings.some(b => b.shift_id === s.id));
+    }
+    let introPlayed = !!backTo || !!pendingLink, introTimer;
     function playIntro() {
       if (introPlayed || suPref('su-intro', 'on') === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       introPlayed = true;

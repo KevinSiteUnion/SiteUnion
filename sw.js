@@ -1,19 +1,27 @@
 // Shows SiteUnion alerts, even when the app is closed. It doesn't store any pages.
+// An alert can carry a link such as "shift:<id>", so a tap opens that shift.
+const LINK = /^shift:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 self.addEventListener('push', event => {
   let alert = {};
   try { alert = event.data.json(); } catch {}
   event.waitUntil(self.registration.showNotification(alert.title || 'SiteUnion', {
     body: alert.body || '',
-    icon: 'icon-192.png?v=4'
+    icon: 'icon-192.png?v=4',
+    data: { link: LINK.test(alert.link || '') ? alert.link : null }
   }));
 });
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+  const link = event.notification.data && event.notification.data.link;
   event.waitUntil((async () => {
     const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const app = open.find(client => client.url.includes('app.html'));
-    if (app) return app.focus();
-    return self.clients.openWindow('app.html');
+    if (app) {
+      if (link) app.postMessage({ type: 'open', link });
+      return app.focus();
+    }
+    return self.clients.openWindow(link ? 'app.html?open=' + encodeURIComponent(link) : 'app.html');
   })());
 });
