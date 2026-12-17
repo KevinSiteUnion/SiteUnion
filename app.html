@@ -482,6 +482,16 @@
     #prefs h3 { font-size: 1.05rem; margin: 20px 0 8px; }
     #prefs h3:first-of-type { margin-top: 0; }
     #prefs .links { margin: 14px 0; font-size: .92rem; } #prefs .links a { color: var(--link); margin-right: 16px; }
+    #agency-body .scard { margin-bottom: 14px; }
+    #agency-body .ag-top { align-items: center; text-align: center; padding: 22px 16px; gap: 8px; }
+    #agency-body .ag-top .avatar { width: 76px; height: 76px; border-radius: 50%; font-size: 1.7rem; }
+    #agency-body .ag-top h3 { margin: 6px 0 0; font-size: 1.3rem; }
+    #agency-body .ag-top .how { margin: 4px 0 0; }
+    #agency-body .stats { gap: 0; padding: 6px 14px; }
+    #agency-body .stats h3 { padding: 8px 0; font-size: 1rem; }
+    #agency-body .stats div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); color: var(--muted); }
+    #agency-body .stats b { color: var(--text); }
+    #agency-body h3.sub { margin: 18px 2px 8px; }
     #s-help details.scard { margin: 0 0 9px; }
     #s-help summary { display: flex; align-items: center; gap: 12px; list-style: none; cursor: pointer; min-height: 34px; color: var(--text); }
     #s-help summary::-webkit-details-marker { display: none; }
@@ -1008,15 +1018,26 @@
       </div>
 
       <!-- Worker screens, opened from Profile and My Shifts. Back goes to where you were. -->
+      <div id="s-agency" hidden>
+        <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Agency</h2></div>
+        <div id="agency-body"></div>
+      </div>
       <div id="s-help" hidden>
         <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-i="help">Help</h2></div>
         <p class="how" data-i="help_intro">Quick answers to common questions.</p>
-        <details class="scard" open><summary><b data-i="h_q1">How do I book a shift?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a1">Tap Quick book on a shift. Your place is reserved straight away. You don't wait for the agency to accept.</p></details>
-        <details class="scard"><summary><b data-i="h_q2">Do I pay anything?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a2">No. Workers never pay to see or book shifts on SiteUnion.</p></details>
-        <details class="scard"><summary><b data-i="h_q3">What is my Reliability Score?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a3">A number out of 100. It only goes down for a no-show or a late cancellation. A new worker starts on 100. Approved emergencies and shifts an agency cancels never count against you.</p></details>
-        <details class="scard"><summary><b data-i="h_q4">How do I cancel a shift?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a4">Open My Shifts and tap Cancel booking. Give the agency a reason. Cancelling with a day's notice or more doesn't affect your score.</p></details>
-        <details class="scard"><summary><b data-i="h_q5">What does “No card needed” mean?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a5">The shift doesn't ask for a CSCS or other card, so you can book it without one.</p></details>
-        <details class="scard"><summary><b data-i="h_q6">Why does the agency check my right to work?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a6">By law an agency must check your right to work before your first day. They can see your email and the proof you chose in your profile.</p></details>
+        <details class="scard hw" open><summary><b data-i="h_q1">How do I book a shift?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a1">Tap Quick book on a shift. Your place is reserved straight away. You don't wait for the agency to accept.</p></details>
+        <details class="scard hw"><summary><b data-i="h_q2">Do I pay anything?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a2">No. Workers never pay to see or book shifts on SiteUnion.</p></details>
+        <details class="scard hw"><summary><b data-i="h_q3">What is my Reliability Score?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a3">A number out of 100. It only goes down for a no-show or a late cancellation. A new worker starts on 100. Approved emergencies and shifts an agency cancels never count against you.</p></details>
+        <details class="scard hw"><summary><b data-i="h_q4">How do I cancel a shift?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a4">Open My Shifts and tap Cancel booking. Give the agency a reason. Cancelling with a day's notice or more doesn't affect your score.</p></details>
+        <details class="scard hw"><summary><b data-i="h_q5">What does “No card needed” mean?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a5">The shift doesn't ask for a CSCS or other card, so you can book it without one.</p></details>
+        <details class="scard hw"><summary><b data-i="h_q6">Why does the agency check my right to work?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a6">By law an agency must check your right to work before your first day. They can see your email and the proof you chose in your profile.</p></details>
+        <details class="scard ha" hidden><summary><b data-i="ha_q1">How do I post a shift?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="ha_a1">Tap Post. Add the role, pay, dates and places, choose the cards needed (or No card needed), then tap Publish shift. Safety risks and expenses are optional.</p></details>
+        <details class="scard ha" hidden><summary><b data-i="ha_q2">Do I have to accept bookings?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="ha_a2">No. A worker's place is reserved the moment they tap Quick book. You can Reject a booking, but you must give a reason. The worker is told and the place reopens.</p></details>
+        <details class="scard ha" hidden><summary><b data-i="ha_q3">Do I have to check right to work?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="ha_a3">Yes. Your agency must check every worker before they start. SiteUnion does not do this check. Do the official check, then tap Record the check on their booking.</p></details>
+        <details class="scard ha" hidden><summary><b data-i="ha_q4">How does the Reliability Score work?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="ha_a4">A number out of 100 that shows attendance only. Completed +5, late cancellation −10, no-show −15. Emergencies you approve and bookings you reject don't change it. Tap Mark completed or Didn't turn up after the shift.</p></details>
+        <details class="scard ha" hidden><summary><b data-i="ha_q5">What can I see about a worker?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="ha_a5">Their name, email, postcode area, job roles, Reliability Score and verified cards, plus any days they can't work. You don't see their minimum rate or card photos. Contact details are hidden once a booking is cancelled or rejected.</p></details>
+        <details class="scard ha" hidden><summary><b data-i="ha_q6">How do I add a colleague?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="ha_a6">The owner opens Account and taps Add a staff member. Your colleague creates an agency account and enters the one-time code.</p></details>
+        <details class="scard ha" hidden><summary><b data-i="ha_q7">How do I delete a shift?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="ha_a7">Open the shift and tap Delete shift. Anyone booked is cancelled and told, and it never lowers their score.</p></details>
         <a class="scard srow" id="help-mail" href="mailto:support@site-union.com"><span class="sico g" data-ico="mail"></span><span class="sl"><b data-i="h_stuck">Still stuck?</b><small data-i="h_stuck_sub">Email support@site-union.com</small></span></a>
       </div>
       <div id="s-all" hidden>
@@ -1252,7 +1273,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 72</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 73</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1279,7 +1300,7 @@
   </dialog>
 
   <!-- Supabase library (MIT licence), kept here so no other site can change it -->
-  <script src="i18n.js?v=11"></script>
+  <script src="i18n.js?v=12"></script>
   <script src="supabase-2.119.2.js"></script>
 <div id="langsheet" class="psheet" hidden>
   <div class="dim" id="lang-dim"></div>
@@ -1448,7 +1469,7 @@
       $('auth').hidden = !!session;
       $('account').hidden = !session || recovering;
       $('reset').hidden = !session || !recovering;
-      ['post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'wprof', 's-shift', 's-all', 's-help', 's-details', 's-rtw', 's-cards', 's-off', 'help-row', 'plan', 'plan-banner', 'plans-admin',
+      ['post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'wprof', 's-shift', 's-all', 's-help', 's-agency', 's-details', 's-rtw', 's-cards', 's-off', 'help-row', 'plan', 'plan-banner', 'plans-admin',
         'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'pending', 'apps-admin', 'invite', 'notif-row', 'head-notif'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
       ['team-list', 'history-list', 'wprof', 'off-card', 'rtw-body', 'doc-list', 'cal'].forEach(id => $(id).replaceChildren());
@@ -1522,7 +1543,8 @@
           el('p', 'how', no ? (team.reason ? `Reason: ${team.reason}` : '') : `We're checking ${team?.name || 'your agency'}. You'll get a notification when you're approved. Usually the same day.`),
           el('p', 'how', no ? 'If you think this is a mistake, contact us using the details on the Privacy page.' : 'Joining a colleague? Enter their team code under Account.'));
       }
-      $('worker-tools').hidden = $('see-all').hidden = $('help-row').hidden = agency;
+      $('worker-tools').hidden = $('see-all').hidden = agency;
+      $('help-row').hidden = false;
       if (!agency) { loadAvatar(session.user.id); await loadProfile(session.user.id); }
       if (!agency) await loadAvailability();
       isAgency = agency;
@@ -2566,7 +2588,12 @@
       $('a-' + id).oninput = () => { $(id).value = $('a-' + id).value; drawShifts(); };
     });
     // Help: one answer open at a time
-    $('help-row').onclick = () => go('s-help');
+    $('help-row').onclick = () => {
+      document.querySelectorAll('#s-help .hw').forEach(d => d.hidden = isAgency);
+      document.querySelectorAll('#s-help .ha').forEach(d => d.hidden = !isAgency);
+      const first = document.querySelector(isAgency ? '#s-help .ha' : '#s-help .hw'); document.querySelectorAll('#s-help details').forEach(d => d.open = d === first);
+      go('s-help');
+    };
     document.querySelectorAll('#s-help details').forEach(d => d.addEventListener('toggle', () => { if (d.open) document.querySelectorAll('#s-help details').forEach(o => { if (o !== d) o.open = false; }); }));
     $('see-all').onclick = () => { filters.forEach(id => { $(id).value = ''; $('a-' + id).value = ''; }); drawShifts(); go('s-all'); };
     document.querySelectorAll('[data-panel]').forEach(chip => chip.onclick = () => {
@@ -3242,7 +3269,7 @@
     const icons = { people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.7 3.5 2.7 3.5 6"/>', home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' };
     let screens = [];
     // Screens that aren't in the bottom menu: Settings, a conversation, a worker's profile
-    const extras = ['prefs', 'thread', 'wprofile', 's-shift', 's-all', 's-help', 's-details', 's-rtw', 's-cards', 's-off'];
+    const extras = ['prefs', 'thread', 'wprofile', 's-shift', 's-all', 's-help', 's-agency', 's-details', 's-rtw', 's-cards', 's-off'];
     // Full screens with their own back arrow: no logo bar, no bottom menu
     const subs = ['wprofile', 's-shift', 's-details', 's-rtw', 's-cards', 's-off'];
     const visibleScreen = () => [...screens.map(([screen]) => screen), ...extras].find(id => !$(id).hidden);
@@ -3266,7 +3293,7 @@
       document.body.classList.toggle('chatting', name === 'thread');
       document.body.classList.toggle('sub', subs.includes(name));
       if (name === 'thread') { fitChat(); const box = $('bubbles'); box.scrollTop = box.scrollHeight; }
-      [...$('tabs').children].forEach(button => button.setAttribute('aria-pressed', button.dataset.screen === name || (name === 's-all' && button.dataset.screen === 'shifts')));
+      [...$('tabs').children].forEach(button => button.setAttribute('aria-pressed', button.dataset.screen === name || (name === 's-all' && button.dataset.screen === 'shifts') || (name === 's-agency' && button.dataset.screen === 'messages')));
       scrollTo(0, 0);
     }
     function setUpTabs(agency, approved) {
@@ -3336,6 +3363,12 @@
         face.setAttribute('aria-label', `See ${c.other_name}'s profile`);
         face.onclick = event => { event.stopPropagation(); openWorker(c.other_id); };
       }
+      // For a worker, tapping the picture opens that agency's page
+      if (!isAgency) {
+        face.setAttribute('role', 'button');
+        face.setAttribute('aria-label', `See ${c.other_name}`);
+        face.onclick = event => { event.stopPropagation(); openAgency(c.other_id, c.other_name); };
+      }
       row.append(face, mid, side);
       row.onclick = () => openChat(c.other_id);
       return row;
@@ -3391,7 +3424,7 @@
       chatData = t;
       $('thread-name').textContent = t.other_name;
       $('thread-avatar').textContent = initials(t.other_name);
-      $('thread-who').classList.toggle('tap', isAgency);
+      $('thread-who').classList.toggle('tap', true);
       const sh = t.shift;
       $('thread-shift').textContent = sh ? `${sh.role} · ${sh.location}, ${niceDate(sh.start_date)}` : '';
       $('thread-card').hidden = !sh;
@@ -3837,7 +3870,7 @@
       loadChats();
     };
     $('thread-back').onclick = () => { closeAttach(); openWith = null; pendingMsgs = []; goBack(); if (!$('messages').hidden) loadChats(); };
-    $('thread-who').onclick = () => { if (isAgency && openWith) openWorker(openWith); };
+    $('thread-who').onclick = () => { if (!openWith) return; if (isAgency) openWorker(openWith); else openAgency(openWith, $('thread-name').textContent); };
     $('thread-card-view').onclick = () => { navStack = []; openTab(isAgency ? 'shifts' : 'mine'); loadChats(); };
 
     // On an iPhone the keyboard shrinks the visible area. Keep the chat exactly that size.
@@ -3908,7 +3941,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 72;
+    const APP_VERSION = 73;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -4155,6 +4188,30 @@
       profileFor = { kind: 'worker', id, ov: data };
       go('wprofile');
       drawProfile();
+    }
+    // What a worker sees about an agency: who they are, your history with them, and their open shifts.
+    // There is no Message button here. A chat only exists for a booking.
+    function openAgency(id, name) {
+      drawAgency(id, name);
+      go('s-agency');
+    }
+    function drawAgency(id, name) {
+      const t = today();
+      const theirs = shifts.filter(s => s.agency_id === id);
+      const mine = bookings.filter(b => b.status === 'booked' && theirs.some(s => s.id === b.shift_id));
+      const finished = mine.filter(b => { const s = theirs.find(x => x.id === b.shift_id); return s.end_date < t && b.attendance !== 'no_show'; });
+      const open = theirs.filter(s => s.end_date >= t && !s.cancelled_at);
+      const top = el('div', 'scard ag-top');
+      const badge = el('span', 'state ok', 'Approved by SiteUnion');
+      top.append(el('span', 'avatar', initials(name)), el('h3', '', name), badge, el('p', 'how', 'Approved to post shifts on SiteUnion.'));
+      const stats = el('div', 'scard stats');
+      stats.append(el('h3', '', `You and ${name}`));
+      [['Shifts you booked', mine.length], ['Shifts you finished', finished.length], ['Open shifts now', open.length]].forEach(([label, n]) => {
+        const row = el('div'); row.append(el('span', '', label), el('b', '', String(n))); stats.append(row);
+      });
+      const parts = [top, stats];
+      if (open.length) parts.push(el('h3', 'sub', 'Their open shifts'), ...open.map(s => shiftCard(s)));
+      $('agency-body').replaceChildren(...parts);
     }
     // Pick a label to save, pick the same label again to take them off the list
     async function setSaved(workerId, category) {
