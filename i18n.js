@@ -5,6 +5,8 @@
   var LANGS = [['en', 'English', 'en-GB'], ['fr', 'Français', 'fr'], ['es', 'Español', 'es'], ['ro', 'Română', 'ro'], ['pl', 'Polski', 'pl'], ['bg', 'Български', 'bg'], ['lt', 'Lietuvių', 'lt'], ['pt', 'Português', 'pt-PT']];
   var T = {
  "en": {
+  "share": "Share SiteUnion",
+  "copied": "Link copied",
   "s_look": "Look and feel",
   "s_notif": "Notifications",
   "d_sub": "Match my phone, light or dark",
@@ -118,6 +120,8 @@
   "pwchanged": "Password changed. Log in with your new password."
  },
  "fr": {
+  "share": "Partager SiteUnion",
+  "copied": "Lien copié",
   "s_look": "Apparence",
   "s_notif": "Notifications",
   "d_sub": "Comme mon téléphone, clair ou sombre",
@@ -231,6 +235,8 @@
   "pwchanged": "Mot de passe changé. Connecte-toi avec ton nouveau mot de passe."
  },
  "es": {
+  "share": "Compartir SiteUnion",
+  "copied": "Enlace copiado",
   "s_look": "Apariencia",
   "s_notif": "Notificaciones",
   "d_sub": "Como mi móvil, claro u oscuro",
@@ -344,6 +350,8 @@
   "pwchanged": "Contraseña cambiada. Inicia sesión con tu nueva contraseña."
  },
  "ro": {
+  "share": "Distribuie SiteUnion",
+  "copied": "Link copiat",
   "s_look": "Aspect",
   "s_notif": "Notificări",
   "d_sub": "Ca telefonul meu, luminos sau întunecat",
@@ -457,6 +465,8 @@
   "pwchanged": "Parola a fost schimbată. Conectează-te cu noua parolă."
  },
  "pl": {
+  "share": "Udostępnij SiteUnion",
+  "copied": "Link skopiowany",
   "s_look": "Wygląd",
   "s_notif": "Powiadomienia",
   "d_sub": "Jak w telefonie, jasny lub ciemny",
@@ -570,6 +580,8 @@
   "pwchanged": "Hasło zmienione. Zaloguj się nowym hasłem."
  },
  "bg": {
+  "share": "Сподели SiteUnion",
+  "copied": "Връзката е копирана",
   "s_look": "Външен вид",
   "s_notif": "Известия",
   "d_sub": "Като телефона ми, светъл или тъмен",
@@ -683,6 +695,8 @@
   "pwchanged": "Паролата е сменена. Влез с новата си парола."
  },
  "lt": {
+  "share": "Dalintis SiteUnion",
+  "copied": "Nuoroda nukopijuota",
   "s_look": "Išvaizda",
   "s_notif": "Pranešimai",
   "d_sub": "Kaip mano telefone, šviesus ar tamsus",
@@ -796,6 +810,8 @@
   "pwchanged": "Slaptažodis pakeistas. Prisijunk su nauju slaptažodžiu."
  },
  "pt": {
+  "share": "Partilhar o SiteUnion",
+  "copied": "Ligação copiada",
   "s_look": "Aparência",
   "s_notif": "Notificações",
   "d_sub": "Como o meu telemóvel, claro ou escuro",
