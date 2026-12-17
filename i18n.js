@@ -5,6 +5,11 @@
   var LANGS = [['en', 'English', 'en-GB'], ['fr', 'Français', 'fr'], ['es', 'Español', 'es'], ['ro', 'Română', 'ro'], ['pl', 'Polski', 'pl'], ['bg', 'Български', 'bg'], ['lt', 'Lietuvių', 'lt'], ['pt', 'Português', 'pt-PT']];
   var T = {
  "en": {
+  "s_look": "Look and feel",
+  "s_notif": "Notifications",
+  "d_sub": "Match my phone, light or dark",
+  "ts_sub": "Make everything bigger",
+  "n_sub": "New shifts and bookings",
   "f_slogan": "Finding work shouldn't be harder than doing the work.",
   "f_sub": "Book construction shifts in a few taps.",
   "f_how": "HOW IT WORKS",
@@ -113,6 +118,11 @@
   "pwchanged": "Password changed. Log in with your new password."
  },
  "fr": {
+  "s_look": "Apparence",
+  "s_notif": "Notifications",
+  "d_sub": "Comme mon téléphone, clair ou sombre",
+  "ts_sub": "Tout agrandir",
+  "n_sub": "Nouveaux shifts et réservations",
   "f_slogan": "Trouver du travail ne devrait pas être plus difficile que de travailler.",
   "f_sub": "Réserve des missions sur les chantiers en quelques touches.",
   "f_how": "COMMENT ÇA MARCHE",
@@ -221,6 +231,11 @@
   "pwchanged": "Mot de passe changé. Connecte-toi avec ton nouveau mot de passe."
  },
  "es": {
+  "s_look": "Apariencia",
+  "s_notif": "Notificaciones",
+  "d_sub": "Como mi móvil, claro u oscuro",
+  "ts_sub": "Todo más grande",
+  "n_sub": "Nuevos turnos y reservas",
   "f_slogan": "Encontrar trabajo no debería ser más difícil que trabajar.",
   "f_sub": "Reserva turnos en la construcción con unos toques.",
   "f_how": "CÓMO FUNCIONA",
@@ -329,6 +344,11 @@
   "pwchanged": "Contraseña cambiada. Inicia sesión con tu nueva contraseña."
  },
  "ro": {
+  "s_look": "Aspect",
+  "s_notif": "Notificări",
+  "d_sub": "Ca telefonul meu, luminos sau întunecat",
+  "ts_sub": "Totul mai mare",
+  "n_sub": "Ture noi și rezervări",
   "f_slogan": "Găsirea unui loc de muncă nu ar trebui să fie mai grea decât munca în sine.",
   "f_sub": "Rezervă ture în construcții cu câteva atingeri.",
   "f_how": "CUM FUNCȚIONEAZĂ",
@@ -437,6 +457,11 @@
   "pwchanged": "Parola a fost schimbată. Conectează-te cu noua parolă."
  },
  "pl": {
+  "s_look": "Wygląd",
+  "s_notif": "Powiadomienia",
+  "d_sub": "Jak w telefonie, jasny lub ciemny",
+  "ts_sub": "Wszystko większe",
+  "n_sub": "Nowe zmiany i rezerwacje",
   "f_slogan": "Szukanie pracy nie powinno być trudniejsze niż sama praca.",
   "f_sub": "Rezerwuj zmiany na budowie kilkoma dotknięciami.",
   "f_how": "JAK TO DZIAŁA",
@@ -545,6 +570,11 @@
   "pwchanged": "Hasło zmienione. Zaloguj się nowym hasłem."
  },
  "bg": {
+  "s_look": "Външен вид",
+  "s_notif": "Известия",
+  "d_sub": "Като телефона ми, светъл или тъмен",
+  "ts_sub": "Всичко по-голямо",
+  "n_sub": "Нови смени и резервации",
   "f_slogan": "Намирането на работа не бива да е по-трудно от самата работа.",
   "f_sub": "Резервирай смени в строителството с няколко докосвания.",
   "f_how": "КАК РАБОТИ",
@@ -653,6 +683,11 @@
   "pwchanged": "Паролата е сменена. Влез с новата си парола."
  },
  "lt": {
+  "s_look": "Išvaizda",
+  "s_notif": "Pranešimai",
+  "d_sub": "Kaip mano telefone, šviesus ar tamsus",
+  "ts_sub": "Viskas didesnė",
+  "n_sub": "Naujos pamainos ir rezervacijos",
   "f_slogan": "Darbo paieška neturėtų būti sunkesnė nei pats darbas.",
   "f_sub": "Rezervuok pamainas statybose keliais paspaudimais.",
   "f_how": "KAIP TAI VEIKIA",
@@ -761,6 +796,11 @@
   "pwchanged": "Slaptažodis pakeistas. Prisijunk su nauju slaptažodžiu."
  },
  "pt": {
+  "s_look": "Aparência",
+  "s_notif": "Notificações",
+  "d_sub": "Como o meu telemóvel, claro ou escuro",
+  "ts_sub": "Tudo maior",
+  "n_sub": "Novos turnos e reservas",
   "f_slogan": "Encontrar trabalho não devia ser mais difícil do que trabalhar.",
   "f_sub": "Reserva turnos na construção com alguns toques.",
   "f_how": "COMO FUNCIONA",
