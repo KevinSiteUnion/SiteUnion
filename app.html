@@ -900,13 +900,13 @@
           <label class="panel" id="f-date" hidden>Starting on or after <input id="from" type="date"></label>
           <label class="panel" id="f-role" hidden>Job role <select id="role-filter"><option value="">Any role</option><option>Labourer</option><option>Banksman</option><option>Traffic marshal</option><option>Skilled trade</option><option>Plant operator</option><option>Supervisor</option><option>Site manager</option></select></label>
           <div class="slides" id="slides">
-            <div class="slide"><h3>Got your CSCS card?</h3><p>Find your first construction shift with SiteUnion.</p><button type="button" class="browse">Browse Shifts →</button><svg viewBox="0 0 120 110" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2" opacity=".35"><path d="M20 110V8h90M20 8l20 14H20M95 8v30M45 110V55h65v55M45 73h65M45 91h65M67 55v55M89 55v55"/></g><g transform="rotate(10 60 72)"><rect x="18" y="45" width="92" height="58" rx="8" fill="#fff"/><rect x="28" y="57" width="42" height="7" rx="3" fill="#0c1d38"/><rect x="28" y="70" width="34" height="5" rx="2" fill="#b9c8da"/><rect x="28" y="80" width="38" height="5" rx="2" fill="#b9c8da"/><rect x="76" y="57" width="25" height="32" rx="4" fill="#e3f5fd"/><circle cx="88.500" cy="68" r="6" fill="#0a6fa8"/><path d="M79 89c0-16 19-16 19 0z" fill="#0a6fa8"/></g></svg></div>
-            <div class="slide"><h3>Stop chasing agencies</h3><p>See available construction shifts in one place.</p><button type="button" class="browse">Browse Shifts →</button></div>
-            <div class="slide"><h3>Complete your profile</h3><p>Add your area, job roles and minimum rate.</p><button type="button" id="to-profile">Go to Profile →</button></div>
+            <div class="slide"><h3>Got your CSCS card?</h3><p>Find your first construction shift with SiteUnion.</p><button type="button" class="browse">Browse Shifts <span aria-hidden="true">→</span></button><svg viewBox="0 0 120 110" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2" opacity=".35"><path d="M20 110V8h90M20 8l20 14H20M95 8v30M45 110V55h65v55M45 73h65M45 91h65M67 55v55M89 55v55"/></g><g transform="rotate(10 60 72)"><rect x="18" y="45" width="92" height="58" rx="8" fill="#fff"/><rect x="28" y="57" width="42" height="7" rx="3" fill="#0c1d38"/><rect x="28" y="70" width="34" height="5" rx="2" fill="#b9c8da"/><rect x="28" y="80" width="38" height="5" rx="2" fill="#b9c8da"/><rect x="76" y="57" width="25" height="32" rx="4" fill="#e3f5fd"/><circle cx="88.500" cy="68" r="6" fill="#0a6fa8"/><path d="M79 89c0-16 19-16 19 0z" fill="#0a6fa8"/></g></svg></div>
+            <div class="slide"><h3>Stop chasing agencies</h3><p>See available construction shifts in one place.</p><button type="button" class="browse">Browse Shifts <span aria-hidden="true">→</span></button></div>
+            <div class="slide"><h3>Complete your profile</h3><p>Add your area, job roles and minimum rate.</p><button type="button" id="to-profile">Go to Profile <span aria-hidden="true">→</span></button></div>
           </div>
           <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
         </div>
-        <div class="row"><h2 id="shifts-title"></h2><button type="button" class="link" id="see-all">See all →</button></div>
+        <div class="row"><h2 id="shifts-title"></h2><button type="button" class="link" id="see-all">See all <span aria-hidden="true">→</span></button></div>
         <div id="hidden-note" class="info" hidden></div>
         <div id="plan-banner" hidden></div>
         <div id="list"></div>
@@ -1232,7 +1232,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 70</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 71</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -2005,6 +2005,9 @@
 
     function actionButton(text, className, onclick) {
       const button = el('button', className, text);
+      // A trailing arrow is only decoration: a screen reader should not read it out
+      const arrow = /^(.*\S)\s+([→›])$/.exec(text);
+      if (arrow) { button.textContent = arrow[1] + ' '; const mark = el('span', '', arrow[2]); mark.setAttribute('aria-hidden', 'true'); button.append(mark); }
       button.type = 'button';
       button.onclick = onclick;
       return button;
@@ -2289,7 +2292,9 @@
           card.append(abox('blue', 'Place reserved', state === 'ok'
             ? `${s.agency_name} has checked your right to work.`
             : `Before your first day, ${s.agency_name} must check your right to work and ID. They can see your email.`));
-          action.append(actionButton('Cancel booking', 'link', () => cancelBooking(s, booking)));
+          const cancelBtn = actionButton('Cancel booking', 'link', () => cancelBooking(s, booking));
+          cancelBtn.setAttribute('aria-label', `Cancel booking for ${s.role} in ${s.location}`);
+          action.append(cancelBtn);
         }
         const mineRecords = records.filter(r => r.booking_id === booking.id && r.kind !== 'completed');
         mineRecords.forEach(r => card.append(myRecord(r, s)));
@@ -2297,24 +2302,31 @@
           card.append(abox('warn', 'Attendance: absent', `${s.agency_name} recorded you as absent on ${niceDate(s.start_date)}. This counts towards your Reliability Score.`));
         shownMessage = mineRecords.some(r => r.kind === 'no_show' && !r.dispute && messagesReady);
         if (messagesReady && !shownMessage && (booking.status === 'booked' || chatForBooking(booking.id)))
-          action.append(actionButton(booking.status !== 'booked' ? 'View messages' : unreadFor(booking.id) ? `Message (${unreadFor(booking.id)})` : 'Message',
-            'link', () => openChat(s.agency_id)));
+        {
+          const unread = unreadFor(booking.id);
+          const msgBtn = actionButton(booking.status !== 'booked' ? 'View messages' : unread ? `Message (${unread})` : 'Message',
+            'link', () => openChat(s.agency_id));
+          msgBtn.setAttribute('aria-label', (booking.status !== 'booked' ? `View messages with ${s.agency_name}` : `Message ${s.agency_name}`) + (unread && booking.status === 'booked' ? `, ${unread} unread` : ''));
+          action.append(msgBtn);
+        }
       } else {
         const label = bookLabel(s, booking);
         const button = actionButton(label || 'Quick book', 'net', () => bookShift(s, 'Quick book this shift?'));
         button.disabled = !!label;
+        button.setAttribute('aria-label', `${(label || 'Quick book').replace(/[✓✔]/g, '').trim()} ${s.role} in ${s.location}`);
         const more = actionButton('See details ›', 'ghost', () => openShift(s, mine));
+        more.setAttribute('aria-label', `See details ${s.role} in ${s.location}`);
         action.classList.add('two');
         action.append(button, more);
       }
       card.append(action);
-      return mine && booking && booking.status !== 'booked' ? swipeRemovable(card, booking) : card;
+      return mine && booking && booking.status !== 'booked' ? swipeRemovable(card, booking, s) : card;
     }
     // A cancelled shift can be swiped left to remove it from My Shifts. The booking stays on record, so the score never changes.
     const hiddenBooking = b => b.status !== 'booked' && b.hidden_at && b.changed_at && new Date(b.hidden_at) >= new Date(b.changed_at);
-    function swipeRemovable(card, booking) {
+    function swipeRemovable(card, booking, s) {
       const W = 96, wrap = el('div', 'swipe'), panel = el('button', 'swipe-remove', 'Remove');
-      panel.type = 'button'; panel.setAttribute('aria-label', 'Remove this cancelled shift from My Shifts');
+      panel.type = 'button'; panel.setAttribute('aria-label', s ? `Remove cancelled shift, ${s.role} in ${s.location}` : 'Remove this cancelled shift from My Shifts');
       wrap.append(panel, card);
       let x0 = null, y0 = null, dx = 0, base = 0, locked = null, moved = false, busy = false;
       const isOpen = () => wrap.classList.contains('open');
@@ -2385,7 +2397,11 @@
           const text = await ask('Dispute this record?', 'Say what is wrong. The agency will see it.', 'Send', true);
           if (text) act('dispute_record', { p_record: r.id, p_text: text }, 'Sent to the agency.');
         }));
-        if (r.kind === 'no_show' && messagesReady) buttons.push(actionButton('Message', 'ghost', () => openChat(s.agency_id)));
+        if (r.kind === 'no_show' && messagesReady) {
+          const m = actionButton('Message', 'ghost', () => openChat(s.agency_id));
+          m.setAttribute('aria-label', `Message ${s.agency_name}`);
+          buttons.push(m);
+        }
       }
       return abox(kind, title, text, ...buttons);
     }
@@ -3867,7 +3883,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 70;
+    const APP_VERSION = 71;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
