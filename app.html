@@ -1197,7 +1197,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 65</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 66</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -3740,6 +3740,24 @@
       } else if (!$('messages').hidden ? beat % 2 === 0 : beat % 8 === 0) loadChats();
     }, 4000);
 
+    // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
+    const APP_VERSION = 66;
+    async function checkVersion() {
+      try {
+        const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const latest = parseInt(await res.text(), 10);
+        if (!(latest > APP_VERSION) || sessionStorage.getItem('su-updated') === String(latest)) return;
+        // busy with a form, chat or call: try again next time
+        if (location.hash || !/^(\?v=\d+)?$/.test(location.search)) return; // keep sign-in and reset links intact
+        if (document.hidden || $('popup').open || !$('thread').hidden || !$('post').hidden || call || incoming) return;
+        sessionStorage.setItem('su-updated', String(latest));
+        location.replace('app.html?v=' + latest);
+      } catch {}
+    }
+    checkVersion();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+
     // Keeps shifts and spots up to date by itself: every half minute, and when you come back to the app
     let lastRefresh = Date.now();
     const quietNow = () => document.hidden || $('tabs').hidden || $('popup').open || !$('thread').hidden || !$('post').hidden || (call || incoming);
@@ -4539,7 +4557,15 @@
         alertsKey = answer.ok ? (await answer.json()).publicKey : null;
       } catch {}
       if (!alertsKey) return drawAlerts(false, "Alerts aren't switched on yet.");
-      const subscription = await thisDevice();
+      let subscription = await thisDevice();
+      // Already allowed on this phone but not set up for this account: switch it on by itself
+      if (!subscription && Notification.permission === 'granted') {
+        try {
+          await navigator.serviceWorker.register('sw.js');
+          const registration = await navigator.serviceWorker.ready;
+          subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(alertsKey) });
+        } catch {}
+      }
       const on = !!subscription && Notification.permission === 'granted';
       if (on) await saveDevice(subscription);
       askForAlerts(on);
@@ -4560,7 +4586,7 @@
         if (!busy) { $('notifsheet').hidden = false; $('notif-yes').focus(); }
         else if (++tries < 12) setTimeout(attempt, 2500); // the opening animation or something else is on screen: try again soon
       };
-      setTimeout(attempt, 3000);
+      setTimeout(attempt, 1200);
     }
     const closeNotif = () => { $('notifsheet').hidden = true; try { localStorage.setItem(ASK_KEY, String(Date.now())); } catch {} };
     $('notif-no').onclick = $('notif-dim').onclick = closeNotif;
