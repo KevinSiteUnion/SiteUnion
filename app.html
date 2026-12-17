@@ -587,6 +587,7 @@
     article.tap { cursor: pointer; }
     .swipe { position: relative; overflow: hidden; border-radius: 20px; }
     .swipe article { touch-action: pan-y; position: relative; margin-bottom: 14px; }
+    .swipe-hint { margin: 2px 0 0; text-align: center; font-size: .8rem; font-weight: 700; color: var(--muted, #5c6b82); }
     .swipe-remove { position: absolute; right: 0; top: 0; bottom: 14px; width: 96px; border-radius: 0 20px 20px 0; background: #d92d20; color: #fff; font-weight: 800; font-size: .95rem; display: grid; place-items: center; padding: 0; visibility: hidden; }
     .swipe.peek .swipe-remove { visibility: visible; }
     article.tap:focus-visible { outline: 3px solid #006fa0; outline-offset: 2px; }
@@ -1231,7 +1232,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 69</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 70</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -2278,6 +2279,7 @@
         if (booking.status !== 'booked') {
           card.append(abox(s.cancelled_at ? 'blue' : 'warn', s.cancelled_at ? 'Cancelled by the agency' : booking.status === 'rejected' ? 'Removed by the agency' : 'You cancelled',
             s.cancelled_at ? `${s.agency_name} deleted this shift. It doesn't affect your score.` : booking.reason));
+          card.append(el('p', 'swipe-hint wide', '‹  Swipe left to remove'));
         } else if (booking.attendance === 'completed') {
           card.append(abox('ok', 'Attendance: completed ✓', 'This counts towards your Reliability Score.'));
         } else if (finished && booking.attendance !== 'no_show') {
@@ -3865,7 +3867,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 69;
+    const APP_VERSION = 70;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
