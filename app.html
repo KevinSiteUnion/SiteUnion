@@ -482,6 +482,14 @@
     #prefs h3 { font-size: 1.05rem; margin: 20px 0 8px; }
     #prefs h3:first-of-type { margin-top: 0; }
     #prefs .links { margin: 14px 0; font-size: .92rem; } #prefs .links a { color: var(--link); margin-right: 16px; }
+    #s-help details.scard { margin: 0 0 9px; }
+    #s-help summary { display: flex; align-items: center; gap: 12px; list-style: none; cursor: pointer; min-height: 34px; color: var(--text); }
+    #s-help summary::-webkit-details-marker { display: none; }
+    #s-help summary b { font-weight: 800; }
+    #s-help summary .chev { margin-left: auto; color: var(--link); display: grid; flex: none; }
+    #s-help details[open] summary .chev { transform: rotate(90deg); }
+    #s-help details p.how { margin: 8px 0 2px; font-size: .92rem; line-height: 1.45; }
+    #s-help #help-mail { margin-top: 16px; }
     #pw { margin: 0 0 9px; font-size: 1rem; white-space: normal; }
     #pw summary { padding: 0; min-height: 40px; display: flex; align-items: center; gap: 12px; list-style: none; cursor: pointer; font-weight: 800; color: var(--text); }
     #pw summary::-webkit-details-marker { display: none; }
@@ -1000,6 +1008,17 @@
       </div>
 
       <!-- Worker screens, opened from Profile and My Shifts. Back goes to where you were. -->
+      <div id="s-help" hidden>
+        <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-i="help">Help</h2></div>
+        <p class="how" data-i="help_intro">Quick answers to common questions.</p>
+        <details class="scard" open><summary><b data-i="h_q1">How do I book a shift?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a1">Tap Quick book on a shift. Your place is reserved straight away. You don't wait for the agency to accept.</p></details>
+        <details class="scard"><summary><b data-i="h_q2">Do I pay anything?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a2">No. Workers never pay to see or book shifts on SiteUnion.</p></details>
+        <details class="scard"><summary><b data-i="h_q3">What is my Reliability Score?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a3">A number out of 100. It only goes down for a no-show or a late cancellation. A new worker starts on 100. Approved emergencies and shifts an agency cancels never count against you.</p></details>
+        <details class="scard"><summary><b data-i="h_q4">How do I cancel a shift?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a4">Open My Shifts and tap Cancel booking. Give the agency a reason. Cancelling with a day's notice or more doesn't affect your score.</p></details>
+        <details class="scard"><summary><b data-i="h_q5">What does “No card needed” mean?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a5">The shift doesn't ask for a CSCS or other card, so you can book it without one.</p></details>
+        <details class="scard"><summary><b data-i="h_q6">Why does the agency check my right to work?</b><span class="chev" data-ico="chev"></span></summary><p class="how" data-i="h_a6">By law an agency must check your right to work before your first day. They can see your email and the proof you chose in your profile.</p></details>
+        <a class="scard srow" id="help-mail" href="mailto:support@site-union.com"><span class="sico g" data-ico="mail"></span><span class="sl"><b data-i="h_stuck">Still stuck?</b><small data-i="h_stuck_sub">Email support@site-union.com</small></span></a>
+      </div>
       <div id="s-all" hidden>
         <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>All shifts</h2></div>
         <div id="all-tools">
@@ -1105,6 +1124,7 @@
           <button type="button" class="swt" id="sw-notif" role="switch" aria-checked="false" aria-label="Phone notifications"></button></div>
         <p class="shead" data-i="lang">Language</p>
         <button type="button" class="scard srow" id="lang-row" aria-haspopup="dialog"><span class="sico p" data-ico="globe"></span><span class="sl"><b data-i="lang">Language</b></span><span class="sv" id="sv-seg-lang"></span><span class="chev" data-ico="chev"></span></button>
+        <button type="button" class="scard srow" id="help-row" hidden><span class="sico o" data-ico="help"></span><span class="sl"><b data-i="help">Help</b><small data-i="help_sub">Common questions</small></span><span class="chev" data-ico="chev"></span></button>
         <div id="alerts" hidden>
           <p class="how" id="alerts-text"></p>
           <button id="alerts-button" type="button" hidden>Turn on alerts</button>
@@ -1232,7 +1252,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 71</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 72</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1259,7 +1279,7 @@
   </dialog>
 
   <!-- Supabase library (MIT licence), kept here so no other site can change it -->
-  <script src="i18n.js?v=10"></script>
+  <script src="i18n.js?v=11"></script>
   <script src="supabase-2.119.2.js"></script>
 <div id="langsheet" class="psheet" hidden>
   <div class="dim" id="lang-dim"></div>
@@ -1428,7 +1448,7 @@
       $('auth').hidden = !!session;
       $('account').hidden = !session || recovering;
       $('reset').hidden = !session || !recovering;
-      ['post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'wprof', 's-shift', 's-all', 's-details', 's-rtw', 's-cards', 's-off', 'plan', 'plan-banner', 'plans-admin',
+      ['post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'wprof', 's-shift', 's-all', 's-help', 's-details', 's-rtw', 's-cards', 's-off', 'help-row', 'plan', 'plan-banner', 'plans-admin',
         'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'pending', 'apps-admin', 'invite', 'notif-row', 'head-notif'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
       ['team-list', 'history-list', 'wprof', 'off-card', 'rtw-body', 'doc-list', 'cal'].forEach(id => $(id).replaceChildren());
@@ -1502,7 +1522,7 @@
           el('p', 'how', no ? (team.reason ? `Reason: ${team.reason}` : '') : `We're checking ${team?.name || 'your agency'}. You'll get a notification when you're approved. Usually the same day.`),
           el('p', 'how', no ? 'If you think this is a mistake, contact us using the details on the Privacy page.' : 'Joining a colleague? Enter their team code under Account.'));
       }
-      $('worker-tools').hidden = $('see-all').hidden = agency;
+      $('worker-tools').hidden = $('see-all').hidden = $('help-row').hidden = agency;
       if (!agency) { loadAvatar(session.user.id); await loadProfile(session.user.id); }
       if (!agency) await loadAvailability();
       isAgency = agency;
@@ -1611,6 +1631,8 @@
       spark: '<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 17l.8 2.200L22 20l-2.200.8L19 23l-.8-2.200L16 20l2.200-.8z"/>',
       out: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
       chev: '<path d="M9 5l7 7-7 7"/>',
+      help: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 17h.01"/>',
+      mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
       star: '<path d="M12 3l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L12 16.800 6.600 19.700l1.100-6.100L3.200 9.400l6.100-.8z"/>'
     };
     const ico = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
@@ -2543,6 +2565,9 @@
       $(id).oninput = () => { $('a-' + id).value = $(id).value; drawShifts(); };
       $('a-' + id).oninput = () => { $(id).value = $('a-' + id).value; drawShifts(); };
     });
+    // Help: one answer open at a time
+    $('help-row').onclick = () => go('s-help');
+    document.querySelectorAll('#s-help details').forEach(d => d.addEventListener('toggle', () => { if (d.open) document.querySelectorAll('#s-help details').forEach(o => { if (o !== d) o.open = false; }); }));
     $('see-all').onclick = () => { filters.forEach(id => { $(id).value = ''; $('a-' + id).value = ''; }); drawShifts(); go('s-all'); };
     document.querySelectorAll('[data-panel]').forEach(chip => chip.onclick = () => {
       const open = $(chip.dataset.panel).hidden;
@@ -3217,7 +3242,7 @@
     const icons = { people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.7 3.5 2.7 3.5 6"/>', home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' };
     let screens = [];
     // Screens that aren't in the bottom menu: Settings, a conversation, a worker's profile
-    const extras = ['prefs', 'thread', 'wprofile', 's-shift', 's-all', 's-details', 's-rtw', 's-cards', 's-off'];
+    const extras = ['prefs', 'thread', 'wprofile', 's-shift', 's-all', 's-help', 's-details', 's-rtw', 's-cards', 's-off'];
     // Full screens with their own back arrow: no logo bar, no bottom menu
     const subs = ['wprofile', 's-shift', 's-details', 's-rtw', 's-cards', 's-off'];
     const visibleScreen = () => [...screens.map(([screen]) => screen), ...extras].find(id => !$(id).hidden);
@@ -3883,7 +3908,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 71;
+    const APP_VERSION = 72;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
