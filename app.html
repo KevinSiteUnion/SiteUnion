@@ -170,8 +170,8 @@
     article h3 { font-size: 1.2rem; }
     .top { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 4px; }
     .top h3 { overflow-wrap: break-word; min-width: 0; }
-    #shifts .line { font-weight: 700; }
-    #shifts .spots { font-weight: 800; }
+    #shifts .line, #s-all .line { font-weight: 700; }
+    #shifts .spots, #s-all .spots { font-weight: 800; }
     .spots { white-space: nowrap; background: var(--ok-bg); color: var(--ok-text); border-radius: 999px; padding: 5px 10px; font-size: .75rem; }
     .line { display: flex; gap: 8px; align-items: start; font-size: .9rem; margin-top: 3px; }
     .line .i { color: var(--link2); width: 17px; height: 17px; margin-top: 2px; }
@@ -585,6 +585,10 @@
 
     /* ---- Shift screen, tap-to-open cards, attendance boxes ---- */
     article.tap { cursor: pointer; }
+    .swipe { position: relative; overflow: hidden; border-radius: 20px; }
+    .swipe article { touch-action: pan-y; position: relative; margin-bottom: 14px; }
+    .swipe-remove { position: absolute; right: 0; top: 0; bottom: 14px; width: 96px; border-radius: 0 20px 20px 0; background: #d92d20; color: #fff; font-weight: 800; font-size: .95rem; display: grid; place-items: center; padding: 0; visibility: hidden; }
+    .swipe.peek .swipe-remove { visibility: visible; }
     article.tap:focus-visible { outline: 3px solid #006fa0; outline-offset: 2px; }
     article .action.two { gap: 10px; justify-content: stretch; }
     article .action.two button { flex: 1; padding: 13px 10px; }
@@ -995,6 +999,24 @@
       </div>
 
       <!-- Worker screens, opened from Profile and My Shifts. Back goes to where you were. -->
+      <div id="s-all" hidden>
+        <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>All shifts</h2></div>
+        <div id="all-tools">
+          <div class="search"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><input id="a-search" type="search" placeholder="Search for shifts..." aria-label="Search all shifts"></div>
+          <div class="chips">
+            <button type="button" data-panel="a-f-pay"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h12M19 8h2M3 16h2M9 16h12"/><circle cx="17" cy="8" r="2"/><circle cx="7" cy="16" r="2"/></svg>All Filters</button>
+            <button type="button" data-panel="a-f-place"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Nearby</button>
+            <button type="button" data-panel="a-f-date"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg>Date</button>
+            <button type="button" data-panel="a-f-role"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM9 8V5h6v3"/></svg>Role</button>
+          </div>
+          <label class="panel" id="a-f-pay" hidden>Minimum pay per hour, £ <input id="a-min-pay" type="number" inputmode="decimal" min="0"></label>
+          <label class="panel" id="a-f-place" hidden>Town or postcode <input id="a-place" placeholder="e.g. Barking or IG11"></label>
+          <label class="panel" id="a-f-date" hidden>Starting on or after <input id="a-from" type="date"></label>
+          <label class="panel" id="a-f-role" hidden>Job role <select id="a-role-filter"><option value="">Any role</option><option>Labourer</option><option>Banksman</option><option>Traffic marshal</option><option>Skilled trade</option><option>Plant operator</option><option>Supervisor</option><option>Site manager</option></select></label>
+        </div>
+        <div id="all-list"></div>
+      </div>
+
       <div id="s-shift" hidden>
         <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Shift</h2></div>
         <div id="shift-body"></div>
@@ -1209,7 +1231,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 68</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 69</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1405,7 +1427,7 @@
       $('auth').hidden = !!session;
       $('account').hidden = !session || recovering;
       $('reset').hidden = !session || !recovering;
-      ['post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'wprof', 's-shift', 's-details', 's-rtw', 's-cards', 's-off', 'plan', 'plan-banner', 'plans-admin',
+      ['post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'wprof', 's-shift', 's-all', 's-details', 's-rtw', 's-cards', 's-off', 'plan', 'plan-banner', 'plans-admin',
         'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'pending', 'apps-admin', 'invite', 'notif-row', 'head-notif'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
       ['team-list', 'history-list', 'wprof', 'off-card', 'rtw-body', 'doc-list', 'cal'].forEach(id => $(id).replaceChildren());
@@ -1494,6 +1516,7 @@
       $('cog').hidden = false;
       $('signed-in').textContent = suT('signedin', { e: session.user.email }); signedInAs = session.user.email;
       isAdmin = admin;
+      $('alerts-test').hidden = !(alertsOnNow && admin);
       $('checks').hidden = !admin;
       if (admin) { await loadChecks(); loadApps(); loadPlansAdmin(); }
       $('join').hidden = !team || approved;
@@ -2283,7 +2306,50 @@
         action.append(button, more);
       }
       card.append(action);
-      return card;
+      return mine && booking && booking.status !== 'booked' ? swipeRemovable(card, booking) : card;
+    }
+    // A cancelled shift can be swiped left to remove it from My Shifts. The booking stays on record, so the score never changes.
+    const hiddenBooking = b => b.status !== 'booked' && b.hidden_at && b.changed_at && new Date(b.hidden_at) >= new Date(b.changed_at);
+    function swipeRemovable(card, booking) {
+      const W = 96, wrap = el('div', 'swipe'), panel = el('button', 'swipe-remove', 'Remove');
+      panel.type = 'button'; panel.setAttribute('aria-label', 'Remove this cancelled shift from My Shifts');
+      wrap.append(panel, card);
+      let x0 = null, y0 = null, dx = 0, base = 0, locked = null, moved = false, busy = false;
+      const isOpen = () => wrap.classList.contains('open');
+      const set = (x, animate) => {
+        card.style.transition = animate ? 'transform .18s ease' : 'none';
+        card.style.transform = x ? `translateX(${x}px)` : '';
+        wrap.classList.toggle('open', x <= -W / 2); wrap.classList.toggle('peek', x < 0);
+      };
+      const remove = async () => {
+        if (busy) return; busy = true;
+        const { error } = await db.rpc('hide_booking', { p_booking: booking.id });
+        if (error) { busy = false; set(0, true); return fail(error); }
+        booking.hidden_at = new Date().toISOString();
+        wrap.style.height = wrap.offsetHeight + 'px'; wrap.style.transition = 'height .2s ease, opacity .2s ease';
+        card.style.transition = 'transform .2s ease'; card.style.transform = 'translateX(-110%)';
+        requestAnimationFrame(() => { wrap.style.height = '0px'; wrap.style.opacity = 0; });
+        setTimeout(drawShifts, 230);
+      };
+      card.addEventListener('touchstart', event => { x0 = event.touches[0].clientX; y0 = event.touches[0].clientY; dx = 0; locked = null; moved = false; base = isOpen() ? -W : 0; }, { passive: true });
+      card.addEventListener('touchmove', event => {
+        if (x0 === null) return;
+        dx = event.touches[0].clientX - x0; const dy = event.touches[0].clientY - y0;
+        if (locked === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) locked = Math.abs(dx) > Math.abs(dy);
+        if (!locked) return;
+        moved = true; set(Math.max(-W * 1.5, Math.min(0, base + dx)));
+      }, { passive: true });
+      card.addEventListener('touchend', () => {
+        if (x0 === null) return; x0 = null;
+        if (!locked) return;
+        const at = base + dx;
+        if (at < -W * 1.25) { set(-W * 1.5, true); remove(); } else set(at < -W / 2 ? -W : 0, true);
+        setTimeout(() => { moved = false; }, 350);
+      });
+      // A tap on an open card closes it; it doesn't open the shift
+      card.addEventListener('click', event => { if (moved || isOpen()) { event.stopImmediatePropagation(); event.preventDefault(); if (isOpen()) set(0, true); } }, true);
+      panel.onclick = remove;
+      return wrap;
     }
 
     // A calm box for attendance and cancellations, with the actions inside it
@@ -2441,19 +2507,25 @@
         (!$('role-filter').value || s.role === $('role-filter').value) &&
         has([s.role, s.location, s.agency_name, s.client_name].join(' '), $('search').value)));
       const filtered = filters.some(id => $(id).value);
-      fill('list', matches.map(s => shiftCard(s)), isAgency
+      const emptyList = isAgency
         ? { icon: 'cal', title: 'No shifts posted yet', text: 'Post your first shift and workers can book it straight away.', button: 'Post a shift', go: () => openTab('post') }
         : filtered
-          ? { icon: 'search', title: 'No shifts match', text: 'Try clearing your filters to see every shift.', button: 'Clear filters', go: () => { filters.forEach(id => $(id).value = ''); drawShifts(); } }
-          : { icon: 'search', title: 'No shifts right now', text: 'New shifts show up here as soon as agencies post them.' });
-      if (!isAgency) fill('my-list', shifts.filter(s => bookings.some(b => b.shift_id === s.id)).map(s => shiftCard(s, true)),
+          ? { icon: 'search', title: 'No shifts match', text: 'Try clearing your filters to see every shift.', button: 'Clear filters', go: () => { filters.forEach(id => { $(id).value = ''; $('a-' + id).value = ''; }); drawShifts(); } }
+          : { icon: 'search', title: 'No shifts right now', text: 'New shifts show up here as soon as agencies post them.' };
+      fill('list', matches.map(s => shiftCard(s)), emptyList);
+      fill('all-list', matches.map(s => shiftCard(s)), emptyList);
+      if (!isAgency) fill('my-list', shifts.filter(s => bookings.some(b => b.shift_id === s.id && !hiddenBooking(b))).map(s => shiftCard(s, true)),
         { icon: 'cal', title: 'No shifts booked yet', text: 'When you join a shift it will show up here.', button: 'Find shifts', go: findShifts });
       if (shownShift && !$('s-shift').hidden) drawShift();
     }
 
     const filters = ['search', 'min-pay', 'place', 'from', 'role-filter'];
-    filters.forEach(id => $(id).oninput = drawShifts);
-    $('see-all').onclick = () => { filters.forEach(id => $(id).value = ''); drawShifts(); };
+    // Home and the All shifts screen share the same filters, so each box copies to the other
+    filters.forEach(id => {
+      $(id).oninput = () => { $('a-' + id).value = $(id).value; drawShifts(); };
+      $('a-' + id).oninput = () => { $(id).value = $('a-' + id).value; drawShifts(); };
+    });
+    $('see-all').onclick = () => { filters.forEach(id => { $(id).value = ''; $('a-' + id).value = ''; }); drawShifts(); go('s-all'); };
     document.querySelectorAll('[data-panel]').forEach(chip => chip.onclick = () => {
       const open = $(chip.dataset.panel).hidden;
       document.querySelectorAll('.panel').forEach(panel => panel.hidden = true);
@@ -3012,7 +3084,7 @@
     };
 
     // ---- The checker's screen ----
-    let isAdmin = false, waiting = 0, lastChecks = '';
+    let isAdmin = false, alertsOnNow = false, waiting = 0, lastChecks = '';
 
     function notifications() {
       const s = n => n === 1 ? '' : 's';
@@ -3127,7 +3199,7 @@
     const icons = { people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.7 3.5 2.7 3.5 6"/>', home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' };
     let screens = [];
     // Screens that aren't in the bottom menu: Settings, a conversation, a worker's profile
-    const extras = ['prefs', 'thread', 'wprofile', 's-shift', 's-details', 's-rtw', 's-cards', 's-off'];
+    const extras = ['prefs', 'thread', 'wprofile', 's-shift', 's-all', 's-details', 's-rtw', 's-cards', 's-off'];
     // Full screens with their own back arrow: no logo bar, no bottom menu
     const subs = ['wprofile', 's-shift', 's-details', 's-rtw', 's-cards', 's-off'];
     const visibleScreen = () => [...screens.map(([screen]) => screen), ...extras].find(id => !$(id).hidden);
@@ -3151,7 +3223,7 @@
       document.body.classList.toggle('chatting', name === 'thread');
       document.body.classList.toggle('sub', subs.includes(name));
       if (name === 'thread') { fitChat(); const box = $('bubbles'); box.scrollTop = box.scrollHeight; }
-      [...$('tabs').children].forEach(button => button.setAttribute('aria-pressed', button.dataset.screen === name));
+      [...$('tabs').children].forEach(button => button.setAttribute('aria-pressed', button.dataset.screen === name || (name === 's-all' && button.dataset.screen === 'shifts')));
       scrollTo(0, 0);
     }
     function setUpTabs(agency, approved) {
@@ -3793,7 +3865,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 68;
+    const APP_VERSION = 69;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -4591,7 +4663,7 @@
       $('alerts-button').hidden = !canAlert || !alertsKey;
       $('alerts-button').textContent = on ? 'Turn off alerts' : 'Turn on alerts';
       $('alerts-button').dataset.on = on ? '1' : '';
-      $('alerts-test').hidden = !on;
+      alertsOnNow = !!on; $('alerts-test').hidden = !(on && isAdmin);
       $('notif-row').hidden = false; $('head-notif').hidden = false;
       $('sw-notif').setAttribute('aria-checked', String(!!on));
     }
