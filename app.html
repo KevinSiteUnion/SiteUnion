@@ -153,6 +153,8 @@
     article h3 { font-size: 1.2rem; }
     .top { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 4px; }
     .top h3 { overflow-wrap: break-word; min-width: 0; }
+    #shifts .line { font-weight: 700; }
+    #shifts .spots { font-weight: 800; }
     .spots { white-space: nowrap; background: var(--ok-bg); color: var(--ok-text); border-radius: 999px; padding: 5px 10px; font-size: .75rem; }
     .line { display: flex; gap: 8px; align-items: start; font-size: .9rem; margin-top: 3px; }
     .line .i { color: var(--link2); width: 17px; height: 17px; margin-top: 2px; }
@@ -469,6 +471,25 @@
     .pbtn:disabled { opacity: .55; }
     .phero { display: flex; align-items: center; gap: 14px; background: var(--tint); border-radius: 24px; padding: 16px; margin-bottom: 12px; }
     .phero .av { width: 64px; height: 64px; border-radius: 50%; background: var(--surface); color: var(--tint-text); display: grid; place-items: center; font-weight: 800; font-size: 1.4rem; flex: none; }
+    .avh { position: relative; flex: none; }
+    .phero .av, .person .av { overflow: hidden; }
+    .phero .av img, .person .av img { width: 100%; height: 100%; object-fit: cover; display: block; max-width: none; }
+    .avplus { position: absolute; right: -6px; top: -6px; width: 26px; height: 26px; min-height: 0; padding: 0; border-radius: 50%; background: #006fa0; color: #fff; border: 3px solid var(--tint); font-size: 1.15rem; font-weight: 800; line-height: 1; display: grid; place-items: center; }
+    .avplus::before { content: ""; position: absolute; inset: -9px; }
+    .popt { display: block; width: 100%; background: var(--surface); color: var(--text); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 12px; margin-bottom: 8px; font-weight: 700; text-align: left; min-height: 50px; }
+    .popt.bad { color: #c0392b; }
+    html:has(#crop:not([hidden])) { overflow: hidden; }
+    #crop { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; align-items: center; justify-content: center; overflow-y: auto; padding: 20px; touch-action: none; }
+    #crop .cwrap { width: 100%; max-width: 380px; }
+    #crop h3 { font-size: 1.2rem; font-weight: 800; margin: 0 0 12px; }
+    #crop-stage { position: relative; margin: 0 auto 14px; background: #0c1d38; border-radius: 18px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+    #crop-img { position: absolute; left: 50%; top: 50%; max-width: none; transform-origin: center; pointer-events: none; -webkit-user-drag: none; }
+    #crop-stage .cmask { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at center, transparent calc(var(--c) / 2 - 1px), rgba(8, 18, 34, .72) calc(var(--c) / 2)); }
+    #crop-stage .cring { position: absolute; left: 50%; top: 50%; width: var(--c); height: var(--c); margin: calc(var(--c) / -2) 0 0 calc(var(--c) / -2); border: 3px solid #fff; border-radius: 50%; pointer-events: none; box-sizing: border-box; }
+    #crop .czoom { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-weight: 800; color: var(--muted); }
+    #crop .czoom input { flex: 1; width: auto; padding: 0; margin: 0; accent-color: #006fa0; }
+    #crop .crow { display: flex; gap: 10px; } #crop .crow button { flex: 1; }
+    #crop .no { background: var(--line); color: var(--text); }
     .phero .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .phero .nm b { display: block; font-size: 1.3rem; line-height: 1.2; }
     .phero .nm small { display: block; font-weight: 600; font-size: .92rem; margin-top: 2px; }
@@ -1141,7 +1162,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 55</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 56</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1176,6 +1197,26 @@
     <div class="grab"></div>
     <h3 id="lang-h" data-i="lang">Language</h3>
     <div id="seg-lang" role="group"></div>
+  </div>
+</div>
+<div id="picsheet" class="psheet" hidden>
+  <div class="dim" id="pic-dim"></div>
+  <div class="sheet" role="dialog" aria-labelledby="pic-h">
+    <div class="grab"></div>
+    <h3 id="pic-h">Profile picture</h3>
+    <button type="button" class="popt" id="pic-cam">Take a photo</button>
+    <button type="button" class="popt" id="pic-lib">Choose from my photos</button>
+    <button type="button" class="popt bad" id="pic-del" hidden>Remove picture</button>
+  </div>
+</div>
+<input type="file" id="pic-file-cam" accept="image/*" capture="user" hidden>
+<input type="file" id="pic-file-lib" accept="image/*" hidden>
+<div id="crop" hidden>
+  <div class="cwrap" role="dialog" aria-labelledby="crop-h">
+    <h3 id="crop-h">Move and zoom</h3>
+    <div id="crop-stage"><img id="crop-img" alt=""><div class="cmask"></div><div class="cring"></div></div>
+    <div class="czoom"><span aria-hidden="true">&minus;</span><input type="range" id="crop-zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">+</span></div>
+    <div class="crow"><button type="button" class="no" id="crop-cancel">Cancel</button><button type="button" id="crop-save">Save picture</button></div>
   </div>
 </div>
 <div id="sure" hidden>
@@ -1300,6 +1341,7 @@
       document.querySelector('.welcome').hidden = !session;
       ['team-list', 'history-list', 'wprof', 'off-card', 'rtw-body', 'doc-list', 'cal'].forEach(id => $(id).replaceChildren());
       document.body.classList.remove('sub'); shownShift = null;
+      if (myAvatar) URL.revokeObjectURL(myAvatar); myAvatar = null;
       myName = ''; wp = null; myRel = null; workerMode = false; scoreOpen = false; docs = []; docsReady = false; declared = null; photosReady = false;
       gated = false; myDob = null; dobReady = false; Object.keys(bookedAge).forEach(k => delete bookedAge[k]);
       rtwViews = []; rtwKind = ''; rtwPending = null; rtwChange = false; rtwShown = null; rtwReady = false;
@@ -1369,7 +1411,7 @@
           el('p', 'how', no ? 'If you think this is a mistake, contact us using the details on the Privacy page.' : 'Joining a colleague? Enter their team code under Account.'));
       }
       $('worker-tools').hidden = $('see-all').hidden = agency;
-      if (!agency) await loadProfile(session.user.id);
+      if (!agency) { loadAvatar(session.user.id); await loadProfile(session.user.id); }
       if (!agency) await loadAvailability();
       isAgency = agency;
       if (!agency || approved) await loadChats(); // first, so shifts know whether messaging is on
@@ -1420,7 +1462,7 @@
 
     let userId;
     const roleBoxes = () => [...document.querySelectorAll('[name=role]')];
-    let myName = '', wp = null, myRel = null, workerMode = false, scoreOpen = false;
+    let myAvatar = null, myName = '', wp = null, myRel = null, workerMode = false, scoreOpen = false;
 
     // Small pictures used on the worker screens
     const paths = {
@@ -1668,7 +1710,14 @@
       const who = el('div', 'nm');
       if (finished) who.append(el('b', '', myName), el('small', '', wp.job_roles.slice(0, 2).join(', ') + (wp.job_roles.length > 2 ? ` +${wp.job_roles.length - 2}` : '')));
       else who.append(el('b', '', `Welcome, ${first}`), el('small', '', "Let's get you ready for work"));
-      hero.append(el('div', 'av', initials(myName)), who);
+      const holder = el('div', 'avh');
+      const circle = el('div', 'av', myAvatar ? '' : initials(myName));
+      if (myAvatar) { const photo = el('img'); photo.src = myAvatar; photo.alt = ''; circle.append(photo); }
+      const plus = el('button', 'avplus', '+'); plus.type = 'button';
+      plus.setAttribute('aria-label', myAvatar ? 'Change profile picture' : 'Add profile picture');
+      plus.onclick = () => { $('pic-del').hidden = !myAvatar; $('picsheet').hidden = false; $('pic-cam').focus(); };
+      holder.append(circle, plus);
+      hero.append(holder, who);
       if (finished) {
         const score = actionButton('', 'sc', toggleScore);
         score.append(el('b', '', myRel ? String(myRel.score) : '–'), el('small', '', 'Score'));
@@ -2182,7 +2231,8 @@
 
       // Who it is, and their score
       const who = el('div', 'who');
-      who.append(el('div', 'av', initials(b.full_name)));
+      const face = el('div', 'av', initials(b.full_name));
+      who.append(face); showPicture(face, b.id);
       const text = el('div', 'wtext');
       text.append(el('div', 'wnm', b.full_name),
         el('div', 'wsub', [bookedAge[b.id] ? `Age ${bookedAge[b.id].age}` : '', b.postcode_area || ''].filter(Boolean).join(' · ')),
@@ -3958,7 +4008,7 @@
     const drawSegs = [];
     document.querySelectorAll('[data-ico]').forEach(box => { box.classList.add('ico-box'); box.innerHTML = ico(box.dataset.ico); });
     // While a sheet is open, only the sheet reacts to touch. The page behind stays put.
-    ['langsheet', 'sure', 'attach'].forEach(id => $(id) && $(id).addEventListener('touchmove', event => {
+    ['langsheet', 'picsheet', 'sure', 'attach'].forEach(id => $(id) && $(id).addEventListener('touchmove', event => {
       const sheet = $(id).querySelector('.sheet');
       if (sheet.contains(event.target) && sheet.scrollHeight > sheet.clientHeight + 1) return;
       event.preventDefault();
@@ -4358,6 +4408,92 @@
     };
 
     // ---- Deleting your account ----
+    // ---- Profile picture: add, crop, change, remove ----
+    const setAvatar = blob => { if (myAvatar) URL.revokeObjectURL(myAvatar); myAvatar = blob ? URL.createObjectURL(blob) : null; drawWProf(); };
+    async function loadAvatar(id) {
+      const { data, error } = await db.storage.from('avatars').download(id + '/avatar.jpg');
+      if (!error && data && workerMode) setAvatar(data);
+    }
+    // On an agency's booking card: the worker's picture, if they added one
+    async function showPicture(box, bookingId) {
+      try {
+        const { data: path } = await db.rpc('booking_avatar', { p_booking: bookingId });
+        if (typeof path !== 'string') return;
+        const key = 'avatars/' + path;
+        if (!fileCache.has(key)) fileCache.set(key, db.storage.from('avatars').download(path).then(({ data, error }) => {
+          if (error) { fileCache.delete(key); throw error; }
+          return URL.createObjectURL(data);
+        }));
+        const photo = el('img'); photo.src = await fileCache.get(key); photo.alt = '';
+        box.replaceChildren(photo);
+      } catch {}
+    }
+    const closePic = () => { $('picsheet').hidden = true; };
+    $('pic-dim').onclick = closePic;
+    $('pic-cam').onclick = () => $('pic-file-cam').click();
+    $('pic-lib').onclick = () => $('pic-file-lib').click();
+    $('pic-del').onclick = async () => {
+      closePic();
+      const { error } = await db.storage.from('avatars').remove([userId + '/avatar.jpg']);
+      if (error) return say("Couldn't remove your picture. Check your signal and try again.", true);
+      setAvatar(null); say('Picture removed.');
+    };
+    const crop = { img: null, nw: 0, nh: 0, base: 1, z: 1, x: 0, y: 0, C: 0, url: '' };
+    const cropDraw = () => {
+      const s = crop.base * crop.z;
+      const mx = Math.max(0, (crop.nw * s - crop.C) / 2), my = Math.max(0, (crop.nh * s - crop.C) / 2);
+      crop.x = Math.max(-mx, Math.min(mx, crop.x)); crop.y = Math.max(-my, Math.min(my, crop.y));
+      $('crop-img').style.transform = `translate(-50%, -50%) translate(${crop.x}px, ${crop.y}px) scale(${s})`;
+    };
+    const cropClose = () => { $('crop').hidden = true; URL.revokeObjectURL(crop.url); crop.url = ''; $('crop-img').removeAttribute('src'); };
+    function cropOpen(file) {
+      closePic();
+      const url = URL.createObjectURL(file), photo = $('crop-img');
+      photo.onload = () => {
+        crop.url = url; crop.img = photo; crop.nw = photo.naturalWidth; crop.nh = photo.naturalHeight;
+        const size = Math.min(innerWidth - 40, 340); crop.C = size - 20;
+        const stage = $('crop-stage'); stage.style.width = stage.style.height = size + 'px'; stage.style.setProperty('--c', crop.C + 'px');
+        photo.style.width = crop.nw + 'px'; photo.style.height = crop.nh + 'px';
+        crop.base = Math.max(crop.C / crop.nw, crop.C / crop.nh); crop.z = 1; crop.x = crop.y = 0; $('crop-zoom').value = 1;
+        cropDraw(); $('crop').hidden = false; $('crop-save').focus();
+      };
+      photo.onerror = () => { URL.revokeObjectURL(url); say("That picture couldn't be opened. Try a different one.", true); };
+      photo.src = url;
+    }
+    ['pic-file-cam', 'pic-file-lib'].forEach(id => $(id).onchange = () => { const file = $(id).files[0]; $(id).value = ''; if (file) cropOpen(file); });
+    $('crop-zoom').oninput = () => { crop.z = +$('crop-zoom').value; cropDraw(); };
+    const touches = new Map(); let pinch = 0;
+    const stageEl = $('crop-stage');
+    stageEl.onpointerdown = event => { stageEl.setPointerCapture(event.pointerId); touches.set(event.pointerId, { x: event.clientX, y: event.clientY }); pinch = 0; };
+    stageEl.onpointermove = event => {
+      const last = touches.get(event.pointerId); if (!last) return;
+      touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (touches.size === 1) { crop.x += event.clientX - last.x; crop.y += event.clientY - last.y; }
+      else if (touches.size === 2) {
+        const [a, b] = [...touches.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinch) { crop.z = Math.max(1, Math.min(4, crop.z * d / pinch)); $('crop-zoom').value = crop.z; }
+        pinch = d;
+      }
+      cropDraw();
+    };
+    stageEl.onpointerup = stageEl.onpointercancel = event => { touches.delete(event.pointerId); pinch = 0; };
+    stageEl.onwheel = event => { event.preventDefault(); crop.z = Math.max(1, Math.min(4, crop.z * (event.deltaY < 0 ? 1.08 : 1 / 1.08))); $('crop-zoom').value = crop.z; cropDraw(); };
+    $('crop-cancel').onclick = cropClose;
+    $('crop-save').onclick = () => {
+      const s = crop.base * crop.z, side = crop.C / s;
+      const out = document.createElement('canvas'); out.width = out.height = 400;
+      const c = out.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, 400, 400);
+      c.drawImage(crop.img, crop.nw / 2 - crop.x / s - side / 2, crop.nh / 2 - crop.y / s - side / 2, side, side, 0, 0, 400, 400);
+      $('crop-save').disabled = true;
+      out.toBlob(async blob => {
+        const { error } = await db.storage.from('avatars').upload(userId + '/avatar.jpg', blob, { upsert: true, contentType: 'image/jpeg' });
+        $('crop-save').disabled = false;
+        if (error) { cropClose(); return say("Couldn't save your picture. Check your signal and try again.", true); }
+        cropClose(); setAvatar(blob); say('Picture saved.');
+      }, 'image/jpeg', 0.85);
+    };
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') { if (!$('crop').hidden) cropClose(); else if (!$('picsheet').hidden) closePic(); } });
+
     $('delete-account').onclick = async () => {
       const blocker = await db.rpc('delete_blocker');
       if (blocker.error) return say("Couldn't check your account. Please try again.");
@@ -4373,6 +4509,7 @@
       const stored = await files.list(me, { limit: 1000 });
       if (records.error || stored.error) return say("Couldn't remove your files, so nothing else was deleted. Please try again.");
       if (stored.data.length) await files.remove(stored.data.map(f => `${me}/${f.name}`));
+      await db.storage.from('avatars').remove([me + '/avatar.jpg']); // fine if there isn't one
       const sentFiles = await db.rpc('my_chat_files');
       if (!sentFiles.error && sentFiles.data && sentFiles.data.length) {
         const gone = await db.storage.from('chat-files').remove(sentFiles.data);
