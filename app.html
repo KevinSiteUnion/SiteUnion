@@ -1178,7 +1178,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 58</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 60</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1254,6 +1254,7 @@
       SUPABASE_URL,
       'sb_publishable_qj5-aKrcZuy3rTAtWIhoCQ_ji2DTWm7'
     );
+    const SUPABASE_KEY = 'sb_publishable_qj5-aKrcZuy3rTAtWIhoCQ_ji2DTWm7';
     const $ = id => document.getElementById(id);
     let signingUp = false;
 
@@ -4427,9 +4428,16 @@
     // ---- Deleting your account ----
     // ---- Profile picture: add, crop, change, remove ----
     const setAvatar = blob => { if (myAvatar) URL.revokeObjectURL(myAvatar); myAvatar = blob ? URL.createObjectURL(blob) : null; drawWProf(); };
+    // Always asks the server and never uses the phone's saved copy, so a changed or removed picture can't come back
+    async function fetchAvatar(path) {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) return null;
+      const res = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/avatars/${path}?t=${Date.now()}`,
+        { cache: 'no-store', headers: { Authorization: 'Bearer ' + session.access_token, apikey: SUPABASE_KEY } });
+      return res.ok ? res.blob() : null;
+    }
     async function loadAvatar(id) {
-      const { data, error } = await db.storage.from('avatars').download(id + '/avatar.jpg');
-      if (!error && data && workerMode) setAvatar(data);
+      try { const blob = await fetchAvatar(id + '/avatar.jpg'); if (blob && workerMode) setAvatar(blob); } catch {}
     }
     // On an agency's booking card: the worker's picture, if they added one
     async function showPicture(box, bookingId) {
@@ -4437,9 +4445,9 @@
         const { data: path } = await db.rpc('booking_avatar', { p_booking: bookingId });
         if (typeof path !== 'string') return;
         const key = 'avatars/' + path;
-        if (!fileCache.has(key)) fileCache.set(key, db.storage.from('avatars').download(path).then(({ data, error }) => {
-          if (error) { fileCache.delete(key); throw error; }
-          return URL.createObjectURL(data);
+        if (!fileCache.has(key)) fileCache.set(key, fetchAvatar(path).then(blob => {
+          if (!blob) { fileCache.delete(key); throw new Error('none'); }
+          return URL.createObjectURL(blob);
         }));
         const photo = el('img'); photo.src = await fileCache.get(key); photo.alt = '';
         box.replaceChildren(photo);
@@ -4451,8 +4459,9 @@
     $('pic-lib').onclick = () => $('pic-file-lib').click();
     $('pic-del').onclick = async () => {
       closePic();
-      const { error } = await db.storage.from('avatars').remove([userId + '/avatar.jpg']);
-      if (error) return say("Couldn't remove your picture. Check your signal and try again.", true);
+      const { data, error } = await db.storage.from('avatars').remove([userId + '/avatar.jpg']);
+      // The database says nothing when it refuses, so check that the file was really deleted
+      if (error || !data || !data.length) return say("Couldn't remove your picture. Check your signal and try again.", true);
       setAvatar(null); say('Picture removed.');
     };
     const crop = { img: null, nw: 0, nh: 0, base: 1, z: 1, x: 0, y: 0, C: 0, url: '' };
@@ -4511,6 +4520,33 @@
     };
     document.addEventListener('keydown', event => { if (event.key === 'Escape') { if (!$('crop').hidden) cropClose(); else if (!$('picsheet').hidden) closePic(); } });
 
+    // Swipe a sheet down to close it, and swipe a message away to dismiss it
+    function swipeToClose(box, close) {
+      const sheet = box.querySelector('.sheet'); let y0 = null, dy = 0;
+      sheet.addEventListener('touchstart', event => { if (sheet.scrollTop > 0) { y0 = null; return; } y0 = event.touches[0].clientY; dy = 0; sheet.style.transition = 'none'; }, { passive: true });
+      sheet.addEventListener('touchmove', event => { if (y0 === null) return; dy = Math.max(0, event.touches[0].clientY - y0); sheet.style.transform = `translateY(${dy}px)`; }, { passive: true });
+      sheet.addEventListener('touchend', () => {
+        if (y0 === null) return;
+        y0 = null; sheet.style.transition = 'transform .18s ease';
+        if (dy > 80) setTimeout(() => { close(); sheet.style.transition = sheet.style.transform = ''; }, 170), sheet.style.transform = 'translateY(100%)';
+        else sheet.style.transform = '';
+      });
+    }
+    swipeToClose($('langsheet'), closeLang);
+    swipeToClose($('picsheet'), closePic);
+    swipeToClose($('attach'), closeAttach);
+    (() => {
+      const toast = $('message'); let x0 = null, y0 = null, dx = 0, dy = 0;
+      toast.addEventListener('touchstart', event => { x0 = event.touches[0].clientX; y0 = event.touches[0].clientY; dx = dy = 0; toast.style.transition = 'none'; }, { passive: true });
+      toast.addEventListener('touchmove', event => { if (x0 === null) return; dx = event.touches[0].clientX - x0; dy = event.touches[0].clientY - y0; toast.style.transform = `translate(${dx}px, ${dy}px)`; toast.style.opacity = Math.max(.2, 1 - Math.hypot(dx, dy) / 200); }, { passive: true });
+      toast.addEventListener('touchend', () => {
+        if (x0 === null) return;
+        const gone = Math.abs(dy) > 40 || Math.abs(dx) > 70; x0 = null;
+        toast.style.transition = 'transform .15s ease, opacity .15s ease';
+        if (gone) { toast.style.transform = `translate(${dx * 3}px, ${dy * 3}px)`; toast.style.opacity = 0; setTimeout(() => { say(''); toast.style.transition = toast.style.transform = toast.style.opacity = ''; }, 150); }
+        else toast.style.transform = toast.style.opacity = '';
+      });
+    })();
     // Share SiteUnion: the phone's own share sheet. On a computer, copy the link instead.
     $('share-row').onclick = async () => {
       const link = 'https://site-union.com';
@@ -4572,6 +4608,7 @@
     // Ask first, so nobody logs out by accident
     $('logout').onclick = () => { $('sure').hidden = false; $('sure-no').focus(); };
     const closeSure = () => { $('sure').hidden = true; };
+    swipeToClose($('sure'), closeSure);
     $('sure-no').onclick = closeSure;
     $('sure-dim').onclick = closeSure;
     $('sure-yes').onclick = () => { closeSure(); logOut(); };
