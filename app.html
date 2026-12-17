@@ -258,8 +258,15 @@
     #note-list { max-height: 50vh; overflow-y: auto; }
     #note-list button { display: block; width: 100%; margin-top: 10px; text-align: left; background: var(--tint); color: var(--text); font-weight: 500; font-size: .92rem; }
     #tabs button[aria-pressed=true] { color: var(--link2); }
-    #message { position: fixed; left: 18px; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 90px); max-width: 404px; margin: 0 auto; z-index: 70; background: var(--toast); color: var(--toast-text); padding: 14px 16px; border-radius: 14px; }
-    #message.bad { display: flex; align-items: flex-start; gap: 10px; background: var(--bad-bg); color: var(--bad-text); font-weight: 700; border: 1.5px solid color-mix(in srgb, var(--bad-text) 30%, transparent); }
+    #message { position: fixed; left: 18px; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 90px); max-width: 404px; margin: 0 auto; z-index: 70; display: flex; align-items: flex-start; gap: 10px; padding: 13px 15px; border-radius: 16px; font-weight: 700; font-size: .95rem; line-height: 1.35; box-shadow: 0 8px 24px rgba(12, 29, 56, .22); border-left: 6px solid; }
+    #message.good { background: var(--ok-bg); color: var(--ok-text); border-color: #16a34a; }
+    #message.good::before { content: "\2713"; flex: none; font-weight: 800; }
+    #message.bad { background: var(--bad-bg); color: var(--bad-text); border-color: #d92d20; }
+    #message.card { align-items: center; gap: 12px; background: var(--surface); color: var(--text); border: 0; padding: 13px 15px; border-radius: 18px; box-shadow: 0 10px 30px rgba(12, 29, 56, .25), 0 0 0 1px var(--line); }
+    #message.card::before { content: "\2713"; flex: none; width: 30px; height: 30px; margin: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1rem; background: #16a34a; }
+    #message.card.bad::before { content: "!"; background: #d92d20; width: 30px; height: 30px; font-size: 1rem; }
+    #message.card b { display: inline; font-size: .98rem; }
+    #message.card small { display: block; font-weight: 500; color: var(--muted); font-size: .85rem; margin-top: 1px; }
     .ferr { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; color: var(--bad-text); font-weight: 700; font-size: .92rem; line-height: 1.35; }
     .ferr[hidden] { display: none; }
     #message.bad::before, .ferr::before { content: "!"; flex: none; width: 20px; height: 20px; border-radius: 50%; background: #d92d20; color: #fff; font-size: .8rem; font-weight: 800; display: grid; place-items: center; margin-top: 1px; }
@@ -477,6 +484,7 @@
     .subhead h2 { margin: 0; font-size: 1.4rem; overflow-wrap: anywhere; }
     .subhead .arrow { background: none; color: var(--text); width: 46px; height: 46px; padding: 0; border-radius: 14px; display: grid; place-items: center; flex: none; }
     .subhead .arrow .i { width: 28px; height: 28px; stroke-width: 2.4; }
+    .req { color: #d92d20; font-weight: 800; margin-left: 3px; }
     .hint { display: block; font-weight: 500; font-size: .85rem; color: var(--muted); margin: 2px 0 6px; }
     legend .hint { display: inline; margin-left: 6px; }
     .pbtn { display: block; width: 100%; text-align: center; font-weight: 800; font-size: 1.1rem; border-radius: 18px; padding: 16px; margin: 10px 0; }
@@ -536,7 +544,7 @@
     .tile.have { border-color: #7fd6a0; }
     .tile.have .ic { background: var(--ok-bg); color: var(--ok-text); }
     .pnote { background: var(--warn-bg); color: var(--warn-text); border-radius: 14px; padding: 11px 13px; font-size: .88rem; font-weight: 600; line-height: 1.4; margin: 10px 0; }
-    .pnote.blue { background: var(--tint); color: var(--tint-text); }
+    .pnote.ok { background: var(--ok-bg); color: var(--ok-text); }
     .pnote.bad { background: var(--bad-bg); color: var(--bad-text); }
     .pbox { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 22px; padding: 16px; margin-bottom: 12px; overflow-wrap: anywhere; }
     .pbox h3 { margin: 0 0 8px; }
@@ -973,12 +981,12 @@
       <div id="s-details" hidden>
         <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>My details</h2></div>
         <form id="profile">
-          <label>Where do you live? <span class="hint">First half of your postcode, for example RM10</span>
+          <label>Where do you live?<span class="req" aria-hidden="true">*</span> <span class="hint">First half of your postcode, for example RM10</span>
             <input id="area" placeholder="RM10" maxlength="4" pattern="[A-Za-z]{1,2}[0-9][A-Za-z0-9]?" required></label>
-          <label>How far will you travel? <span class="hint">In miles</span>
+          <label>How far will you travel?<span class="req" aria-hidden="true">*</span> <span class="hint">In miles</span>
             <input id="miles" type="number" inputmode="numeric" min="1" max="200" required></label>
           <fieldset>
-            <legend>What work do you do? <span class="hint">Tick all that fit</span></legend>
+            <legend>What work do you do?<span class="req" aria-hidden="true">*</span> <span class="hint">Tick at least one</span></legend>
             <label><input type="checkbox" name="role" value="Labourer"> Labourer</label>
             <label><input type="checkbox" name="role" value="Banksman"> Banksman</label>
             <label><input type="checkbox" name="role" value="Traffic marshal"> Traffic marshal</label>
@@ -989,7 +997,7 @@
           </fieldset>
           <label>Lowest pay you will take <span class="hint">£ per hour. You can leave this empty.</span>
             <input id="rate" type="number" inputmode="decimal" min="0" max="200" step="0.01"></label>
-          <div class="dob" id="dt-dob"><span class="dobl">Date of birth</span>
+          <div class="dob" id="dt-dob"><span class="dobl">Date of birth<span class="req" aria-hidden="true">*</span></span>
             <div class="row3"><select id="dt-d" aria-label="Day"></select><select id="dt-m" aria-label="Month"></select><select id="dt-y" aria-label="Year"></select></div>
             <span class="hint">You must be 18 or over. Agencies you book with see your age, not your birthday.</span></div>
           <button id="save" class="pbtn">Save</button>
@@ -1017,7 +1025,6 @@
             <button id="d-send" class="pbtn">Upload for checking</button>
             <button id="d-cancel" class="pbtn ghost" type="button">Cancel</button>
           </form>
-          <p class="pnote blue">Right to work has its own place, so don't add a passport or other ID here.</p>
         </div>
       </div>
 
@@ -1178,7 +1185,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 62</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 63</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1282,7 +1289,8 @@
       if (!raw || /violates|schema cache|permission denied|row-level|duplicate key|invalid input|syntax|does not exist|undefined|null value|could not find|PGRST|AuthApiError|AuthRetryable|Unexpected token|relation |column |function public|\[object/i.test(raw) || /^(PGRST|42|22|23|XX|08)/.test(code)) return out('e_generic');
       return { text: raw };   // our own messages are already plain English
     }
-    function say(text, bad) {
+    // Pop-up messages. Bookings get a white card with an icon; everything else a green or red strip.
+    function say(text, bad, card) {
       clearTimeout(timer);
       document.querySelectorAll('input.bad, select.bad').forEach(i => i.classList.remove('bad'));
       ['autherr', 'reseterr'].forEach(id => $(id).hidden = true);
@@ -1291,15 +1299,23 @@
       if (bad === undefined) bad = soundsBad(text);
       const inline = bad && (!$('auth').hidden ? $('autherr') : !$('reset').hidden ? $('reseterr') : null);
       if (inline) { inline.textContent = text; inline.hidden = false; return; }
-      $('message').textContent = text;
-      $('message').className = bad ? 'bad' : '';
-      $('message').hidden = false;
+      const box = $('message');
+      box.className = (card ? 'card ' : '') + (bad ? 'bad' : 'good');
+      if (card) {
+        const cut = text.search(/[.!?]\s+\S/);
+        const head = el('b', '', cut > 0 ? text.slice(0, cut + 1) : text);
+        const wrap = el('div');
+        wrap.append(head);
+        if (cut > 0) wrap.append(' ', el('small', '', text.slice(cut + 1).trim()));
+        box.replaceChildren(wrap);
+      } else box.textContent = text;
+      box.hidden = false;
       timer = setTimeout(() => $('message').hidden = true, bad ? 8000 : 6000);
     }
     // For problems: turns the error into plain words, in red, and marks the box that needs fixing
-    function fail(error) {
+    function fail(error, card) {
       const { text, field } = friendly(error);
-      say(text, true);
+      say(text, true, card);
       const box = field === 'email' ? $('email') : field === 'password' ? ($('reset').hidden ? $('password') : $('new-password')) : null;
       if (box && (!$('auth').hidden || !$('reset').hidden)) box.classList.add('bad');
     }
@@ -1781,9 +1797,6 @@
         parts.push(steps);
         const next = !wp ? ['Next: add my details', 's-details'] : ['Next: add my right to work', 's-rtw'];
         parts.push(bigButton(next[0], '', '', () => go(next[1])));
-        const note = el('p', 'pnote blue');
-        note.append('Your Reliability Score is ', el('b', '', String(myRel ? myRel.score : 100)), ". It goes up when you turn up and down if you don't.");
-        parts.push(note);
       }
       box.replaceChildren(...parts);
     }
@@ -1864,10 +1877,11 @@
 
     // Runs a booking action, then reloads so the screen matches the database
     async function act(name, values, done) {
+      const card = name === 'join_shift' || name === 'cancel_booking';
       const { error } = await db.rpc(name, values);
       if (messagesReady) await loadChats(); // booking or cancelling changes who you can message
       await loadShifts(isAgency);
-      error ? fail(error) : say(done);
+      error ? fail(error, card) : say(done, false, card);
       return !error;
     }
     // Within a day of the start, a cancellation counts as late
@@ -2565,14 +2579,6 @@
       drawWProf();
     }
 
-    function privacyNote() {
-      const note = el('p', 'pnote blue');
-      note.append(el('b', '', 'Private. '), photosReady
-        ? 'Only agencies you are booked with can see it. You can delete it any time.'
-        : 'Agencies you book with will ask to see it. Never add it anywhere else.');
-      return note;
-    }
-
     // The worker decides whether agencies see their birthday for a share code check
     let shareDob = false;
     function shareToggle(live) {
@@ -2614,7 +2620,7 @@
           photo.append(inner);
         }
         card.append(photo, checked
-          ? el('p', 'pnote blue', 'An agency has checked your right to work ✓')
+          ? el('p', 'pnote ok', 'An agency has checked your right to work ✓')
           : el('p', 'pnote', "Waiting for an agency. They check it before your first day. You don't need to do anything."),
           bigButton('Take a new photo', 'camera', '', () => { rtwChange = true; rtwPending = null; drawRtwScreen(); }),
           bigButton('Delete my photo', '', 'ghost', deleteRtwPhoto));
@@ -2623,7 +2629,7 @@
         looked.append(el('h3', '', 'Who has looked'));
         if (!rtwViews.length) looked.append(el('div', 'how', 'No agency has opened it yet.'));
         else looked.append(...rtwViews.slice(0, 6).map(v => el('div', 'how', `${v.agency}, ${new Date(v.viewed_at).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`)));
-        parts.push(looked, privacyNote());
+        parts.push(looked);
         if (dobReady && declared.proof === 'Home Office share code') parts.splice(parts.length - 2, 0, shareToggle(true));
         return $('rtw-body').replaceChildren(...parts);
       }
@@ -2641,7 +2647,7 @@
         parts.push(tile);
       }
       if (photosReady && rtwKind === 'Home Office share code' && !rtwPending)
-        parts.push(el('p', 'pnote blue', 'Share code: take a photo or screenshot of the code. The agency checks it on the Home Office website.'), ...(dobReady ? [shareToggle(false)] : []));
+        parts.push(el('p', 'how', 'Share code: take a photo or screenshot of the code. The agency checks it on the Home Office website.'), ...(dobReady ? [shareToggle(false)] : []));
       if (rtwPending) {
         const photo = el('div', 'rphoto');
         const img = el('img');
@@ -2661,7 +2667,6 @@
         if (rtwPending) URL.revokeObjectURL(rtwPending.url);
         rtwPending = null; rtwChange = false; drawRtwScreen();
       }));
-      parts.push(privacyNote());
       $('rtw-body').replaceChildren(...parts);
     }
 
@@ -3891,8 +3896,8 @@
         }
         box.append(photo, el('div', 'how', `Added by ${first}${check.photo_at ? ` on ${niceDate(check.photo_at.slice(0, 10))}` : ''}. Only agencies they are booked with can see it. Each time it is opened, it is written down.`));
       } else if (check.proof) {
-        box.append(el('p', 'pnote blue', `${first} plans to show: ${check.proof}. No photo has been added, so check it in person.`));
-      } else box.append(el('p', 'pnote blue', `${first} hasn't said yet how they will show it.`));
+        box.append(el('p', 'how', `${first} plans to show: ${check.proof}. No photo has been added, so check it in person.`));
+      } else box.append(el('p', 'how', `${first} hasn't said yet how they will show it.`));
 
       if (state === 'ok' && check.checked_on) {
         box.append(bigButton('Remove this check', '', 'ghost', async () => {
