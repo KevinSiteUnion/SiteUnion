@@ -610,6 +610,9 @@
     :root[data-theme=dark] .logbtn { border-color: #7a3a3a; color: #ff8a7a; }
     .logbtn .i { width: 20px; height: 20px; }
     #alerts-button { display: none !important; }
+    html:has(.psheet:not([hidden])), html:has(#sure:not([hidden])), html:has(#attach:not([hidden])) { overflow: hidden; }
+    .psheet, #sure, #attach { overscroll-behavior: contain; touch-action: none; }
+    .psheet .sheet, #sure .sheet, #attach .sheet { touch-action: pan-y; overscroll-behavior: contain; }
     .psheet { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; justify-content: flex-end; }
     .psheet .dim { position: absolute; inset: 0; background: rgba(8, 18, 34, .42); }
     .psheet .sheet { position: relative; background: var(--surface); border-radius: 24px 24px 0 0; padding: 10px 18px calc(env(safe-area-inset-bottom) + 18px); width: 100%; max-width: 560px; margin: 0 auto; max-height: 85vh; overflow-y: auto; }
@@ -1138,7 +1141,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 54</p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 55</p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1321,6 +1324,14 @@
       if (!session || recovering) return settled();
       playIntro();
       settled();
+      // Back from Privacy or Terms: put the screen you were on up straight away, the data fills in behind it
+      const back = backTo; backTo = null;
+      if (back) {
+        setUpTabs(backAgency, true);
+        $('cog').hidden = false;
+        beforePrefs = backPrev;
+        if (screens.some(([name]) => name === back) || back === 'prefs') openTab(back);
+      }
 
       const { data, error } = await db.from('profiles')
         .select('full_name, account_type, approved')
@@ -1381,23 +1392,21 @@
       loadAlerts(); // not awaited: it mustn't hold up the rest of the screen
       drawWProf(); drawOffCard();
       refreshBadges();
-      if (backTo) {
-        const tab = backTo; backTo = null;
-        if (!gated && (screens.some(([name]) => name === tab) || tab === 'prefs')) openTab(tab);
-      }
+      if (back && !gated && (screens.some(([name]) => name === back) || back === 'prefs')) openTab(back);
     }
 
     // Plays once each time the app is opened, while the home screen loads underneath
     // Coming back from the Privacy or Terms page: no opening animation, and straight back to the screen you were on
-    let backTo = null;
+    let backTo = null, backPrev = null, backAgency = false;
     try {
       const b = JSON.parse(sessionStorage.getItem('su-back') || 'null');
       sessionStorage.removeItem('su-back');
-      if (b && Date.now() - b.t < 36e5) backTo = b.tab || null;
+      if (b && Date.now() - b.t < 36e5) { backTo = b.tab || null; backPrev = b.prev || null; backAgency = !!b.agency; }
     } catch {}
     document.querySelectorAll('a[href="privacy.html"], a[href="terms.html"]').forEach(link => link.addEventListener('click', () => {
-      try { sessionStorage.setItem('su-back', JSON.stringify({ tab: visibleScreen() || null, t: Date.now() })); } catch {}
+      try { sessionStorage.setItem('su-back', JSON.stringify({ tab: visibleScreen() || null, prev: beforePrefs, agency: isAgency, t: Date.now() })); } catch {}
     }));
+    addEventListener('pageshow', event => { if (event.persisted) try { sessionStorage.removeItem('su-back'); } catch {} });
     let introPlayed = !!backTo, introTimer;
     function playIntro() {
       if (introPlayed || suPref('su-intro', 'on') === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2974,7 +2983,7 @@
       [...screens.map(([screen]) => screen), ...extras].forEach(screen => $(screen).hidden = screen !== name);
       $('cog').setAttribute('aria-pressed', name === 'prefs');
       showNotes(false);
-      document.querySelector('.welcome').hidden = name !== screens[0][0] || name === 'setup';
+      document.querySelector('.welcome').hidden = !screens.length || name !== screens[0][0] || name === 'setup';
       document.body.classList.toggle('chatting', name === 'thread');
       document.body.classList.toggle('sub', subs.includes(name));
       if (name === 'thread') { fitChat(); const box = $('bubbles'); box.scrollTop = box.scrollHeight; }
@@ -3942,12 +3951,18 @@
       beforePrefs = visibleScreen() || null;
       openTab('prefs');
     };
-    $('prefs-done').onclick = () => { if (beforePrefs) openTab(beforePrefs); };
+    $('prefs-done').onclick = () => openTab(beforePrefs && screens.some(([name]) => name === beforePrefs) ? beforePrefs : screens[0][0]);
 
     // Dark mode and Text size are sliders, Opening animation and Phone notifications are switches,
     // and Language opens a sheet with the list.
     const drawSegs = [];
     document.querySelectorAll('[data-ico]').forEach(box => { box.classList.add('ico-box'); box.innerHTML = ico(box.dataset.ico); });
+    // While a sheet is open, only the sheet reacts to touch. The page behind stays put.
+    ['langsheet', 'sure', 'attach'].forEach(id => $(id) && $(id).addEventListener('touchmove', event => {
+      const sheet = $(id).querySelector('.sheet');
+      if (sheet.contains(event.target) && sheet.scrollHeight > sheet.clientHeight + 1) return;
+      event.preventDefault();
+    }, { passive: false }));
     const closeLang = () => { $('langsheet').hidden = true; $('lang-row').focus(); };
     function segment(box, key, fallback, after) {
       const buttons = [...$(box).children];

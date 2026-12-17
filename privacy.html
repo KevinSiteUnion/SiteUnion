@@ -22,7 +22,13 @@
   </script>
 </head>
 <body>
-  <p><a href="app.html">← Back to the app</a></p>
+  <p><a href="app.html" id="back">← Back to the app</a></p>
+  <script>
+    // Opened from the app? Go back one step, so the app comes back exactly as you left it, straight away.
+    document.getElementById('back').addEventListener('click', function (e) {
+      try { if (history.length > 1 && new URL(document.referrer).pathname.slice(-8) === 'app.html') { e.preventDefault(); history.back(); } } catch (x) {}
+    });
+  </script>
   <h1>Privacy notice</h1>
   <p class="draft"><strong>Draft.</strong> A lawyer has not checked this yet, and SiteUnion is a test version. Please use made-up details only. Parts in [square brackets] still need filling in.</p>
   <h2>Who we are</h2>
