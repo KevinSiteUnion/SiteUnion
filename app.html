@@ -776,6 +776,21 @@
     summary { padding: 12px 0; }
     .backlink { padding: 12px 8px 12px 0; display: inline-flex; align-items: center; min-height: 44px; }
     .note a, #prefs a { display: inline-block; padding: 12px 4px; }
+    .sitebox { margin: 8px 0 0; }
+    .sitebox h3 { margin: 18px 0 2px; font-size: 1.08rem; }
+    .sitebox > .how { margin: 0 0 8px; }
+    .sitecard { margin-top: 12px; border: 1.5px solid var(--line2); border-radius: 16px; padding: 12px 14px; background: var(--surface); }
+    .sitecard h4 { margin: 0 0 6px; font-size: .95rem; }
+    .sitecard .line { margin: 4px 0; } .sitecard .line a { color: var(--link); font-weight: 700; }
+    .sitecard .desc { font-size: .86rem; margin: 6px 0 8px; white-space: pre-line; color: var(--muted2); }
+    .sitecard .ind { margin-top: 10px; padding-top: 10px; border-top: 1.5px solid var(--line2); }
+    .sitecard .ind p { font-size: .86rem; margin: 4px 0 0; white-space: pre-line; }
+    .sitecard .btns { display: flex; gap: 10px; margin-top: 10px; } .sitecard .btnlink { display: block; text-align: center; text-decoration: none; flex: 1; padding: 10px; font-size: .9rem; font-weight: 600; border-radius: 12px; background: #006fa0; color: #fff; }
+    .sitecard .btns button { flex: 1; padding: 10px; font-size: .9rem; border-radius: 12px; }
+    .indstate { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: .78rem; font-weight: 700; background: var(--warn-bg); color: var(--warn-text); margin: 2px 0 4px; }
+    .indstate.go { background: var(--tint); color: var(--tint-text); } .indstate.wait { background: var(--chip); color: var(--chip-text); } .indstate.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .indrow { margin: 8px 0 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .indrow .indstate { margin: 0; } .indrow button.link { width: auto; padding: 4px 0; }
+    .listhead { font-size: .78rem; font-weight: 800; letter-spacing: .06em; color: var(--muted); margin: 14px 4px 4px; text-transform: uppercase; }
     </style>
 </head>
 <body>
@@ -1267,6 +1282,25 @@
         <label>What the work involves<span class="req" aria-hidden="true">*</span> <textarea id="s-duties" rows="2" maxlength="1000" placeholder="" required></textarea></label>
         <label>Health and safety risks, and how they are controlled <textarea id="s-safety_risks" rows="2" maxlength="1000" placeholder="Leave empty if there are none"></textarea></label>
         <label>Expenses (paid to or by the worker) <textarea id="s-expenses" rows="2" maxlength="500" placeholder="Leave empty if there are none"></textarea></label>
+        <div class="sitebox" id="site-box">
+          <h3>Site contact</h3>
+          <p class="how">Only workers who book this shift can see this.</p>
+          <label>Contact name<span class="req" aria-hidden="true">*</span> <input id="si-name" maxlength="80" autocomplete="off" placeholder="e.g. Dave Smith"></label>
+          <label>Contact phone number<span class="req" aria-hidden="true">*</span> <input id="si-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="e.g. 07700 900123"></label>
+          <h3>Site induction</h3>
+          <p class="how">Booked workers get it 24 hours before the shift starts.</p>
+          <label>Induction type<span class="req" aria-hidden="true">*</span> <select id="si-type">
+            <option value="">Choose one</option>
+            <option value="link">Induction link (website)</option>
+            <option value="qr">QR code (photo)</option>
+            <option value="pdf">Induction document (PDF)</option>
+            <option value="none">No online induction needed</option>
+          </select></label>
+          <label id="si-url-l" hidden>Induction link<span class="req" aria-hidden="true">*</span> <input id="si-url" type="text" inputmode="url" maxlength="500" autocapitalize="none" autocomplete="off" placeholder="https://"></label>
+          <label id="si-qr-l" hidden>Photo of the QR code<span class="req" aria-hidden="true">*</span> <input id="si-qr" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <label id="si-pdf-l" hidden>Induction document (PDF)<span class="req" aria-hidden="true">*</span> <input id="si-pdf" type="file" accept="application/pdf,.pdf"></label>
+          <label>Extra instructions (optional) <textarea id="si-notes" rows="2" maxlength="1000" placeholder="e.g. Report to the gate office at 6:45am"></textarea></label>
+        </div>
         <label id="s-note-label" hidden>Message to the worker (optional) <textarea id="s-note" rows="2" maxlength="500" placeholder="e.g. Good to have you back, same site as last time"></textarea></label>
         <button id="publish">Publish shift</button>
       </form>
@@ -1275,7 +1309,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 77 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 78 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1943,30 +1977,33 @@
     let lastShiftSig = '';
     async function loadShifts(agency, quiet) {
       isAgency = agency;
-      const { data, error } = await db.from('shifts').select('*').order('start_date');
-      // Workers: which agencies are not taking new bookings (stays empty until fill_credits.sql has been run)
-      if (!agency) paused = new Set((await db.rpc('paused_agencies')).data || []);
+      const sitePromise = loadSiteInfo(); // starts now, in step with the shifts, so it never adds waiting time
+      // These don't depend on each other, so they are asked for together (one wait, not four)
+      const [{ data, error }, pausedResult, result] = await Promise.all([
+        db.from('shifts').select('*').order('start_date'),
+        // Workers: which agencies are not taking new bookings (stays empty until fill_credits.sql has been run)
+        agency ? null : db.rpc('paused_agencies'),
+        agency ? db.rpc('agency_bookings') : db.from('bookings').select('*')]);
+      if (!agency) paused = new Set(pausedResult.data || []);
       if (error) return quiet ? undefined : say("We couldn't load shifts. Has shifts.sql been run?");
       // A deleted shift stays in the database only for the workers who were booked on it
       shifts = agency ? data.filter(x => !x.cancelled_at) : data;
-      const result = agency ? await db.rpc('agency_bookings') : await db.from('bookings').select('*');
       bookings = result.data || [];
       if (result.error) { if (quiet) return; say("We couldn't load bookings. Has booking.sql been run?"); }
       $('shifts-title').textContent = agency ? 'Your shifts' : 'Available Shifts';
       if (agency) {
         $('score').textContent = shifts.length;
-        verified = (await db.rpc('booking_cards')).data;
-        clashes = (await db.rpc('booking_unavailability')).data || [];
-        await loadAgencyRtw();
+        const [cards, away] = await Promise.all([db.rpc('booking_cards'), db.rpc('booking_unavailability'), loadAgencyRtw()]);
+        verified = cards.data;
+        clashes = away.data || [];
         loadPlan();
       } else {
-        await loadScore();
-        await loadRtw();
-        await loadHidden();
+        await Promise.all([loadScore(), loadRtw(), loadHidden()]);
         drawWProf();
       }
       // A quiet refresh redraws only if something actually changed, so it never gets in the way of a tap
-      const sig = JSON.stringify([shifts, bookings, verified, rtw, clashes, records, myRel, [...paused]]);
+      await sitePromise;
+      const sig = JSON.stringify([shifts, bookings, verified, rtw, clashes, records, myRel, [...paused], siteInfo, inductions]);
       if (quiet && sig === lastShiftSig) return;
       lastShiftSig = sig;
       drawShifts();
@@ -1980,9 +2017,8 @@
     const summary = r => `${plural(r.completed, 'completed shift')}, ${plural(r.no_shows, 'no-show')}, ${plural(r.late_cancels, 'late cancellation')}`;
 
     async function loadScore() {
-      const mine = await db.from('attendance_records').select('*').order('created_at');
+      const [mine, { data: r, error }] = await Promise.all([db.from('attendance_records').select('*').order('created_at'), db.rpc('my_reliability')]);
       records = mine.data || [];
-      const { data: r, error } = await db.rpc('my_reliability');
       if (error || !r) return;
       myRel = r;
       $('score').textContent = `${r.score}/100`;
@@ -2207,7 +2243,17 @@
       if (!await ask(title, 'The agency will see your name, email and profile.' +
         (clash ? " Careful: you marked some of these dates as days you can't work." : '') +
         (isLate(s) ? ' It starts very soon, so cancelling would count as late.' : ''), 'Book', false)) return false;
-      return act('join_shift', { p_shift: s.id }, 'Your place is reserved. See My Shifts.');
+      const booked = await act('join_shift', { p_shift: s.id }, 'Your place is reserved. See My Shifts.');
+      // Straight after booking: a confirmation that points to My Shifts, where the site details live
+      if (booked) setTimeout(async () => {
+        const mine = bookings.find(x => x.shift_id === s.id && x.status === 'booked');
+        const info = mine && siteInfo.find(x => x.booking_id === mine.id);
+        const text = !info || !info.induction_type ? 'Your booking is in My Shifts.'
+          : info.unlocked ? 'Your site contact and induction are unlocked. Open My Shifts to see them.'
+          : `Your site contact and induction unlock ${whenText(info.release_at)}, 24 hours before the shift. We'll send you a notification.`;
+        if (await ask("You're booked", text, 'Go to My Shifts', false)) { navStack = []; openTab('mine'); }
+      }, 0);
+      return booked;
     }
     async function cancelBooking(s, booking) {
       if (offlineNow) { fail({ message: 'Failed to fetch' }); return false; }
@@ -2339,6 +2385,7 @@
           card.append(abox('blue', 'Place reserved', state === 'ok'
             ? `${s.agency_name} has checked your right to work.`
             : `Before your first day, ${s.agency_name} must check your right to work and ID. They can see your email.`));
+          const sc = siteCard(s, booking); if (sc) card.append(sc);
           const cancelBtn = actionButton('Cancel booking', 'link', () => cancelBooking(s, booking));
           cancelBtn.setAttribute('aria-label', `Cancel booking for ${s.role} in ${s.location}`);
           action.append(cancelBtn);
@@ -2461,6 +2508,7 @@
         return gone;
       }
       const row = el('div', 'person wide booked');
+      const indRow = inductionRow(b);
 
       // Who it is, and their score
       const who = el('div', 'who');
@@ -2479,6 +2527,7 @@
         who.append(box);
       }
       row.append(who, el('div', 'wmail', b.email));
+      if (indRow) row.append(indRow);
 
       // Right to work
       const panel = rtwPanel(b);
@@ -2579,11 +2628,20 @@
           : { icon: 'search', title: 'No shifts right now', text: 'New shifts show up here as soon as agencies post them.' };
       fill('list', matches.map(s => shiftCard(s)), emptyList);
       fill('all-list', matches.map(s => shiftCard(s)), emptyList);
-      if (!isAgency) fill('my-list', shifts.filter(s => bookings.some(b => b.shift_id === s.id && !hiddenBooking(b))).map(s => shiftCard(s, true)),
+      if (!isAgency) fill('my-list', myShiftsInOrder(),
         { icon: 'cal', title: 'No shifts booked yet', text: 'When you join a shift it will show up here.', button: 'Find shifts', go: findShifts });
       if (shownShift && !$('s-shift').hidden) drawShift();
     }
 
+    // My Shifts: upcoming bookings first (soonest at the top), then past and cancelled ones (newest first)
+    function myShiftsInOrder() {
+      const mineAll = shifts.filter(s => bookings.some(b => b.shift_id === s.id && !hiddenBooking(b)));
+      const isUpcoming = s => { const b = bookings.find(x => x.shift_id === s.id); return b && b.status === 'booked' && !s.cancelled_at && s.end_date >= today(); };
+      const up = mineAll.filter(isUpcoming).sort((a, b) => a.start_date.localeCompare(b.start_date));
+      const past = mineAll.filter(s => !isUpcoming(s)).sort((a, b) => b.start_date.localeCompare(a.start_date));
+      if (!up.length || !past.length) return [...up, ...past].map(s => shiftCard(s, true));
+      return [el('div', 'listhead', 'Upcoming'), ...up.map(s => shiftCard(s, true)), el('div', 'listhead', 'Past and cancelled'), ...past.map(s => shiftCard(s, true))];
+    }
     const filters = ['search', 'min-pay', 'place', 'from', 'role-filter'];
     // Home and the All shifts screen share the same filters, so each box copies to the other
     filters.forEach(id => {
@@ -2762,11 +2820,10 @@
     }
 
     async function loadAgencyRtw() {
-      const { data, error } = await db.rpc('booking_right_to_work');
+      const [{ data, error }, ages] = await Promise.all([db.rpc('booking_right_to_work'), db.rpc('booked_worker_ages')]);
       rtwReady = !error && Array.isArray(data);
       rtw = rtwReady ? data : [];
       // Ages of the people booked (stays empty until worker_dob.sql has been run)
-      const ages = await db.rpc('booked_worker_ages');
       Object.keys(bookedAge).forEach(k => delete bookedAge[k]);
       (ages.data || []).forEach(a => bookedAge[a.booking_id] = a);
       // Each person counts once, and finished shifts don't nag
@@ -2787,9 +2844,7 @@
     const rtwTitle = key => (RTW.find(k => k.key === key) || { title: 'Document' }).title;
 
     async function loadRtw() {
-      const mine = await db.from('rtw_declarations').select('*');
-      const checks = await db.from('rtw_checks').select('*');
-      const views = await db.rpc('my_rtw_views');
+      const [mine, checks, views] = await Promise.all([db.from('rtw_declarations').select('*'), db.from('rtw_checks').select('*'), db.rpc('my_rtw_views')]);
       rtwReady = !mine.error;
       // Stays false until rtw_photos.sql has been run
       photosReady = !views.error && Array.isArray(views.data);
@@ -3230,6 +3285,122 @@
       }), 'Nothing waiting to be checked.');
     }
 
+    // ---- Site contact and induction (only booked workers can see them; the induction opens 24 hours before the start)
+    const timeOf = label => { const m = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/i.exec((label || '').trim()); if (!m) return null;
+      let h = +m[1] % 12; if (m[3].toLowerCase() === 'pm') h += 12; return `${String(h).padStart(2, '0')}:${m[2] || '00'}`; };
+    function siteTypeChanged() {
+      const t = $('si-type').value;
+      $('si-url-l').hidden = t !== 'link'; $('si-qr-l').hidden = t !== 'qr'; $('si-pdf-l').hidden = t !== 'pdf';
+    }
+    $('si-type').onchange = siteTypeChanged;
+    function readSite() {
+      const name = $('si-name').value.trim(), phone = $('si-phone').value.trim(), type = $('si-type').value;
+      if (name.length < 2) return 'Add the name of the site contact.';
+      if (!/^[+0-9 ()-]{10,20}$/.test(phone) || phone.replace(/\D/g, '').length < 10) return 'Add a phone number for the site contact.';
+      if (!type) return 'Choose the type of site induction.';
+      const site = { name, phone, type, url: null, file: null, notes: $('si-notes').value.trim() || null };
+      if (type === 'link') {
+        let url = $('si-url').value.trim();
+        if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+        try { const u = new URL(url); if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) throw 0; } catch { return 'Add a working induction link, starting with https://'; }
+        site.url = url;
+      }
+      if (type === 'qr' || type === 'pdf') {
+        const file = $(type === 'qr' ? 'si-qr' : 'si-pdf').files[0];
+        if (!file) return type === 'qr' ? 'Add a photo of the QR code.' : 'Add the induction PDF.';
+        if (type === 'pdf' && !/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return 'The induction document must be a PDF.';
+        if (type === 'qr' && !/^image\/(jpeg|png|webp)$/.test(file.type)) return 'The QR code must be a JPG or PNG picture.';
+        if (file.size > 10 * 1024 * 1024) return 'That file is too big. The limit is 10 MB.';
+        site.file = file;
+      }
+      return site;
+    }
+    async function saveSite(shiftId, site) {
+      if (!site) return null;
+      let path = null;
+      if (site.file) {
+        path = `${shiftId}/induction.${site.type === 'pdf' ? 'pdf' : (site.file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')}`;
+        const up = await db.storage.from('inductions').upload(path, site.file, { upsert: true, contentType: site.file.type || undefined });
+        if (up.error) return up.error;
+      }
+      const { error } = await db.rpc('save_site_info', { p_shift: shiftId, p_contact_name: site.name, p_contact_phone: site.phone,
+        p_type: site.type, p_url: site.url, p_file_path: path, p_instructions: site.notes });
+      return error;
+    }
+    let siteInfo = [], siteReady = false, inductions = [];
+    async function loadSiteInfo() {
+      if (isAgency) { const r = await db.rpc('agency_inductions'); inductions = r.data || []; siteReady = !r.error; return; }
+      const r = await db.rpc('my_site_info'); siteInfo = r.data || []; siteReady = !r.error;
+    }
+    const whenText = iso => new Date(iso).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).replace(':00', '').replace(' am', 'am').replace(' pm', 'pm');
+    const IND = { soon: ['Upcoming, not yet available', ''], open: ['Available to complete', 'go'], waiting: ['Awaiting confirmation', 'wait'], done: ['Completed ✓', 'ok'] };
+    async function openInduction(info, b) {
+      const r = await db.rpc('open_induction', { p_booking: b.id });
+      if (r.error || !r.data) return say("The induction isn't available.");
+      viewFile(r.data, 'inductions');
+    }
+    function siteCard(s, b) {
+      if (!siteReady) return null;
+      const info = siteInfo.find(x => x.booking_id === b.id);
+      const box = el('div', 'sitecard wide');
+      box.append(el('h4', '', 'Before you go'));
+      if (s.duties) box.append(el('div', 'desc', s.duties));
+      box.append(line('<path d="M4 15a8 8 0 0 1 16 0zM2 15h20M12 7V4"/>', 'Bring your full PPE: hard hat, hi-vis, safety boots and gloves.'));
+      if (!info || !info.induction_type) { box.append(el('p', 'desc', "The agency hasn't added the site contact or induction yet.")); return box; }
+      if (!info.unlocked) {
+        // Locked: the contact and the induction both open 24 hours before the shift
+        const ind = el('div', 'ind lockedbox');
+        ind.append(el('b', '', 'Site contact and induction'), el('br'), el('span', 'indstate', 'Locked'),
+          el('p', '', `Unlocks ${whenText(info.release_at)}, 24 hours before your shift. We'll send you a notification.`));
+        box.append(ind);
+        return box;
+      }
+      const ind = el('div', 'ind');
+      const row = line('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>', `Site contact: ${info.contact_name}`);
+      const call = el('a', '', 'Call ' + info.contact_phone); call.href = 'tel:' + info.contact_phone.replace(/[^+0-9]/g, '');
+      call.style.whiteSpace = 'nowrap'; row.querySelector('span').append(el('br'), call); ind.append(row);
+      ind.append(el('b', '', 'Site induction'), el('br'));
+      if (info.induction_type === 'none') {
+        ind.append(el('span', 'indstate ok', 'No online induction'), el('p', '', 'Your induction happens on site.'));
+      } else {
+        const [label, cls] = IND[info.status] || IND.open;
+        ind.append(el('span', 'indstate ' + cls, label));
+        const btns = el('div', 'btns');
+        if (info.induction_type === 'link' && info.induction_url) {
+          const open = el('a', 'btnlink dark', 'Open induction'); open.href = info.induction_url; open.target = '_blank'; open.rel = 'noopener noreferrer';
+          btns.append(open);
+        } else btns.append(actionButton(info.induction_type === 'qr' ? 'Show QR code' : 'Open PDF', 'dark', () => openInduction(info, b)));
+        if (info.status === 'open') btns.append(actionButton("I've done it", 'ghost', async () => {
+          if (!await ask('Are you sure you\'ve done it?', `Only say yes if you have fully finished the induction. If you haven't, you may not be let onto site. ${s.agency_name} will check and confirm it.`, "Yes, I'm sure", false)) return;
+          info.status = 'waiting'; drawShifts(); // shows straight away, the database catches up behind it
+          const r = await db.rpc('mark_induction_done', { p_booking: b.id });
+          if (r.error) { info.status = 'open'; drawShifts(); return fail(r.error); }
+          say('Thanks. The agency will confirm it.'); loadSiteInfo();
+        }));
+        ind.append(btns);
+        if (info.status === 'waiting') ind.append(el('p', '', `${s.agency_name} will confirm it.`));
+      }
+      if (info.instructions) ind.append(el('p', '', info.instructions));
+      box.append(ind);
+      return box;
+    }
+    function inductionRow(b) {
+      if (!siteReady) return null;
+      const i = inductions.find(x => x.booking_id === b.id);
+      if (!i || !i.induction_type) return null;
+      const wrap = el('div', 'indrow');
+      if (i.induction_type === 'none') { wrap.append(el('span', 'indstate ok', 'No online induction')); return wrap; }
+      const [label, cls] = IND[i.status] || IND.soon;
+      wrap.append(el('span', 'indstate ' + cls, 'Induction: ' + label));
+      if (i.status === 'waiting') wrap.append(actionButton('Confirm induction', 'link', async () => {
+        if (!await ask('Confirm the induction?', `Only confirm if you've checked ${b.full_name} completed it.`, 'Confirm', false)) return;
+        const r = await db.rpc('confirm_induction', { p_booking: b.id });
+        if (r.error) return fail(r.error);
+        await loadSiteInfo(); drawShifts(); say('Induction confirmed.');
+      }));
+      return wrap;
+    }
+
     $('post').onsubmit = async event => {
       event.preventDefault();
       if ($('s-end_date').value < $('s-start_date').value) return say('The end date is before the start date.'), scrollTo(0, 0);
@@ -3239,6 +3410,8 @@
       if (needs.length > 500) return say('Too many cards. Please remove a few.');
       const days = $('s-days').value || $('s-days-other').value.trim();
       if (!days) return say('Say which days.');
+      const site = offerTo ? null : readSite();
+      if (typeof site === 'string') return say(site), scrollTo(0, 0);
       $('publish').disabled = true;
       // Hours and cards come from the drop-downs, everything else straight from its box
       const shift = Object.fromEntries(fields.map(f => [f,
@@ -3261,10 +3434,19 @@
         openTab('workers');
         return say(`Offer sent to ${sentTo}. They can accept or decline.`), scrollTo(0, 0);
       }
-      const { error } = await db.from('shifts').insert(shift);
+      const { data: made, error } = await db.from('shifts').insert({ ...shift, start_time: timeOf($('s-from').value) }).select('id').single();
+      if (error) { $('publish').disabled = false; say("Couldn't publish the shift. Please check the details and try again."); return scrollTo(0, 0); }
+      const siteError = await saveSite(made.id, site);
+      if (siteError) {
+        // Never leave a shift published without its site contact: take it back, and keep what was typed
+        await db.from('shifts').delete().eq('id', made.id);
+        $('publish').disabled = false;
+        say("Couldn't save the site contact and induction, so the shift was not published. Please try again.", true);
+        return scrollTo(0, 0);
+      }
       $('publish').disabled = false;
-      if (error) say("Couldn't publish the shift. Please check the details and try again.");
-      else { $('post').reset(); await loadShifts(true); openTab('shifts'); say('Shift published.'); }
+      $('post').reset(); siteTypeChanged(); await loadShifts(true); openTab('shifts');
+      say('Shift published.');
       scrollTo(0, 0);
     };
 
@@ -3944,7 +4126,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 77;
+    const APP_VERSION = 78;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -4159,6 +4341,7 @@
       $('offer-banner').hidden = !who;
       $('offer-text').textContent = who ? `Only ${who.name} will see this. It isn't a public shift, and they can accept or decline.` : '';
       $('s-note-label').hidden = !who;
+      $('site-box').hidden = !!who;
       $('s-places-label').hidden = !!who;
       $('s-places').required = !who;
       $('publish').textContent = who ? 'Send offer' : 'Publish shift';
