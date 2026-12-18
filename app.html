@@ -791,6 +791,9 @@
     .indstate.go { background: var(--tint); color: var(--tint-text); } .indstate.wait { background: var(--chip); color: var(--chip-text); } .indstate.ok { background: var(--ok-bg); color: var(--ok-text); }
     .person.booked.compact > summary.phead::after { content: none; } .person.compact .indrow .indstate { display: none; } .person.compact .indrow { margin: 0; }
     details.person.compact > summary.phead { display: block; list-style: none; cursor: pointer; } details.person.compact > summary.phead::-webkit-details-marker { display: none; }
+    .paydet { margin: 6px 0 12px; } .paydet summary { color: var(--blue, #006fa0); font-size: .9rem; cursor: pointer; padding: 4px 0; }
+    label.multi { display: flex; align-items: center; gap: 10px; font-weight: 600; margin: 4px 0 12px; } label.multi input { width: 22px; height: 22px; margin: 0; }
+    .recent { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; } .recent button { width: auto; padding: 6px 14px; font-size: .9rem; border-radius: 999px; background: #e8f1f7; color: #0a4a6b; border: 0; }
     .pbottom { display: flex; gap: 10px; align-items: flex-end; justify-content: space-between; } .pbottom .ptags { flex: 1; min-width: 0; } .pquick { width: auto; flex: none; padding: 8px 16px; margin: 8px 0 0; font-size: .9rem; border-radius: 12px; } details.person.compact[open] .pquick { display: none; }
     .ptags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; } .ptag { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: #e8f1f7; color: #0a4a6b; } .ptag.warn { background: #fff3d6; color: #7a4b00; }
     details.person.compact > summary.phead .pchev { display: block; margin: 6px auto 0; width: 8px; height: 8px; border-right: 2px solid #5b6b7a; border-bottom: 2px solid #5b6b7a; transform: rotate(45deg); } details.person.compact[open] > summary.phead .pchev { transform: rotate(225deg); }
@@ -1256,12 +1259,12 @@
           <label for="s-location">Location<span class="req" aria-hidden="true">*</span></label>
           <input id="s-location" maxlength="100" autocomplete="off" placeholder="Start typing, e.g. Barking" required>
           <div class="options" id="location-options" hidden></div>
+          <div class="recent" id="loc-recent" hidden></div>
         </div>
-        <label>Pay per hour, £<span class="req" aria-hidden="true">*</span> <input id="s-pay_rate" type="number" inputmode="decimal" min="1" max="200" step="0.01" required></label>
-        <label>Paid <select id="s-pay_frequency"><option>Weekly</option><option>Fortnightly</option><option>Monthly</option></select></label>
-        <label>Type <select id="s-job_type"><option>Temporary</option><option>Permanent</option></select></label>
-        <label>Start date<span class="req" aria-hidden="true">*</span> <input id="s-start_date" type="date" required></label>
-        <label>Expected end date<span class="req" aria-hidden="true">*</span> <input id="s-end_date" type="date" required></label>
+        <label>Date<span class="req" aria-hidden="true">*</span> <input id="s-start_date" type="date" required></label>
+        <label class="multi"><input type="checkbox" id="s-multi"> More than one day</label>
+        <div id="multi-box" hidden>
+        <label>Last day<span class="req" aria-hidden="true">*</span> <input id="s-end_date" type="date" required></label>
         <label>Days <select id="s-days">
           <option value="Mon–Fri">Monday to Friday</option>
           <option value="Mon–Sat">Monday to Saturday</option>
@@ -1272,10 +1275,18 @@
           <option value="">Other (type it)</option>
         </select></label>
         <label id="s-days-other-label" hidden>Which days? <input id="s-days-other" maxlength="60" placeholder="e.g. Tue to Thu"></label>
+        </div>
         <div class="times">
           <label>Start time <select id="s-from"></select></label>
           <label>Finish time <select id="s-to"></select></label>
         </div>
+        <div class="times">
+          <label>Pay per hour, £<span class="req" aria-hidden="true">*</span> <input id="s-pay_rate" type="number" inputmode="decimal" min="1" max="200" step="0.01" required></label>
+          <label>Paid <select id="s-pay_frequency"><option>Weekly</option><option>Fortnightly</option><option>Monthly</option></select></label>
+        </div>
+        <details class="paydet" id="paydet"><summary id="paydet-sum">Temporary job. Change</summary>
+          <label>Type <select id="s-job_type"><option>Temporary</option><option>Permanent</option></select></label>
+        </details>
         <label id="s-places-label">Number of places<span class="req" aria-hidden="true">*</span> <input id="s-places" type="number" inputmode="numeric" min="1" max="500" required></label>
         <div class="picker" id="picker">
           <label for="s-requirements">Cards and qualifications needed<span class="req" aria-hidden="true">*</span></label>
@@ -1315,7 +1326,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 79 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 80 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -3472,6 +3483,25 @@
       return siteReady ? actionButton('Edit site details', 'ghost', () => editSite(s)) : null;
     }
 
+    // Simpler dates: one day unless they tick "More than one day"
+    const weekday = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short' });
+    function syncDates() {
+      const multi = $('s-multi').checked;
+      $('multi-box').hidden = !multi;
+      $('s-end_date').required = multi;
+      if (!multi) $('s-end_date').value = $('s-start_date').value;
+    }
+    $('post').addEventListener('reset', () => setTimeout(() => { syncDates(); paySummary(); }, 0));
+    $('s-multi').onchange = syncDates; $('s-start_date').addEventListener('input', syncDates);
+    const paySummary = () => { $('paydet-sum').textContent = `${$('s-job_type').value} job. Change`; };
+    $('s-job_type').addEventListener('change', paySummary);
+    // Places this agency used recently, one tap to fill
+    function drawRecentPlaces() {
+      const box = $('loc-recent'); if (!box) return;
+      const places = [...new Set(shifts.filter(x => x.location).sort((a, b) => (b.created_at || b.start_date || '').localeCompare(a.created_at || a.start_date || '')).map(x => x.location))].slice(0, 3);
+      box.replaceChildren(...places.map(name => actionButton(name, '', () => { $('s-location').value = name; $('s-location').dispatchEvent(new Event('input')); })));
+      box.hidden = !places.length;
+    }
     $('post').onsubmit = async event => {
       event.preventDefault();
       if ($('s-end_date').value < $('s-start_date').value) return say('The end date is before the start date.'), scrollTo(0, 0);
@@ -3479,7 +3509,8 @@
       if (!picked.length) return say('Add a card or qualification, or pick "No card needed".');
       const needs = picked.join(', ');
       if (needs.length > 500) return say('Too many cards. Please remove a few.');
-      const days = $('s-days').value || $('s-days-other').value.trim();
+      syncDates();
+      const days = !$('s-multi').checked ? weekday($('s-start_date').value) : $('s-days').value || $('s-days-other').value.trim();
       if (!days) return say('Say which days.');
       const site = offerTo ? null : readSite();
       if (typeof site === 'string') return say(site), scrollTo(0, 0);
@@ -3548,6 +3579,7 @@
       document.querySelector('.welcome').hidden = !screens.length || name !== screens[0][0] || name === 'setup';
       document.body.classList.toggle('chatting', name === 'thread');
       document.body.classList.toggle('sub', subs.includes(name));
+      if (name === 'post') { drawRecentPlaces(); syncDates(); }
       if (name === 'thread') { fitChat(); const box = $('bubbles'); box.scrollTop = box.scrollHeight; }
       [...$('tabs').children].forEach(button => button.setAttribute('aria-pressed', button.dataset.screen === name || (name === 's-all' && button.dataset.screen === 'shifts') || (name === 's-agency' && button.dataset.screen === 'messages')));
       scrollTo(0, 0);
@@ -4197,7 +4229,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 79;
+    const APP_VERSION = 80;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
