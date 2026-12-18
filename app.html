@@ -789,6 +789,12 @@
     .sitecard .btns button { flex: 1; padding: 10px; font-size: .9rem; border-radius: 12px; }
     .indstate { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: .78rem; font-weight: 700; background: var(--warn-bg); color: var(--warn-text); margin: 2px 0 4px; }
     .indstate.go { background: var(--tint); color: var(--tint-text); } .indstate.wait { background: var(--chip); color: var(--chip-text); } .indstate.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .person.booked.compact > summary.phead::after { content: none; } .person.compact .indrow .indstate { display: none; } .person.compact .indrow { margin: 0; }
+    details.person.compact > summary.phead { display: block; list-style: none; cursor: pointer; } details.person.compact > summary.phead::-webkit-details-marker { display: none; }
+    .pbottom { display: flex; gap: 10px; align-items: flex-end; justify-content: space-between; } .pbottom .ptags { flex: 1; min-width: 0; } .pquick { width: auto; flex: none; padding: 8px 16px; margin: 8px 0 0; font-size: .9rem; border-radius: 12px; } details.person.compact[open] .pquick { display: none; }
+    .ptags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; } .ptag { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: #e8f1f7; color: #0a4a6b; } .ptag.warn { background: #fff3d6; color: #7a4b00; }
+    details.person.compact > summary.phead .pchev { display: block; margin: 6px auto 0; width: 8px; height: 8px; border-right: 2px solid #5b6b7a; border-bottom: 2px solid #5b6b7a; transform: rotate(45deg); } details.person.compact[open] > summary.phead .pchev { transform: rotate(225deg); }
+    details.person.compact[open] > summary.phead { margin-bottom: 8px; }
     .indrow { margin: 8px 0 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .indrow .indstate { margin: 0; } .indrow button.link { width: auto; padding: 4px 0; }
     .listhead { font-size: .78rem; font-weight: 800; letter-spacing: .06em; color: var(--muted); margin: 14px 4px 4px; text-transform: uppercase; }
     </style>
@@ -1309,13 +1315,38 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 78 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 79 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
     <form method="dialog">
       <div id="viewer-body"></div>
       <button class="back" style="width:100%">Close</button>
+    </form>
+  </dialog>
+
+  <dialog id="siteedit" aria-labelledby="se-title">
+    <form method="dialog" id="se-form">
+      <h2 id="se-title">Edit site details</h2>
+      <p class="how">Only workers booked on this shift can see these. Changes show straight away.</p>
+      <div class="sitebox">
+        <label>Contact name <input id="se-name" maxlength="80" autocomplete="off"></label>
+        <label>Contact phone number <input id="se-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="off"></label>
+        <label>Induction type <select id="se-type">
+          <option value="link">Induction link (website)</option>
+          <option value="qr">QR code (photo)</option>
+          <option value="pdf">Induction document (PDF)</option>
+          <option value="none">No online induction needed</option>
+        </select></label>
+        <label id="se-url-l" hidden>Induction link <input id="se-url" type="text" inputmode="url" maxlength="500" autocapitalize="none" autocomplete="off" placeholder="https://"></label>
+        <label id="se-qr-l" hidden>New photo of the QR code <input id="se-qr" type="file" accept="image/jpeg,image/png,image/webp"><small id="se-qr-keep" class="how"></small></label>
+        <label id="se-pdf-l" hidden>New induction document (PDF) <input id="se-pdf" type="file" accept="application/pdf,.pdf"><small id="se-pdf-keep" class="how"></small></label>
+        <label>Extra instructions (optional) <textarea id="se-notes" rows="2" maxlength="1000"></textarea></label>
+      </div>
+      <div class="buttons">
+        <button class="back" value="back" formnovalidate>Cancel</button>
+        <button id="se-save" value="ok">Save</button>
+      </div>
     </form>
   </dialog>
 
@@ -1337,7 +1368,7 @@
 
   <!-- Supabase library (MIT licence), kept here so no other site can change it -->
   <script src="i18n.js?v=12"></script>
-  <script src="i18n-app.js?v=4"></script>
+  <script src="i18n-app.js?v=5"></script>
   <script src="supabase-2.119.2.js"></script>
 <div id="langsheet" class="psheet" hidden>
   <div class="dim" id="lang-dim"></div>
@@ -1365,7 +1396,7 @@
     <h3 id="notif-h">Don't miss a shift</h3>
     <p class="how" style="text-align:center;margin:0 0 16px">Turn on notifications to hear about new shifts, bookings and messages, even when the app is closed.</p>
     <button type="button" class="pbtn" id="notif-yes">Turn on notifications</button>
-    <button type="button" class="popt" id="notif-no" style="text-align:center">Not now</button>
+    <button type="button" class="popt" id="notif-no" style="text-align:center">Dismiss</button>
   </div>
 </div>
 <input type="file" id="pic-file-cam" accept="image/*" capture="user" hidden>
@@ -2249,7 +2280,7 @@
         const mine = bookings.find(x => x.shift_id === s.id && x.status === 'booked');
         const info = mine && siteInfo.find(x => x.booking_id === mine.id);
         const text = !info || !info.induction_type ? 'Your booking is in My Shifts.'
-          : info.unlocked ? 'Your site contact and induction are unlocked. Open My Shifts to see them.'
+          : info.unlocked ? 'Your site contact and induction are ready. See the details in My Shifts, and do the induction before you go.'
           : `Your site contact and induction unlock ${whenText(info.release_at)}, 24 hours before the shift. We'll send you a notification.`;
         if (await ask("You're booked", text, 'Go to My Shifts', false)) { navStack = []; openTab('mine'); }
       }, 0);
@@ -2325,7 +2356,7 @@
       $('shift-body').replaceChildren(...parts);
 
       const bar = [];
-      if (isAgency) bar.push(deleteButton(s));
+      if (isAgency) bar.push(...[editSiteButton(s), deleteButton(s)].filter(Boolean));
       else if (shownShift.mine) {
         if (booking && booking.status === 'booked' && !booking.attendance && s.end_date >= today())
           bar.push(bigButton('Cancel booking', '', 'ghost net', async () => { if (await cancelBooking(s, booking)) goBack(); }));
@@ -2345,7 +2376,7 @@
       const card = el('article', 'tap');
       card.tabIndex = 0;
       card.setAttribute('aria-label', `${s.role} in ${s.location}. Open the shift.`);
-      card.onclick = event => { if (!event.target.closest('button, a, select, input, textarea, label')) openShift(s, mine); };
+      card.onclick = event => { if (!event.target.closest('button, a, select, input, textarea, label, details.person')) openShift(s, mine); };
       card.onkeydown = event => { if (event.key === 'Enter' && event.target === card) openShift(s, mine); };
       const agency = el('div', 'agency');
       agency.append(el('span', '', s.agency_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()), s.agency_name);
@@ -2369,6 +2400,7 @@
       const action = el('div', 'action wide');
       if (isAgency) {
         bookings.filter(b => b.shift_id === s.id).forEach(b => card.append(personRow(s, b)));
+        const edit = editSiteButton(s); if (edit) action.append(edit);
         action.append(deleteButton(s));
       } else if (mine) {
         let shownMessage = false;
@@ -2501,13 +2533,17 @@
     }
 
     // What an agency sees for one person on one shift
+    // A worker card the agency has opened stays open when the list refreshes (after marking attendance, say)
+    const openPeople = new Set();
     function personRow(s, b) {
       if (b.status !== 'booked') {
         const gone = el('div', 'person wide', `${b.full_name}, ${b.status}\nReason: ${b.reason}`);
         for (const r of (b.records || []).filter(r => r.emergency || r.dispute)) gone.append(recordBox(b, r));
         return gone;
       }
-      const row = el('div', 'person wide booked');
+      const row = el('details', 'person wide booked compact');
+      row.open = openPeople.has(b.id);
+      row.ontoggle = () => { row.open ? openPeople.add(b.id) : openPeople.delete(b.id); };
       const indRow = inductionRow(b);
 
       // Who it is, and their score
@@ -2516,8 +2552,7 @@
       who.append(face); showPicture(face, b.id);
       const text = el('div', 'wtext');
       text.append(el('div', 'wnm', b.full_name),
-        el('div', 'wsub', [bookedAge[b.id] ? `Age ${bookedAge[b.id].age}` : '', b.postcode_area || ''].filter(Boolean).join(' · ')),
-        el('div', 'wsub', (b.job_roles || []).join(', ')));
+        el('div', 'wsub', [bookedAge[b.id] ? `Age ${bookedAge[b.id].age}` : '', (b.job_roles || []).join(', ')].filter(Boolean).join(', ')));
       who.append(text);
       if (b.score) {
         const box = el('div', 'sc');
@@ -2526,11 +2561,18 @@
         box.append(el('b', '', `${b.score.score}/100`), el('small', '', hasHistory(b.score) ? 'Reliability' : 'No history yet'));
         who.append(box);
       }
-      row.append(who, el('div', 'wmail', b.email));
-      if (indRow) row.append(indRow);
-
-      // Right to work
+      // Closed by default: name, score and small tags for anything that needs a look. Tap to open everything.
+      const head = el('summary', 'phead'); head.append(who);
+      const tags = el('div', 'ptags');
       const panel = rtwPanel(b);
+      if (indRow) tags.append(el('span', 'ptag', indRow.innerText.replace(/\s+/g, ' ').replace(/Confirm induction$/, '').trim()));
+      if (panel) tags.append(el('span', 'ptag warn', (panel.firstChild.innerText || 'Right to work').replace(/\s+/g, ' ').trim()));
+      if (b.attendance) tags.append(el('span', 'ptag', b.attendance === 'completed' ? 'Completed' : 'Absent'));
+      const quick = actionButton('Message', 'pquick', ev => { ev.stopPropagation(); openChatByBooking(b.id); });
+      const bottom = el('div', 'pbottom'); bottom.append(tags, quick);
+      head.append(bottom, el('span', 'pchev', ''));
+      row.append(head, el('div', 'wmail', b.email));
+      if (indRow) row.append(indRow);
       if (panel) row.append(panel);
 
       // Cards and anything that needs a look
@@ -3288,25 +3330,28 @@
     // ---- Site contact and induction (only booked workers can see them; the induction opens 24 hours before the start)
     const timeOf = label => { const m = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/i.exec((label || '').trim()); if (!m) return null;
       let h = +m[1] % 12; if (m[3].toLowerCase() === 'pm') h += 12; return `${String(h).padStart(2, '0')}:${m[2] || '00'}`; };
-    function siteTypeChanged() {
-      const t = $('si-type').value;
-      $('si-url-l').hidden = t !== 'link'; $('si-qr-l').hidden = t !== 'qr'; $('si-pdf-l').hidden = t !== 'pdf';
+    function siteTypeChanged(p = 'si-') {
+      const t = $(p + 'type').value;
+      $(p + 'url-l').hidden = t !== 'link'; $(p + 'qr-l').hidden = t !== 'qr'; $(p + 'pdf-l').hidden = t !== 'pdf';
     }
-    $('si-type').onchange = siteTypeChanged;
-    function readSite() {
-      const name = $('si-name').value.trim(), phone = $('si-phone').value.trim(), type = $('si-type').value;
+    $('si-type').onchange = () => siteTypeChanged();
+    $('se-type').onchange = () => siteTypeChanged('se-');
+    // p is the prefix of the boxes (the post form or the edit window). keep is what is already saved, so an unchanged file can stay.
+    function readSite(p = 'si-', keep = null) {
+      const name = $(p + 'name').value.trim(), phone = $(p + 'phone').value.trim(), type = $(p + 'type').value;
       if (name.length < 2) return 'Add the name of the site contact.';
       if (!/^[+0-9 ()-]{10,20}$/.test(phone) || phone.replace(/\D/g, '').length < 10) return 'Add a phone number for the site contact.';
       if (!type) return 'Choose the type of site induction.';
-      const site = { name, phone, type, url: null, file: null, notes: $('si-notes').value.trim() || null };
+      const site = { name, phone, type, url: null, file: null, keepPath: null, notes: $(p + 'notes').value.trim() || null };
       if (type === 'link') {
-        let url = $('si-url').value.trim();
+        let url = $(p + 'url').value.trim();
         if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
         try { const u = new URL(url); if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) throw 0; } catch { return 'Add a working induction link, starting with https://'; }
         site.url = url;
       }
       if (type === 'qr' || type === 'pdf') {
-        const file = $(type === 'qr' ? 'si-qr' : 'si-pdf').files[0];
+        const file = $(p + (type === 'qr' ? 'qr' : 'pdf')).files[0];
+        if (!file && keep && keep.induction_type === type && keep.file_path) { site.keepPath = keep.file_path; return site; }
         if (!file) return type === 'qr' ? 'Add a photo of the QR code.' : 'Add the induction PDF.';
         if (type === 'pdf' && !/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return 'The induction document must be a PDF.';
         if (type === 'qr' && !/^image\/(jpeg|png|webp)$/.test(file.type)) return 'The QR code must be a JPG or PNG picture.';
@@ -3317,7 +3362,7 @@
     }
     async function saveSite(shiftId, site) {
       if (!site) return null;
-      let path = null;
+      let path = site.keepPath || null;
       if (site.file) {
         path = `${shiftId}/induction.${site.type === 'pdf' ? 'pdf' : (site.file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')}`;
         const up = await db.storage.from('inductions').upload(path, site.file, { upsert: true, contentType: site.file.type || undefined });
@@ -3399,6 +3444,32 @@
         await loadSiteInfo(); drawShifts(); say('Induction confirmed.');
       }));
       return wrap;
+    }
+
+    // Agency: fix the site contact or induction after posting
+    async function editSite(s) {
+      if (offlineNow) { fail({ message: 'Failed to fetch' }); return; }
+      const r = await db.rpc('agency_site_info', { p_shift: s.id });
+      const cur = r.data && r.data[0];
+      if (r.error || !cur) return say(r.error ? "Couldn't open the site details. Please try again." : 'No site details on this shift yet.');
+      $('se-name').value = cur.contact_name; $('se-phone').value = cur.contact_phone; $('se-type').value = cur.induction_type;
+      $('se-url').value = cur.induction_url || ''; $('se-notes').value = cur.instructions || '';
+      ['qr', 'pdf'].forEach(k => { $('se-' + k).value = ''; $('se-' + k + '-keep').textContent = cur.induction_type === k ? 'Leave empty to keep the file you added.' : ''; });
+      siteTypeChanged('se-');
+      $('siteedit').returnValue = ''; $('siteedit').showModal();
+      $('se-save').onclick = async event => {
+        event.preventDefault();
+        const site = readSite('se-', cur);
+        if (typeof site === 'string') return say(site);
+        $('se-save').disabled = true;
+        const error = await saveSite(s.id, site);
+        $('se-save').disabled = false;
+        if (error) return say("Couldn't save the site details. Please try again.");
+        $('siteedit').close(); say('Site details updated.');
+      };
+    }
+    function editSiteButton(s) {
+      return siteReady ? actionButton('Edit site details', 'ghost', () => editSite(s)) : null;
     }
 
     $('post').onsubmit = async event => {
@@ -4126,7 +4197,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 78;
+    const APP_VERSION = 79;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });

@@ -38,7 +38,7 @@
   function money(v) { return '£' + String(v).replace('.', ','); }
   var PAID = { weekly: 'co tydzień', fortnightly: 'co dwa tygodnie', monthly: 'co miesiąc' };
 
-  var exact = {
+  var exact = {"Dismiss": "Odrzuć", 
     // menu, header
     'Home': 'Start', 'My Shifts': 'Moje zmiany', 'Messages': 'Wiadomości', 'Profile': 'Profil', 'Notifications': 'Powiadomienia', 'Settings': 'Ustawienia',
     'Back': 'Wstecz', 'Go back': 'Wróć', 'Done': 'Gotowe', 'Cancel': 'Anuluj', 'Close': 'Zamknij', 'Save': 'Zapisz', 'Send': 'Wyślij', 'Remove': 'Usuń', 'Open': 'Otwórz', 'Edit': 'Edytuj',
