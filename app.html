@@ -536,6 +536,12 @@
     .avplus::before { content: ""; position: absolute; inset: -9px; }
     .popt { display: block; width: 100%; background: var(--surface); color: var(--text); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 12px; margin-bottom: 8px; font-weight: 700; text-align: left; min-height: 50px; }
     .popt.bad { color: #c0392b; }
+    #share-qr { display: flex; justify-content: center; margin: 6px 0 10px; }
+    #share-qr svg { width: 170px; height: 170px; background: #fff; padding: 8px; border-radius: 12px; }
+    #share-url { background: var(--line2); border-radius: 12px; padding: 10px 12px; text-align: center; font-weight: 700; overflow-wrap: anywhere; margin-bottom: 10px; }
+    .share-btns { display: flex; gap: 8px; margin-bottom: 10px; } .share-btns button { flex: 1; }
+    #sharesheet .how { margin: 4px 0; } #share-off { margin-top: 10px; text-align: center; }
+    .share-me { width: 100%; margin: 4px 0 4px; } .share-sub { text-align: center; margin: 0 0 14px; }
     html:has(#crop:not([hidden])) { overflow: hidden; }
     #crop { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; align-items: center; justify-content: center; overflow-y: auto; padding: 20px; touch-action: none; }
     #crop .cwrap { width: 100%; max-width: 380px; }
@@ -1330,7 +1336,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 82 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 83 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1376,6 +1382,20 @@
     <button type="button" class="popt" id="pic-cam">Take a photo</button>
     <button type="button" class="popt" id="pic-lib">Choose from my photos</button>
     <button type="button" class="popt bad" id="pic-del" hidden>Remove picture</button>
+  </div>
+</div>
+<div id="sharesheet" class="psheet" hidden>
+  <div class="dim" id="share-dim"></div>
+  <div class="sheet" role="dialog" aria-labelledby="share-h">
+    <div class="grab"></div>
+    <h3 id="share-h">Share my profile</h3>
+    <p class="how">Send this to any agency, even one not on SiteUnion.</p>
+    <div id="share-qr" aria-hidden="true"></div>
+    <div id="share-url"></div>
+    <div class="share-btns"><button type="button" id="share-copy">Copy link</button><button type="button" id="share-send">Share</button></div>
+    <p class="how">Agencies see your first name, jobs, cards, score and work history.</p>
+    <p class="how">They never see your postcode, email, age or documents.</p>
+    <button type="button" class="popt bad" id="share-off">Turn off my link</button>
   </div>
 </div>
 <div id="notifsheet" class="psheet" hidden>
@@ -1551,6 +1571,7 @@
       waiting = rtwDue = appsWaiting = 0;
       rtwMissing = false;
       rtw = [];
+      shareState = null; $('sharesheet').hidden = true;
       refreshBadges();
       showNotes(false);
       const settled = () => document.documentElement.classList.remove('returning', 'intro-now');
@@ -1822,7 +1843,7 @@
     };
 
     // ---- First time: finish three steps before booking ----
-    let gated = false;
+    let gated = false, shareState = null;
     const setupFlag = name => 'su-' + name + '-' + userId;
     const flagOn = name => { try { return localStorage.getItem(setupFlag(name)) === '1'; } catch { return false; } };
     const flagSet = name => { try { localStorage.setItem(setupFlag(name), '1'); } catch {} };
@@ -1946,6 +1967,13 @@
         hero.append(score);
       }
       parts.push(hero);
+      // Share my profile: once setup is done and a card has been checked
+      if (finished && nVerified) {
+        if (shareState === null) { shareState = 'loading'; loadShare(); }
+        else if (shareState !== 'off-db' && shareState !== 'loading') {
+          parts.push(bigButton('Share my profile', '', 'share-me', openShare), el('p', 'how share-sub', 'Show agencies your cards, score and work history.'));
+        }
+      }
 
       const cardsSub = nVerified ? `${nVerified} checked${nPending ? `, ${nPending} waiting` : ''}` : nPending ? `${nPending} waiting to be checked` : 'None added yet';
       const checkedByAgency = rtw.some(c => c.checked_on);
@@ -4279,7 +4307,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 82;
+    const APP_VERSION = 83;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -4519,6 +4547,14 @@
       drawProfile();
       const { data } = await db.rpc('worker_profile', { p_booking: b.id });
       if (profileFor && profileFor.b && profileFor.b.id === b.id) { profileFor.extra = data; drawProfile(); }
+      if (data && data.worker_id) loadHistory(data.worker_id);
+    }
+    // Shifts finished on SiteUnion with every agency. Stays hidden until share_profile.sql has been run.
+    async function loadHistory(id) {
+      const { data, error } = await db.rpc('agency_work_history', { p_worker: id });
+      if (error || !data || !profileFor) return;
+      const now = profileFor.kind === 'worker' ? profileFor.id : profileFor.extra && profileFor.extra.worker_id;
+      if (now === id) { profileFor.hist = data; drawProfile(); }
     }
     // From the Workers tab
     async function openWorker(id) {
@@ -4527,6 +4563,7 @@
       profileFor = { kind: 'worker', id, ov: data };
       go('wprofile');
       drawProfile();
+      loadHistory(id);
     }
     // What a worker sees about an agency: who they are, your history with them, and their open shifts.
     // There is no Message button here. A chat only exists for a booking.
@@ -4693,6 +4730,14 @@
       if (v.score && v.score.flagged) parts.push(el('div', 'record', 'Several emergency cancellations in the last 90 days.'));
       const card = (title, ...children) => { const c = el('div', 'pro-card'); c.append(el('h3', '', title), ...children); parts.push(c); return c; };
 
+      const hist = profileFor.hist;
+      if (hist && hist.completed > 0) {
+        const box = card('Work history on SiteUnion', el('div', 'big', plural(hist.completed, 'shift')),
+          el('div', 'how', [`completed with ${hist.agencies === 1 ? '1 agency' : hist.agencies + ' agencies'}`,
+            v.score ? `${plural(v.score.no_shows, 'no-show')} · ${plural(v.score.late_cancels, 'late cancellation')}` : ''].filter(Boolean).join('\n')));
+        if (hist.roles.length) { const tags = el('div', 'tags'); tags.append(...hist.roles.map(([role, n]) => el('span', '', `${role} · ${n}`))); box.append(tags); }
+        box.append(el('div', 'how', 'Counts every agency on SiteUnion. Agency names stay private.'));
+      }
       const cards = card('Verified cards');
       if (v.cards.length) {
         const tags = el('div', 'tags');
@@ -4760,7 +4805,7 @@
     const drawSegs = [];
     document.querySelectorAll('[data-ico]').forEach(box => { box.classList.add('ico-box'); box.innerHTML = ico(box.dataset.ico); });
     // While a sheet is open, only the sheet reacts to touch. The page behind stays put.
-    ['langsheet', 'picsheet', 'notifsheet', 'sure', 'attach'].forEach(id => $(id) && $(id).addEventListener('touchmove', event => {
+    ['langsheet', 'picsheet', 'notifsheet', 'sharesheet', 'sure', 'attach'].forEach(id => $(id) && $(id).addEventListener('touchmove', event => {
       const sheet = $(id).querySelector('.sheet');
       if (sheet.contains(event.target) && sheet.scrollHeight > sheet.clientHeight + 1) return;
       event.preventDefault();
@@ -5217,6 +5262,51 @@
       } catch {}
     }
     const closePic = () => { $('picsheet').hidden = true; };
+    // Share my profile. shareState: null (not asked yet), 'loading', 'off-db' (share_profile.sql not run), or the link code ('' when off).
+    async function loadShare() {
+      const { data, error } = await db.rpc('my_profile_link');
+      shareState = error ? 'off-db' : (data || '');
+      drawWProf();
+    }
+    const shareUrl = code => new URL('p.html?c=' + code, location.href).href;
+    let qrLib = null;
+    const loadQr = () => qrLib || (qrLib = new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = 'qrcode-1.4.4.js'; sc.onload = ok; sc.onerror = bad; document.head.append(sc); }));
+    async function openShare() {
+      if (!shareState) {
+        const { data, error } = await db.rpc('make_profile_link');
+        if (error) return say(/Finish setting up/.test(error.message) ? 'Finish setting up your profile first.' : "We couldn't make your link. Try again.", true);
+        shareState = data;
+      }
+      const url = shareUrl(shareState);
+      $('share-url').textContent = url.replace(/^https?:\/\//, '');
+      $('share-qr').replaceChildren();
+      $('sharesheet').hidden = false;
+      $('share-copy').focus();
+      try {
+        await loadQr();
+        const q = qrcode(0, 'M'); q.addData(url); q.make();
+        $('share-qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+      } catch (e) { /* the link still works without the picture */ }
+    }
+    const closeShare = () => { $('sharesheet').hidden = true; };
+    $('share-dim').onclick = closeShare;
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('sharesheet').hidden) closeShare(); });
+    $('share-copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(shareUrl(shareState)); say('Link copied.'); }
+      catch (e) { say("Couldn't copy. Press and hold the link to copy it.", true); }
+    };
+    $('share-send').onclick = async () => {
+      const url = shareUrl(shareState);
+      if (navigator.share) { try { await navigator.share({ title: 'My SiteUnion profile', url }); } catch (e) { /* closed */ } }
+      else $('share-copy').click();
+    };
+    $('share-off').onclick = async () => {
+      const { error } = await db.rpc('stop_profile_link');
+      if (error) return say("We couldn't turn off your link. Try again.", true);
+      shareState = '';
+      closeShare();
+      say("Your link is off. Old links won't work any more.");
+    };
     $('pic-dim').onclick = closePic;
     $('pic-cam').onclick = () => $('pic-file-cam').click();
     $('pic-lib').onclick = () => $('pic-file-lib').click();

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://uspkpccqkyuqxuzvdxcl.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Worker profile · SiteUnion</title>
+  <link rel="icon" href="icon-192.png?v=4">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #fbfdff; --surface: #fff; --text: #0c1d38; --line2: #e6edf5; --chip: #eef3f9; --chip-text: #24344f; --muted: #5c6b82; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+    main, header { max-width: 440px; margin: 0 auto; padding-left: 18px; padding-right: 18px; }
+    header { padding-top: calc(env(safe-area-inset-top) + 18px); padding-bottom: 16px; }
+    .logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.85rem; letter-spacing: -.03em; color: var(--text); text-decoration: none; white-space: nowrap; }
+    .logo img { width: 48px; height: 48px; border-radius: 12px; } .logo b { color: #06b0ea; }
+    .logo .man { width: .42em; height: 1.05em; vertical-align: -.12em; margin: 0 -.04em; }
+    .badge { display: inline-block; background: #dcf6e4; color: #14663a; font-weight: 700; border-radius: 999px; padding: 4px 12px; font-size: .85rem; margin-bottom: 10px; }
+    .ph { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 14px; }
+    .nm { font-size: 1.6rem; font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
+    .rl { color: var(--muted); font-weight: 700; margin-top: 2px; } .since { color: var(--muted); font-size: .95rem; }
+    .sc { --h: 140; flex: none; text-align: center; border: 1.5px solid hsl(var(--h) 55% 74%); background: hsl(var(--h) 70% 92%); color: hsl(var(--h) 75% 22%); border-radius: 16px; padding: 8px 12px; }
+    .sc b { display: block; font-size: 1.35rem; line-height: 1.1; } .sc small { font-size: .72rem; font-weight: 700; }
+    .card { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
+    .card h2 { font-size: 1rem; margin: 0 0 8px; }
+    .big { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+    .how { color: var(--muted); margin: 4px 0 0; white-space: pre-line; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tags span { background: var(--chip); color: var(--chip-text); border-radius: 999px; padding: 5px 12px; font-size: .9rem; }
+    .cta { background: #fff7ef; border-color: #ffcf8a; }
+    .btn { display: block; text-align: center; background: #00709f; color: #fff; text-decoration: none; font-weight: 800; border-radius: 16px; padding: 14px; margin-top: 12px; }
+    .foot { text-align: center; color: var(--muted); margin: 18px 0 30px; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="hat-man" viewBox="0 0 40 100">
+      <g stroke="#3d4a60" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#fff" d="M20 45C29 45 34 51 34.5 61L35.5 74Q35.5 79 31 78L29.5 77 28 93 33.5 96Q36 98.5 32 98.5H8Q4 98.5 6.5 96L12 93 10.500 77 9 78Q4.500 79 4.500 74L5.500 61C6 51 11 45 20 45Z"/>
+        <path fill="none" d="M20 79V98M11 61V74M29 61V74"/>
+        <circle fill="#fff" cx="20" cy="31" r="12"/>
+        <path fill="#ffc400" d="M7.500 24Q8 5 20 4.500Q32 5 32.500 24Z"/>
+        <path fill="none" d="M20 5V15"/>
+        <rect fill="#ffc400" x="2.500" y="22" width="35" height="6.500" rx="3"/>
+      </g>
+    </symbol>
+  </svg>
+  <header><a class="logo" href="index.html" aria-label="SiteUnion"><img src="logo-header.png?v=2" alt=""><span aria-hidden="true">Site<b>Un<svg class="man" viewBox="0 0 40 100"><use href="#hat-man"/></svg>on</b></span></a></header>
+  <main id="page"><p class="how">Loading…</p></main>
+  <script src="supabase-2.119.2.js"></script>
+  <script>
+    (async function () {
+      const page = document.getElementById('page');
+      const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+      const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+      const month = d => new Date(d).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      const shortMonth = d => new Date(d).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+      const card = (title, ...kids) => { const c = el('section', 'card'); c.append(el('h2', '', title), ...kids); return c; };
+      const cta = text => {
+        const a = el('a', 'btn', 'Post shifts on SiteUnion'); a.href = 'app.html?join=agency';
+        const box = card('Are you an agency?', el('p', 'how', text), a); box.classList.add('cta');
+        return box;
+      };
+      const slogan = () => el('p', 'foot', "Finding work shouldn't be harder than doing the work.");
+
+      const code = new URLSearchParams(location.search).get('c') || '';
+      let data = null;
+      if (/^[0-9a-f]{12}$/i.test(code)) {
+        try {
+          const db = supabase.createClient('https://uspkpccqkyuqxuzvdxcl.supabase.co', 'sb_publishable_qj5-aKrcZuy3rTAtWIhoCQ_ji2DTWm7', { auth: { persistSession: false, autoRefreshToken: false } });
+          const res = await db.rpc('shared_profile', { p_code: code });
+          if (res.error) throw res.error;
+          data = res.data;
+        } catch (e) {
+          page.replaceChildren(card("We couldn't load this profile", el('p', 'how', 'Check your internet connection and try again.')));
+          return;
+        }
+      }
+      if (!data) {
+        page.replaceChildren(card('This link is turned off', el('p', 'how', "The worker has turned off this link, or it isn't complete. Ask them to send it again.")),
+          cta('Post your shifts on SiteUnion and workers book them instantly.'), slogan());
+        return;
+      }
+      document.title = `${data.name} · SiteUnion`;
+      const first = data.name.split(' ')[0];
+      const parts = [el('span', 'badge', '✓ Verified on SiteUnion')];
+      const head = el('div', 'ph'); const names = el('div');
+      names.append(el('div', 'nm', data.name), el('div', 'rl', (data.roles || []).join(', ')), el('div', 'since', `On SiteUnion since ${month(data.since)}`));
+      const sc = el('div', 'sc'); sc.style.setProperty('--h', Math.round(Math.max(0, Math.min(1, (data.score - 40) / 60)) * 140));
+      sc.append(el('b', '', `${data.score}/100`), el('small', '', 'Reliability'));
+      head.append(names, sc); parts.push(head);
+
+      const tags = el('div', 'tags');
+      tags.append(...data.cards.map(c => el('span', '', c.expires_on ? `${c.kind} · expires ${shortMonth(c.expires_on)}` : c.kind)));
+      parts.push(card('Verified cards', data.cards.length ? tags : el('p', 'how', 'No checked cards right now.')));
+
+      const h = data.history;
+      if (h.completed > 0) {
+        const roles = el('div', 'tags'); roles.append(...h.roles.map(([r, n]) => el('span', '', `${r} · ${n}`)));
+        parts.push(card('Work history', el('div', 'big', plural(h.completed, 'shift')),
+          el('p', 'how', `completed with ${h.agencies === 1 ? '1 agency' : h.agencies + ' agencies'}\n${plural(data.no_shows, 'no-show')} · ${plural(data.late_cancels, 'late cancellation')}`), roles));
+      } else parts.push(card('Work history', el('p', 'how', 'New to SiteUnion. No finished shifts yet.')));
+
+      parts.push(cta(`Post your shifts on SiteUnion and workers like ${first} book them instantly.`), slogan());
+      page.replaceChildren(...parts);
+    })();
+  </script>
+</body>
+</html>
