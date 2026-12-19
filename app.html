@@ -596,6 +596,9 @@
     .tile.have .ic { background: var(--ok-bg); color: var(--ok-text); }
     .pnote { background: var(--warn-bg); color: var(--warn-text); border-radius: 14px; padding: 11px 13px; font-size: .88rem; font-weight: 600; line-height: 1.4; margin: 10px 0; }
     .pnote.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .minok { justify-self: start; background: var(--ok-bg); color: var(--ok-text); border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: .85rem; margin: 6px 0 0; }
+    .tags .minchip { background: var(--tint); color: var(--tint-text); font-weight: 700; }
+    #s-min-how { display: block; margin-top: 6px; font-weight: 500; }
     .pnote.bad { background: var(--bad-bg); color: var(--bad-text); }
     .pbox { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 22px; padding: 16px; margin-bottom: 12px; overflow-wrap: anywhere; }
     .pbox h3 { margin: 0 0 8px; }
@@ -633,6 +636,7 @@
     button.danger { background: none; color: var(--bad-text); border: 2px solid var(--bad-text); border-radius: 14px; font-weight: 800; }
     button.danger .i { width: 18px; height: 18px; vertical-align: -4px; margin-right: 6px; }
     article .action button.danger { padding: 11px 18px; }
+    article .action.split { justify-content: space-between; gap: 16px; }
     #popup-ok.danger-ok { background: #d62f2f; }
     .shift-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .shift-head h2 { margin: 0; font-size: 1.7rem; }
@@ -1308,6 +1312,7 @@
           <label>Type <select id="s-job_type"><option>Temporary</option><option>Permanent</option></select></label>
         </details>
         <label id="s-places-label">Number of places<span class="req" aria-hidden="true">*</span> <input id="s-places" type="number" inputmode="numeric" min="1" max="500" required></label>
+        <label id="s-min-label" hidden>Minimum Reliability Score <select id="s-min_score"></select><small class="how" id="s-min-how"></small></label>
         <div class="picker" id="picker">
           <label for="s-requirements">Cards and qualifications needed<span class="req" aria-hidden="true">*</span></label>
           <button type="button" class="nocard" id="nocard" aria-pressed="false">No card needed</button>
@@ -1346,7 +1351,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 84 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 85 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -2165,6 +2170,7 @@
       const { data, error } = await db.rpc('my_plan');
       myPlan = error || !data || !data.state ? null : data;   // empty until fill_credits.sql has been run
       drawPlan();
+      drawMinScore(editing ? editing.s.min_score || null : Number($('s-min_score').value) || null);
     }
     function drawPlan() {
       const box = $('plan'), banner = $('plan-banner');
@@ -2289,6 +2295,7 @@
     const needsPhoto = () => photosReady && !(declared && declared.photo_path);
     async function bookShift(s, title) {
       if (offlineNow) { fail({ message: 'Failed to fetch' }); return false; }
+      if (scoreShort(s)) { say(`This shift needs a Reliability Score of ${s.min_score} or higher. Yours is ${myRel.score}.`); return false; }
       if (dobReady && !myDob) {
         say('Add your date of birth first. You do it once, in your Profile.');
         openTab('settings'); go('s-details');
@@ -2350,11 +2357,20 @@
       button.insertAdjacentHTML('afterbegin', `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${trash}</svg>`);
       return button;
     }
+    // A shift that needs a higher Reliability Score than this worker has
+    const scoreShort = s => !isAgency && s.min_score && s.visibility !== 'direct' && myRel && myRel.score < s.min_score;
     // Quick book, or the Book button on the shift screen: the same rules
     function bookLabel(s, booking) {
       const left = Math.max(s.places - (s.booked || 0), 0);
       const state = booking && booking.status;
-      return state === 'booked' ? 'Booked ✓' : state === 'rejected' ? 'Not available' : !left ? 'Full' : paused.has(s.agency_id) ? 'Not open yet' : null;
+      return state === 'booked' ? 'Booked ✓' : state === 'rejected' ? 'Not available' : !left ? 'Full' : paused.has(s.agency_id) ? 'Not open yet' : scoreShort(s) ? "Can't book yet" : null;
+    }
+    // The note on a shift with a minimum score: what's needed, and whether you have it
+    function minScoreNote(s, booking) {
+      if (isAgency || !s.min_score || s.visibility === 'direct' || (booking && booking.status === 'booked') || !myRel) return null;
+      return scoreShort(s)
+        ? abox('warn', `Needs a Reliability Score of ${s.min_score}+`, `Yours is ${myRel.score}. Finish shifts to raise it (+5 each).`)
+        : el('p', 'minok wide', `${s.min_score}+ score shift. You qualify`);
     }
 
     // ---- The shift on its own screen: every detail, no extra tap ----
@@ -2384,6 +2400,7 @@
       sec('SAFETY', s.safety_risks);
       sec('EXPENSES', s.expenses);
       sec('YOU NEED', s.requirements.split(',').map(t => t.trim()).filter(Boolean).join(', '));
+      if (s.min_score && s.visibility !== 'direct') sec(isAgency ? 'MINIMUM SCORE' : 'SCORE NEEDED', isAgency ? `${s.min_score} or higher` : `${s.min_score} or higher${myRel ? `. Yours is ${myRel.score}` : ''}`);
       if (isAgency) sec('BOOKED', `${s.booked || 0} of ${s.places} places`);
       $('shift-body').replaceChildren(...parts);
 
@@ -2426,13 +2443,15 @@
 
       const tags = el('div', 'tags wide');
       tags.append(...s.requirements.split(',').filter(t => t.trim()).map(t => el('span', '', t.trim())));
+      if (isAgency && s.min_score) tags.append(el('span', 'minchip', `Score ${s.min_score}+`));
       card.append(agency, info, tags);
       if (closed) card.append(el('p', 'pnote wide', PAUSED_NOTE));
+      if (!mine) { const note = minScoreNote(s, booking); if (note) card.append(note); }
 
       const action = el('div', 'action wide');
       if (isAgency) {
         bookings.filter(b => b.shift_id === s.id).forEach(b => card.append(personRow(s, b)));
-        const edit = editShiftButton(s); if (edit) action.append(edit);
+        const edit = editShiftButton(s); if (edit) { action.append(edit); action.classList.add('split'); }
         action.append(deleteButton(s));
       } else if (mine) {
         let shownMessage = false;
@@ -3505,6 +3524,28 @@
 
     // Agency: change anything about a shift before it starts. It uses the post form, filled in.
     const canEdit = s => !s.cancelled_at && s.visibility !== 'direct' && s.start_date > today();
+    // Minimum Reliability Score: Growth up to 75, Enterprise up to 90, locked on other plans
+    const planTop = () => !myPlan ? 0 : myPlan.state.plan === 'enterprise' ? 90 : myPlan.state.plan === 'growth' ? 75 : 0;
+    function drawMinScore(current) {
+      const label = $('s-min-label'), box = $('s-min_score');
+      label.hidden = !myPlan || !!offerTo;
+      if (label.hidden) return;
+      const top = planTop();
+      const values = [];
+      for (let n = 60; n <= top; n += 5) values.push(n);
+      if (current && !values.includes(current)) values.push(current); // kept from a bigger plan
+      box.replaceChildren(new Option('No minimum', ''), ...values.map(n => new Option(`${n} or higher`, String(n))));
+      box.value = current ? String(current) : '';
+      box.disabled = !top && !current;
+      const how = $('s-min-how');
+      if (top) how.textContent = `Workers below this still see the shift, but can't book it. Your ${myPlan.state.name || 'plan'} plan allows up to ${top}.`;
+      else {
+        how.textContent = 'Comes with Growth (up to 75) and Enterprise (up to 90). ';
+        const link = el('button', 'link', 'See plans'); link.type = 'button';
+        link.onclick = () => { openTab('settings'); $('plan').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+        how.append(link);
+      }
+    }
     function setEditMode(e) {
       editing = e;
       $('post-title').textContent = e ? 'Edit shift' : 'Post a shift';
@@ -3515,7 +3556,7 @@
       $('publish').textContent = e ? 'Save changes' : 'Publish shift';
       ['qr', 'pdf'].forEach(k => { $('si-' + k + '-keep').textContent = e && e.cur && e.cur.induction_type === k ? 'Leave empty to keep the file you added.' : ''; });
     }
-    function leaveEdit() { if (!editing) return; setEditMode(null); $('post').reset(); picked = []; drawPicked(); siteTypeChanged(); }
+    function leaveEdit() { if (!editing) return; setEditMode(null); $('post').reset(); picked = []; drawPicked(); siteTypeChanged(); drawMinScore(null); }
     $('edit-cancel').onclick = () => { const back = editBack || 'shifts'; leaveEdit(); openTab(back); scrollTo(0, 0); };
     // "Mon–Fri, 7:30am – 4:30pm" -> days and the two times
     const splitHours = h => { const m = /^(.*),\s*(\d{1,2}(?::\d{2})?[ap]m)\s*[–-]\s*(\d{1,2}(?::\d{2})?[ap]m)\s*$/i.exec(h || ''); return m ? { days: m[1].trim(), from: m[2].toLowerCase(), to: m[3].toLowerCase() } : null; };
@@ -3548,6 +3589,7 @@
       put('si-name', cur && cur.contact_name); put('si-phone', cur && cur.contact_phone); put('si-type', cur ? cur.induction_type : '');
       put('si-url', cur && cur.induction_url); put('si-notes', cur && cur.instructions); siteTypeChanged();
       setEditMode({ s, cur, booked: bookings.filter(b => b.shift_id === s.id && b.status === 'booked').length });
+      drawMinScore(s.min_score || null);
       openTab('post'); scrollTo(0, 0);
     }
     function editShiftButton(s) {
@@ -3616,6 +3658,11 @@
           p_start_date: shift.start_date, p_end_date: shift.end_date, p_hours: shift.hours, p_places: Number(shift.places),
           p_requirements: shift.requirements, p_duties: shift.duties, p_safety_risks: shift.safety_risks, p_expenses: shift.expenses });
         if (editError) { $('publish').disabled = false; fail(editError); return scrollTo(0, 0); }
+        const newMin = $('s-min_score').value ? Number($('s-min_score').value) : null;
+        if (!$('s-min-label').hidden && newMin !== (e.s.min_score || null)) {
+          const { error: minError } = await db.rpc('set_shift_min_score', { p_shift: e.s.id, p_min: newMin });
+          if (minError) { $('publish').disabled = false; await loadShifts(true); fail(minError); return scrollTo(0, 0); }
+        }
         const siteError = await saveSite(e.s.id, site);
         $('publish').disabled = false;
         const back = editBack || 'shifts';
@@ -3623,8 +3670,9 @@
         if (siteError) return say("The shift was saved, but the site contact and induction weren't. Tap Edit shift to try again.", true);
         return say(told ? `Changes saved. ${plural(told, 'worker')} told.` : 'Changes saved.');
       }
-      const { data: made, error } = await db.from('shifts').insert({ ...shift, start_time: timeOf($('s-from').value) }).select('id').single();
-      if (error) { $('publish').disabled = false; say("Couldn't publish the shift. Please check the details and try again."); return scrollTo(0, 0); }
+      const minScore = !$('s-min-label').hidden && $('s-min_score').value ? Number($('s-min_score').value) : null;
+      const { data: made, error } = await db.from('shifts').insert({ ...shift, start_time: timeOf($('s-from').value), ...(minScore ? { min_score: minScore } : {}) }).select('id').single();
+      if (error) { $('publish').disabled = false; say(/Reliability Score/.test(error.message || '') ? error.message : "Couldn't publish the shift. Please check the details and try again."); return scrollTo(0, 0); }
       const siteError = await saveSite(made.id, site);
       if (siteError) {
         // Never leave a shift published without its site contact: take it back, and keep what was typed
@@ -4317,7 +4365,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 84;
+    const APP_VERSION = 85;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -4535,6 +4583,7 @@
       $('site-box').hidden = !!who;
       $('s-places-label').hidden = !!who;
       $('s-places').required = !who;
+      drawMinScore(null);
       $('publish').textContent = who ? 'Send offer' : 'Publish shift';
     }
     function startOffer(id, name, roles) {
