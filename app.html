@@ -635,6 +635,9 @@
     .abox.blue { border-color: var(--tint-line); background: var(--tint); color: var(--tint-text); }
     .abox.ok { border-color: #bfe6cf; background: var(--ok-bg); color: var(--ok-text); }
     .abox .btns { display: flex; gap: 10px; margin-top: 10px; }
+    .abox .chlist p { margin-top: 4px; }
+    .abox .chlist b { display: inline; font-size: .86rem; }
+    .abox .chlist .was { text-decoration: line-through; opacity: .7; }
     .abox .btns button { flex: 1; padding: 10px; font-size: .9rem; border-radius: 12px; }
     .abox .btns .dark { background: var(--text); color: var(--bg); }
     .abox .btns .ghost { background: var(--chip); color: var(--chip-text); }
@@ -1253,6 +1256,7 @@
       <form id="post" hidden>
         <h2 id="post-title">Post a shift</h2>
         <div id="offer-banner" class="info" hidden><span id="offer-text"></span> <button type="button" class="link" id="offer-cancel">Cancel</button></div>
+        <div id="edit-banner" class="info" hidden><span id="edit-text"></span> <button type="button" class="link" id="edit-cancel">Cancel</button></div>
         <label>Job role <select id="s-role"><option>Labourer</option><option>Banksman</option><option>Traffic marshal</option><option>Skilled trade</option><option>Plant operator</option><option>Supervisor</option><option>Site manager</option></select></label>
         <label>Client (the company the work is for)<span class="req" aria-hidden="true">*</span> <input id="s-client_name" maxlength="100" required></label>
         <div class="picker" id="location-picker">
@@ -1314,8 +1318,8 @@
             <option value="none">No online induction needed</option>
           </select></label>
           <label id="si-url-l" hidden>Induction link<span class="req" aria-hidden="true">*</span> <input id="si-url" type="text" inputmode="url" maxlength="500" autocapitalize="none" autocomplete="off" placeholder="https://"></label>
-          <label id="si-qr-l" hidden>Photo of the QR code<span class="req" aria-hidden="true">*</span> <input id="si-qr" type="file" accept="image/jpeg,image/png,image/webp"></label>
-          <label id="si-pdf-l" hidden>Induction document (PDF)<span class="req" aria-hidden="true">*</span> <input id="si-pdf" type="file" accept="application/pdf,.pdf"></label>
+          <label id="si-qr-l" hidden>Photo of the QR code<span class="req" aria-hidden="true">*</span> <input id="si-qr" type="file" accept="image/jpeg,image/png,image/webp"><small id="si-qr-keep" class="how"></small></label>
+          <label id="si-pdf-l" hidden>Induction document (PDF)<span class="req" aria-hidden="true">*</span> <input id="si-pdf" type="file" accept="application/pdf,.pdf"><small id="si-pdf-keep" class="how"></small></label>
           <label>Extra instructions (optional) <textarea id="si-notes" rows="2" maxlength="1000" placeholder="e.g. Report to the gate office at 6:45am"></textarea></label>
         </div>
         <label id="s-note-label" hidden>Message to the worker (optional) <textarea id="s-note" rows="2" maxlength="500" placeholder="e.g. Good to have you back, same site as last time"></textarea></label>
@@ -1326,38 +1330,13 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 80 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 81 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
     <form method="dialog">
       <div id="viewer-body"></div>
       <button class="back" style="width:100%">Close</button>
-    </form>
-  </dialog>
-
-  <dialog id="siteedit" aria-labelledby="se-title">
-    <form method="dialog" id="se-form">
-      <h2 id="se-title">Edit site details</h2>
-      <p class="how">Only workers booked on this shift can see these. Changes show straight away.</p>
-      <div class="sitebox">
-        <label>Contact name <input id="se-name" maxlength="80" autocomplete="off"></label>
-        <label>Contact phone number <input id="se-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="off"></label>
-        <label>Induction type <select id="se-type">
-          <option value="link">Induction link (website)</option>
-          <option value="qr">QR code (photo)</option>
-          <option value="pdf">Induction document (PDF)</option>
-          <option value="none">No online induction needed</option>
-        </select></label>
-        <label id="se-url-l" hidden>Induction link <input id="se-url" type="text" inputmode="url" maxlength="500" autocapitalize="none" autocomplete="off" placeholder="https://"></label>
-        <label id="se-qr-l" hidden>New photo of the QR code <input id="se-qr" type="file" accept="image/jpeg,image/png,image/webp"><small id="se-qr-keep" class="how"></small></label>
-        <label id="se-pdf-l" hidden>New induction document (PDF) <input id="se-pdf" type="file" accept="application/pdf,.pdf"><small id="se-pdf-keep" class="how"></small></label>
-        <label>Extra instructions (optional) <textarea id="se-notes" rows="2" maxlength="1000"></textarea></label>
-      </div>
-      <div class="buttons">
-        <button class="back" value="back" formnovalidate>Cancel</button>
-        <button id="se-save" value="ok">Save</button>
-      </div>
     </form>
   </dialog>
 
@@ -2009,7 +1988,7 @@
     }
 
     let shifts = [], bookings = [], records = [], verified = null, rtw = [], declared = null, isAgency = false;
-    let saved = [], sent = [], offersIn = [], proposalsReady = false, offerTo = null, offerBack = null, savedFilter = 'All';
+    let saved = [], sent = [], offersIn = [], proposalsReady = false, offerTo = null, offerBack = null, savedFilter = 'All', editing = null, editBack = null, shiftChanges = [];
     let chats = [], messagesReady = false, unread = 0, openWith = null, navStack = [], profileFor = null, shownKey = null, chatData = null, pendingMsgs = [], sending = false, chatFilter = 'All', draft = null, callsReady = null, call = null, incoming = null;
     const fileCache = new Map();
     const fields = ['role', 'client_name', 'location', 'pay_rate', 'pay_frequency', 'job_type',
@@ -2299,8 +2278,11 @@
     }
     async function cancelBooking(s, booking) {
       if (offlineNow) { fail({ message: 'Failed to fetch' }); return false; }
-      const late = isLate(s);
-      const reason = await ask('Cancel this booking?', late
+      const changed = shiftChanges.some(c => c.booking_id === booking.id);
+      const late = isLate(s) && !changed;
+      const reason = await ask('Cancel this booking?', changed
+        ? "The agency changed this shift, so cancelling won't affect your score. The agency will see your reason."
+        : late
         ? 'This is late notice, so it will lower your score unless the agency accepts it as an emergency. Keep your reason short. No medical details needed.'
         : 'The agency will see your reason. You have given enough notice, so your score stays the same.', 'Cancel booking', true, late);
       if (!reason) return false;
@@ -2367,7 +2349,7 @@
       $('shift-body').replaceChildren(...parts);
 
       const bar = [];
-      if (isAgency) bar.push(...[editSiteButton(s), deleteButton(s)].filter(Boolean));
+      if (isAgency) bar.push(...[editShiftButton(s), deleteButton(s)].filter(Boolean));
       else if (shownShift.mine) {
         if (booking && booking.status === 'booked' && !booking.attendance && s.end_date >= today())
           bar.push(bigButton('Cancel booking', '', 'ghost net', async () => { if (await cancelBooking(s, booking)) goBack(); }));
@@ -2411,7 +2393,7 @@
       const action = el('div', 'action wide');
       if (isAgency) {
         bookings.filter(b => b.shift_id === s.id).forEach(b => card.append(personRow(s, b)));
-        const edit = editSiteButton(s); if (edit) action.append(edit);
+        const edit = editShiftButton(s); if (edit) action.append(edit);
         action.append(deleteButton(s));
       } else if (mine) {
         let shownMessage = false;
@@ -2424,6 +2406,8 @@
         } else if (finished && booking.attendance !== 'no_show') {
           card.append(abox('blue', 'Attendance: waiting', `${s.agency_name} hasn't marked attendance yet.`));
         } else if (!finished) {
+          const change = shiftChanges.find(c => c.booking_id === booking.id && !c.seen_at);
+          if (change) card.append(changeBox(s, booking, change));
           const state = rtwState(rtw.find(c => c.agency_id === s.agency_id));
           card.append(abox('blue', 'Place reserved', state === 'ok'
             ? `${s.agency_name} has checked your right to work.`
@@ -2504,6 +2488,27 @@
     }
 
     // A calm box for attendance and cancellations, with the actions inside it
+    // The agency changed a booked shift: say what changed, and let them cancel with no score change
+    function changeBox(s, booking, change) {
+      const ok = actionButton('OK, got it', '', async () => {
+        const { error } = await db.rpc('seen_shift_change', { p_booking: booking.id });
+        if (error) return fail(error);
+        change.seen_at = new Date().toISOString(); await loadShifts(false);
+      });
+      const cancel = actionButton('Cancel, no score change', 'ghost', () => cancelBooking(s, booking));
+      const box = abox('warn', 'This shift was changed', '', ok, cancel);
+      box.classList.add('changed');
+      const list = el('div', 'chlist');
+      (change.changes || []).forEach(([label, from, to]) => {
+        const row = el('p');
+        row.append(el('b', '', label), ' ');
+        if (from == null && to == null) row.append(el('span', '', 'Updated'));
+        else row.append(el('span', 'was', from || ''), ' → ', el('span', '', to || ''));
+        list.append(row);
+      });
+      box.insertBefore(list, box.querySelector('.btns'));
+      return box;
+    }
     function abox(kind, title, text, ...buttons) {
       const box = el('div', `abox wide ${kind === 'warn' ? '' : kind}`.trim());
       box.append(el('b', '', title));
@@ -3267,6 +3272,7 @@
     // ---- The checker's screen ----
     let isAdmin = false, alertsOnNow = false, waiting = 0, lastChecks = '';
 
+    const changesOpen = () => isAgency ? 0 : shiftChanges.filter(c => !c.seen_at).length;
     function notifications() {
       const s = n => n === 1 ? '' : 's';
       return [
@@ -3274,6 +3280,7 @@
         waiting && { count: waiting, text: `${waiting} card${s(waiting)} waiting to be checked`, tab: 'settings', target: '#checks' },
         rtwDue && { count: rtwDue, text: `${rtwDue} worker${s(rtwDue)} need${rtwDue === 1 ? 's' : ''} a right to work check`, tab: 'shifts', target: '.rtw-due' },
         rtwMissing && { count: 1, text: photosReady ? 'Add your right to work photo to book shifts' : 'Confirm your right to work to join shifts', tab: 'settings', target: '#wprof', open: 's-rtw' },
+        changesOpen() && { count: changesOpen(), text: changesOpen() === 1 ? 'A booked shift was changed' : `${changesOpen()} booked shifts were changed`, tab: 'mine', target: '.changed' },
         offersOpen() && { count: offersOpen(), text: `${offersOpen()} job offer${offersOpen() === 1 ? '' : 's'} waiting for your answer`, tab: 'mine', target: '#offers' },
         ...chats.filter(c => c.unread > 0).flatMap(c => {
           // Missed calls are told apart from messages when the database can say; if not, a lone missed call is still spotted
@@ -3346,7 +3353,6 @@
       $(p + 'url-l').hidden = t !== 'link'; $(p + 'qr-l').hidden = t !== 'qr'; $(p + 'pdf-l').hidden = t !== 'pdf';
     }
     $('si-type').onchange = () => siteTypeChanged();
-    $('se-type').onchange = () => siteTypeChanged('se-');
     // p is the prefix of the boxes (the post form or the edit window). keep is what is already saved, so an unchanged file can stay.
     function readSite(p = 'si-', keep = null) {
       const name = $(p + 'name').value.trim(), phone = $(p + 'phone').value.trim(), type = $(p + 'type').value;
@@ -3387,6 +3393,7 @@
     async function loadSiteInfo() {
       if (isAgency) { const r = await db.rpc('agency_inductions'); inductions = r.data || []; siteReady = !r.error; return; }
       const r = await db.rpc('my_site_info'); siteInfo = r.data || []; siteReady = !r.error;
+      const c = await db.rpc('my_shift_changes'); shiftChanges = c.error ? [] : c.data || [];
     }
     const whenText = iso => new Date(iso).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).replace(':00', '').replace(' am', 'am').replace(' pm', 'pm');
     const IND = { soon: ['Upcoming, not yet available', ''], open: ['Available to complete', 'go'], waiting: ['Awaiting confirmation', 'wait'], done: ['Completed ✓', 'ok'] };
@@ -3457,30 +3464,55 @@
       return wrap;
     }
 
-    // Agency: fix the site contact or induction after posting
-    async function editSite(s) {
+    // Agency: change anything about a shift before it starts. It uses the post form, filled in.
+    const canEdit = s => !s.cancelled_at && s.visibility !== 'direct' && s.start_date > today();
+    function setEditMode(e) {
+      editing = e;
+      $('post-title').textContent = e ? 'Edit shift' : 'Post a shift';
+      $('edit-banner').hidden = !e;
+      $('edit-text').textContent = !e ? '' : e.booked
+        ? `${plural(e.booked, 'worker')} ${e.booked === 1 ? 'is' : 'are'} booked. They'll be told what changed, and can cancel without losing score. The pay can't go down.`
+        : 'Nobody has booked this shift yet.';
+      $('publish').textContent = e ? 'Save changes' : 'Publish shift';
+      ['qr', 'pdf'].forEach(k => { $('si-' + k + '-keep').textContent = e && e.cur && e.cur.induction_type === k ? 'Leave empty to keep the file you added.' : ''; });
+    }
+    function leaveEdit() { if (!editing) return; setEditMode(null); $('post').reset(); picked = []; drawPicked(); siteTypeChanged(); }
+    $('edit-cancel').onclick = () => { const back = editBack || 'shifts'; leaveEdit(); openTab(back); scrollTo(0, 0); };
+    // "Mon–Fri, 7:30am – 4:30pm" -> days and the two times
+    const splitHours = h => { const m = /^(.*),\s*(\d{1,2}(?::\d{2})?[ap]m)\s*[–-]\s*(\d{1,2}(?::\d{2})?[ap]m)\s*$/i.exec(h || ''); return m ? { days: m[1].trim(), from: m[2].toLowerCase(), to: m[3].toLowerCase() } : null; };
+    async function editShift(s) {
       if (offlineNow) { fail({ message: 'Failed to fetch' }); return; }
       const r = await db.rpc('agency_site_info', { p_shift: s.id });
-      const cur = r.data && r.data[0];
-      if (r.error || !cur) return say(r.error ? "Couldn't open the site details. Please try again." : 'No site details on this shift yet.');
-      $('se-name').value = cur.contact_name; $('se-phone').value = cur.contact_phone; $('se-type').value = cur.induction_type;
-      $('se-url').value = cur.induction_url || ''; $('se-notes').value = cur.instructions || '';
-      ['qr', 'pdf'].forEach(k => { $('se-' + k).value = ''; $('se-' + k + '-keep').textContent = cur.induction_type === k ? 'Leave empty to keep the file you added.' : ''; });
-      siteTypeChanged('se-');
-      $('siteedit').returnValue = ''; $('siteedit').showModal();
-      $('se-save').onclick = async event => {
-        event.preventDefault();
-        const site = readSite('se-', cur);
-        if (typeof site === 'string') return say(site);
-        $('se-save').disabled = true;
-        const error = await saveSite(s.id, site);
-        $('se-save').disabled = false;
-        if (error) return say("Couldn't save the site details. Please try again.");
-        $('siteedit').close(); say('Site details updated.');
-      };
+      if (r.error) return say("Couldn't open the shift. Please try again.");
+      const cur = (r.data && r.data[0]) || null;
+      editBack = visibleScreen() || 'shifts';
+      setOfferMode(null);
+      $('post').reset();
+      await new Promise(done => setTimeout(done, 0)); // the form's own reset tidy-up runs first
+      const put = (id, v) => { $(id).value = v == null ? '' : v; };
+      put('s-role', s.role); put('s-client_name', s.client_name); put('s-location', s.location);
+      put('s-start_date', s.start_date); put('s-end_date', s.end_date);
+      $('s-multi').checked = s.end_date !== s.start_date; syncDates();
+      const h = splitHours(s.hours);
+      if (h) {
+        if ([...$('s-from').options].some(o => o.value === h.from)) $('s-from').value = h.from;
+        if ([...$('s-to').options].some(o => o.value === h.to)) $('s-to').value = h.to;
+        if ($('s-multi').checked) {
+          const known = [...$('s-days').options].some(o => o.value && o.value === h.days);
+          $('s-days').value = known ? h.days : ''; $('s-days-other').value = known ? '' : h.days; $('s-days').onchange();
+        }
+      }
+      put('s-pay_rate', Number(s.pay_rate).toFixed(2)); put('s-pay_frequency', s.pay_frequency); put('s-job_type', s.job_type); paySummary();
+      put('s-places', s.places);
+      picked = (s.requirements || '').split(',').map(t => t.trim()).filter(Boolean); drawPicked();
+      put('s-duties', s.duties); put('s-safety_risks', s.safety_risks); put('s-expenses', s.expenses);
+      put('si-name', cur && cur.contact_name); put('si-phone', cur && cur.contact_phone); put('si-type', cur ? cur.induction_type : '');
+      put('si-url', cur && cur.induction_url); put('si-notes', cur && cur.instructions); siteTypeChanged();
+      setEditMode({ s, cur, booked: bookings.filter(b => b.shift_id === s.id && b.status === 'booked').length });
+      openTab('post'); scrollTo(0, 0);
     }
-    function editSiteButton(s) {
-      return siteReady ? actionButton('Edit site details', 'ghost', () => editSite(s)) : null;
+    function editShiftButton(s) {
+      return canEdit(s) ? actionButton('Edit shift', 'ghost', () => editShift(s)) : null;
     }
 
     // Simpler dates: one day unless they tick "More than one day"
@@ -3512,7 +3544,7 @@
       syncDates();
       const days = !$('s-multi').checked ? weekday($('s-start_date').value) : $('s-days').value || $('s-days-other').value.trim();
       if (!days) return say('Say which days.');
-      const site = offerTo ? null : readSite();
+      const site = offerTo ? null : readSite('si-', editing && editing.cur);
       if (typeof site === 'string') return say(site), scrollTo(0, 0);
       $('publish').disabled = true;
       // Hours and cards come from the drop-downs, everything else straight from its box
@@ -3535,6 +3567,22 @@
         await loadProposals();
         openTab('workers');
         return say(`Offer sent to ${sentTo}. They can accept or decline.`), scrollTo(0, 0);
+      }
+      if (editing) {
+        const e = editing;
+        if (e.booked && Number(shift.pay_rate) < Number(e.s.pay_rate)) { $('publish').disabled = false; say("Workers have already booked, so the pay can't go down."); return scrollTo(0, 0); }
+        if (Number(shift.places) < e.booked) { $('publish').disabled = false; say(`${plural(e.booked, 'worker')} ${e.booked === 1 ? 'is' : 'are'} booked, so you need at least ${e.booked} places.`); return scrollTo(0, 0); }
+        const { data: told, error: editError } = await db.rpc('edit_shift', { p_shift: e.s.id, p_role: shift.role, p_client_name: shift.client_name,
+          p_location: shift.location, p_pay_rate: Number(shift.pay_rate), p_pay_frequency: shift.pay_frequency, p_job_type: shift.job_type,
+          p_start_date: shift.start_date, p_end_date: shift.end_date, p_hours: shift.hours, p_places: Number(shift.places),
+          p_requirements: shift.requirements, p_duties: shift.duties, p_safety_risks: shift.safety_risks, p_expenses: shift.expenses });
+        if (editError) { $('publish').disabled = false; fail(editError); return scrollTo(0, 0); }
+        const siteError = await saveSite(e.s.id, site);
+        $('publish').disabled = false;
+        const back = editBack || 'shifts';
+        leaveEdit(); await loadShifts(true); openTab(back); scrollTo(0, 0);
+        if (siteError) return say("The shift was saved, but the site contact and induction weren't. Tap Edit shift to try again.", true);
+        return say(told ? `Changes saved. ${plural(told, 'worker')} told.` : 'Changes saved.');
       }
       const { data: made, error } = await db.from('shifts').insert({ ...shift, start_time: timeOf($('s-from').value) }).select('id').single();
       if (error) { $('publish').disabled = false; say("Couldn't publish the shift. Please check the details and try again."); return scrollTo(0, 0); }
@@ -3569,6 +3617,7 @@
     const goBack = () => openTab(navStack.pop() || screens[0][0]);
     document.querySelectorAll('[data-back]').forEach(button => button.onclick = () => { say(''); goBack(); });
     function openTab(name) {
+      if (editing && name !== 'post') leaveEdit();
       // Until a new worker has finished setting up, everything leads back to the setup screen
       if (gated && !extras.includes(name)) name = 'setup';
       if (gated && name === 'setup') drawSetup();
@@ -4229,7 +4278,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 80;
+    const APP_VERSION = 81;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });

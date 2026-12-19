@@ -52,5 +52,8 @@
       var t = sub(mm[3]); return t === null || t === mm[3] ? null : mm[1] + mm[2] + t;
     }]
   ];
+  // Version 81: shift changed by the agency
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"This shift was changed": "Тази смяна е променена", "OK, got it": "Добре, разбрах", "Cancel, no score change": "Откажи без загуба на точки", "Date": "Дата", "Times": "Часове", "Location": "Място", "Pay": "Заплащане", "Paid": "Плаща се", "Role": "Длъжност", "Client": "Клиент", "Job type": "Вид работа", "Cards needed": "Нужни карти", "What the work involves": "Какво включва работата", "Safety risks": "Рискове за безопасността", "Expenses": "Разходи", "Updated": "Обновено", "The agency changed this shift, so cancelling won't affect your score. The agency will see your reason.": "Агенцията промени тази смяна, затова отказът няма да засегне надеждността ти. Агенцията ще види причината.", "A booked shift was changed": "Запазена смяна е променена"});
+  tpl.push(['{n} booked shifts were changed', "Променени запазени смени: {1}"]);
   window.suAppDict("bg", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

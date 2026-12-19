@@ -52,5 +52,8 @@
       var t = sub(mm[3]); return t === null || t === mm[3] ? null : mm[1] + mm[2] + t;
     }]
   ];
+  // Version 81: shift changed by the agency
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"This shift was changed": "Este turno foi alterado", "OK, got it": "OK, percebi", "Cancel, no score change": "Cancelar sem perder pontuação", "Date": "Data", "Times": "Horário", "Location": "Local", "Pay": "Pagamento", "Paid": "Pago", "Role": "Função", "Client": "Cliente", "Job type": "Tipo de trabalho", "Cards needed": "Cartões necessários", "What the work involves": "Em que consiste o trabalho", "Safety risks": "Riscos de segurança", "Expenses": "Despesas", "Updated": "Atualizado", "The agency changed this shift, so cancelling won't affect your score. The agency will see your reason.": "A agência alterou este turno, por isso cancelar não afeta a sua pontuação. A agência verá o seu motivo.", "A booked shift was changed": "Um turno reservado foi alterado"});
+  tpl.push(['{n} booked shifts were changed', "Turnos reservados alterados: {1}"]);
   window.suAppDict("pt", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

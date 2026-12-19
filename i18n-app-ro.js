@@ -52,5 +52,8 @@
       var t = sub(mm[3]); return t === null || t === mm[3] ? null : mm[1] + mm[2] + t;
     }]
   ];
+  // Version 81: shift changed by the agency
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"This shift was changed": "Această tură s-a schimbat", "OK, got it": "OK, am înțeles", "Cancel, no score change": "Anulează fără să pierzi puncte", "Date": "Data", "Times": "Orele", "Location": "Locul", "Pay": "Plata", "Paid": "Plătit", "Role": "Rolul", "Client": "Clientul", "Job type": "Tipul jobului", "Cards needed": "Carduri necesare", "What the work involves": "În ce constă munca", "Safety risks": "Riscuri de siguranță", "Expenses": "Cheltuieli", "Updated": "Actualizat", "The agency changed this shift, so cancelling won't affect your score. The agency will see your reason.": "Agenția a schimbat această tură, așa că anularea nu îți afectează scorul. Agenția va vedea motivul tău.", "A booked shift was changed": "O tură rezervată s-a schimbat"});
+  tpl.push(['{n} booked shifts were changed', "Ture rezervate schimbate: {1}"]);
   window.suAppDict("ro", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

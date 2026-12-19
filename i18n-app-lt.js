@@ -52,5 +52,8 @@
       var t = sub(mm[3]); return t === null || t === mm[3] ? null : mm[1] + mm[2] + t;
     }]
   ];
+  // Version 81: shift changed by the agency
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"This shift was changed": "Ši pamaina pakeista", "OK, got it": "Gerai, supratau", "Cancel, no score change": "Atšaukti neprarandant taškų", "Date": "Data", "Times": "Laikas", "Location": "Vieta", "Pay": "Atlyginimas", "Paid": "Mokama", "Role": "Pareigos", "Client": "Klientas", "Job type": "Darbo tipas", "Cards needed": "Reikalingos kortelės", "What the work involves": "Ką apima darbas", "Safety risks": "Saugos rizika", "Expenses": "Išlaidos", "Updated": "Atnaujinta", "The agency changed this shift, so cancelling won't affect your score. The agency will see your reason.": "Agentūra pakeitė šią pamainą, todėl atšaukimas nepaveiks jūsų patikimumo. Agentūra matys jūsų priežastį.", "A booked shift was changed": "Rezervuota pamaina pakeista"});
+  tpl.push(['{n} booked shifts were changed', "Pakeistos rezervuotos pamainos: {1}"]);
   window.suAppDict("lt", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();
