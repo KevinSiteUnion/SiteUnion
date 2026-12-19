@@ -480,6 +480,15 @@
     #wprofile .mini { color: var(--muted); font-weight: 600; font-size: .9rem; margin: 4px 2px 4px; text-align: center; } #wprofile .mini.left { text-align: left; }
     #wprofile .sbtn.opened .ch svg { transform: rotate(90deg); } #wprofile .sbtn .ch svg { transition: transform .15s; }
     #wprofile .pro-card.under { margin-top: -2px; }
+    #wprofile .rtwfold { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 18px; padding: 12px 12px 12px 14px; margin-bottom: 10px; }
+    #wprofile .rtwfold.warn { border-color: #f0d9a0; }
+    #wprofile .rtwfold > summary { list-style: none; display: flex; align-items: center; gap: 14px; cursor: pointer; font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    #wprofile .rtwfold > summary::-webkit-details-marker { display: none; }
+    #wprofile .rtwfold > summary > div { min-width: 0; }
+    #wprofile .rtwfold > summary small { display: block; color: var(--muted); font-size: .84rem; font-weight: 600; }
+    #wprofile .rtwfold .fold-hint { margin-left: auto; color: var(--link); font-weight: 700; font-size: .92rem; flex: none; }
+    #wprofile .rtwfold .fold-body { margin-top: 12px; }
+    #wprofile .rtwfold .fold-body > .how:first-child { margin-top: 0; }
     #wprofile div.prow.sbtn { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 18px; padding: 12px 12px 12px 14px; margin-bottom: 10px; } #wprofile div.prow.sbtn.warn { border-color: #f0d9a0; }
     #wprofile .under-list { padding: 0 0 12px 52px; margin: 0; white-space: pre-line; border-bottom: 1px solid var(--line2); }
     #wprofile .pcard .prow .lab small { overflow-wrap: anywhere; }
@@ -1351,7 +1360,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 86 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 87 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -4365,7 +4374,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 86;
+    const APP_VERSION = 87;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -4806,8 +4815,28 @@
       v.missing.forEach(m => { const r = stepRow({ cls: 'todo', text: '!' }, m, 'Missing. This shift needs it', '', null); r.classList.add('sbtn', 'warn'); checks.append(r); });
       if (!v.cards.length && !v.missing.length) { const r = stepRow({ text: '–' }, 'No verified cards yet', '', '', null); r.classList.add('sbtn'); checks.append(r); }
       parts.push(checks);
-      // Right to work: the full box, always open, as before
-      if (v.check) rtwCard((title, ...children) => { const c = el('div', 'pro-card'); c.append(el('h3', '', title), ...children); parts.push(c); return c; }, v);
+      // Right to work: a small row like the cards above it. Tap to open the full box.
+      // Shut when it's checked, open when it still needs doing.
+      if (v.check) {
+        const state = rtwState(v.check);
+        const fold = el('details', 'rtwfold' + (state === 'ok' ? '' : ' warn'));
+        const head = el('summary');
+        const dot = el('span', `dot ${state === 'ok' ? 'ok' : 'todo'}`);
+        if (state === 'ok') dot.innerHTML = ico('check'); else dot.textContent = '!';
+        const words = el('div');
+        words.append('Right to work', el('small', '', { ok: `Checked ${v.check.checked_on ? shortDate(v.check.checked_on) : ''}`.trim(), needed: 'Not checked yet', soon: 'Check again soon', expired: 'Check again now' }[state]));
+        if (profileFor.rtwFold === undefined) profileFor.rtwFold = state !== 'ok';
+        const hint = el('span', 'fold-hint', profileFor.rtwFold ? 'Hide ▴' : 'Show ▾');
+        head.append(dot, words, hint);
+        fold.append(head);
+        const body = el('div', 'fold-body');
+        rtwCard((title, ...children) => { body.append(...children); return body; }, v);
+        const chip = body.querySelector(':scope > .state'); if (chip) chip.remove(); // the row already says it
+        fold.append(body);
+        fold.open = profileFor.rtwFold;
+        fold.addEventListener('toggle', () => { profileFor.rtwFold = fold.open; hint.textContent = fold.open ? 'Hide ▴' : 'Show ▾'; });
+        parts.push(fold);
+      }
 
       // About: where they are, how far they travel, their record with you, email
       parts.push(el('div', 'sech', 'ABOUT'));
