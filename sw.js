@@ -22,6 +22,7 @@ self.addEventListener('notificationclick', event => {
       if (link) app.postMessage({ type: 'open', link });
       return app.focus();
     }
-    return self.clients.openWindow(link ? 'app.html?open=' + encodeURIComponent(link) : 'app.html');
+    // Always mark it as opened from a notification, so the opening animation is skipped
+    return self.clients.openWindow('app.html?open=' + encodeURIComponent(link || 'alert'));
   })());
 });

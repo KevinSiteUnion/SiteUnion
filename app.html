@@ -1330,7 +1330,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 81 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 82 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1645,11 +1645,12 @@
     }));
     addEventListener('pageshow', event => { if (event.persisted) try { sessionStorage.removeItem('su-back'); } catch {} });
     // A tap on a phone alert can open one shift: "shift:<id>" arrives in the address or from the alert handler
-    let pendingLink = null, linkReady = false;
+    let pendingLink = null, linkReady = false, fromAlert = false;
     const LINK_OK = /^shift:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     try {
       const params = new URLSearchParams(location.search), asked = params.get('open');
       if (asked && LINK_OK.test(asked)) pendingLink = asked;
+      fromAlert = params.has('open'); // opened by tapping a notification
       if (params.has('open')) { params.delete('open'); history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash); }
     } catch {}
     if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('message', event => {
@@ -1666,7 +1667,7 @@
       if (!s) return say("That shift isn't available any more.");
       openShift(s, !isAgency && bookings.some(b => b.shift_id === s.id));
     }
-    let introPlayed = !!backTo || !!pendingLink, introTimer;
+    let introPlayed = !!backTo || !!pendingLink || fromAlert, introTimer;
     function playIntro() {
       if (introPlayed || suPref('su-intro', 'on') === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       introPlayed = true;
@@ -4278,7 +4279,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 81;
+    const APP_VERSION = 82;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
