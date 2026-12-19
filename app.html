@@ -1351,7 +1351,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 85 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 86 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -4365,7 +4365,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 85;
+    const APP_VERSION = 86;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -4766,9 +4766,7 @@
     function drawProfile() {
       const v = profileView();
       $('wprofile-title').textContent = 'Profile';
-      // Right to work opens by itself while it still needs checking
-      if (profileFor.open === undefined) profileFor.open = v.check && rtwState(v.check) !== 'ok' ? 'rtw' : '';
-      const open = profileFor.open;
+      const open = profileFor.open || '';
       const toggle = name => () => { profileFor.open = open === name ? '' : name; drawProfile(); };
       const parts = [];
       // The top: picture, name, jobs and age, and the score on the right
@@ -4808,15 +4806,8 @@
       v.missing.forEach(m => { const r = stepRow({ cls: 'todo', text: '!' }, m, 'Missing. This shift needs it', '', null); r.classList.add('sbtn', 'warn'); checks.append(r); });
       if (!v.cards.length && !v.missing.length) { const r = stepRow({ text: '–' }, 'No verified cards yet', '', '', null); r.classList.add('sbtn'); checks.append(r); }
       parts.push(checks);
-      if (v.check) {
-        const state = rtwState(v.check);
-        const sub = { ok: `Checked ${v.check.checked_on ? shortDate(v.check.checked_on) : ''}`.trim(), needed: 'Not checked yet. Tap to check', soon: 'Check again soon', expired: 'Check again now' }[state];
-        const row = stepRow(state === 'ok' ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '!' }, 'Right to work', sub, 'Open', toggle('rtw'));
-        row.classList.toggle('opened', open === 'rtw');
-        row.setAttribute('aria-expanded', String(open === 'rtw'));
-        parts.push(row);
-        if (open === 'rtw') rtwCard((title, ...children) => { const c = el('div', 'pro-card under'); c.append(...children); parts.push(c); return c; }, v);
-      }
+      // Right to work: the full box, always open, as before
+      if (v.check) rtwCard((title, ...children) => { const c = el('div', 'pro-card'); c.append(el('h3', '', title), ...children); parts.push(c); return c; }, v);
 
       // About: where they are, how far they travel, their record with you, email
       parts.push(el('div', 'sech', 'ABOUT'));
