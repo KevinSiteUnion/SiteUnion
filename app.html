@@ -474,6 +474,16 @@
     .cat button[aria-pressed=true] { background: #006fa0; color: #fff; }
     .pro-head.mini { margin-bottom: 8px; } .pro-head.mini .avatar { width: 44px; height: 44px; border-radius: 14px; font-size: 1rem; }
     .pro-card .how + .how, .pro-card .tags + .how { margin-top: 6px; }
+    #wprofile .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+    #wprofile .tile { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--surface); border: 1.5px solid var(--line2); border-radius: 18px; padding: 12px 6px; text-align: center; }
+    #wprofile .tile b { font-size: 1.6rem; line-height: 1.1; } #wprofile .tile small { color: var(--muted); font-weight: 600; font-size: .82rem; }
+    #wprofile .mini { color: var(--muted); font-weight: 600; font-size: .9rem; margin: 4px 2px 4px; text-align: center; } #wprofile .mini.left { text-align: left; }
+    #wprofile .sbtn.opened .ch svg { transform: rotate(90deg); } #wprofile .sbtn .ch svg { transition: transform .15s; }
+    #wprofile .pro-card.under { margin-top: -2px; }
+    #wprofile div.prow.sbtn { background: var(--surface); border: 1.5px solid var(--line2); border-radius: 18px; padding: 12px 12px 12px 14px; margin-bottom: 10px; } #wprofile div.prow.sbtn.warn { border-color: #f0d9a0; }
+    #wprofile .under-list { padding: 0 0 12px 52px; margin: 0; white-space: pre-line; border-bottom: 1px solid var(--line2); }
+    #wprofile .pcard .prow .lab small { overflow-wrap: anywhere; }
+    #wprofile .pro-actions { margin-top: 16px; } #wprofile .save-w { margin-top: 8px; }
     #intro { color: #0c1d38; }
     .tools { display: flex; align-items: center; gap: 4px; }
     #bell, #cog { color: var(--text); padding: 8px; }
@@ -1336,7 +1346,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 83 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 84 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -4307,7 +4317,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 83;
+    const APP_VERSION = 84;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -4706,60 +4716,96 @@
 
     function drawProfile() {
       const v = profileView();
-      $('wprofile-title').textContent = v.name;
-      // The top: name, age and area in bold, jobs, and the score on the right
       $('wprofile-title').textContent = 'Profile';
-      const head = el('div', 'ph');
-      const names = el('div');
-      names.append(el('div', 'nm', v.name),
-        el('div', 'ag', [v.age ? `Age ${v.age}` : '', v.area || 'Area not given'].filter(Boolean).join(' · ')),
-        el('div', 'rl', (v.roles || []).join(', ')));
-      head.append(names);
+      // Right to work opens by itself while it still needs checking
+      if (profileFor.open === undefined) profileFor.open = v.check && rtwState(v.check) !== 'ok' ? 'rtw' : '';
+      const open = profileFor.open;
+      const toggle = name => () => { profileFor.open = open === name ? '' : name; drawProfile(); };
+      const parts = [];
+      // The top: picture, name, jobs and age, and the score on the right
+      const hero = el('div', 'phero');
+      const who = el('div', 'nm');
+      who.append(el('b', '', v.name), el('small', '', [(v.roles || []).join(', '), v.age ? `Age ${v.age}` : ''].filter(Boolean).join(' · ')));
+      hero.append(el('div', 'av', initials(v.name || '')), who);
       if (v.score) {
         const box = el('div', 'sc');
         // Green at 100, fading through yellow and orange to red at 40 or less
         box.style.setProperty('--h', Math.round(Math.max(0, Math.min(1, (v.score.score - 40) / 60)) * 140));
-        box.append(el('b', '', `${v.score.score}/100`), el('small', '', 'Reliability'));
-        head.append(box);
+        box.append(el('b', '', String(v.score.score)), el('small', '', 'Score'));
+        box.setAttribute('aria-label', `Reliability Score ${v.score.score} out of 100`);
+        hero.append(box);
       }
-      const parts = [head];
-      const mut = text => { if (text) parts.push(el('div', 'mut', text)); };
-      mut([v.email, v.miles ? `travels up to ${v.miles} miles` : ''].filter(Boolean).join(' · '));
-      mut([v.since ? `On SiteUnion since ${monthYear(v.since)}` : '', v.score ? (hasHistory(v.score) ? summary(v.score) : 'No history yet') : ''].filter(Boolean).join(' · '));
+      parts.push(hero);
       if (v.sub) parts.push(el('div', 'chip2', v.sub));
       if (v.score && v.score.flagged) parts.push(el('div', 'record', 'Several emergency cancellations in the last 90 days.'));
-      const card = (title, ...children) => { const c = el('div', 'pro-card'); c.append(el('h3', '', title), ...children); parts.push(c); return c; };
+      if (v.daysOff.length) parts.push(el('div', 'sech', v.daysOffTitle.toUpperCase()), ...v.daysOff.map(c => el('div', 'record', c.text)));
 
+      // Work history: three numbers, then where they come from
+      parts.push(el('div', 'sech', 'WORK HISTORY'));
       const hist = profileFor.hist;
-      if (hist && hist.completed > 0) {
-        const box = card('Work history on SiteUnion', el('div', 'big', plural(hist.completed, 'shift')),
-          el('div', 'how', [`completed with ${hist.agencies === 1 ? '1 agency' : hist.agencies + ' agencies'}`,
-            v.score ? `${plural(v.score.no_shows, 'no-show')} · ${plural(v.score.late_cancels, 'late cancellation')}` : ''].filter(Boolean).join('\n')));
-        if (hist.roles.length) { const tags = el('div', 'tags'); tags.append(...hist.roles.map(([role, n]) => el('span', '', `${role} · ${n}`))); box.append(tags); }
-        box.append(el('div', 'how', 'Counts every agency on SiteUnion. Agency names stay private.'));
+      if (v.score && hasHistory(v.score)) {
+        const tiles = el('div', 'tiles');
+        [[hist ? hist.completed : v.score.completed, 'Shifts done'], [v.score.no_shows, 'No-shows'], [v.score.late_cancels, v.score.late_cancels === 1 ? 'Late cancel' : 'Late cancels']]
+          .forEach(([n, label]) => { const t = el('div', 'tile'); t.append(el('b', '', String(n)), el('small', '', label)); tiles.append(t); });
+        parts.push(tiles);
+        if (hist && hist.completed > 0) parts.push(el('p', 'mini', [hist.agencies === 1 ? 'With 1 agency' : `With ${hist.agencies} agencies`,
+          ...hist.roles.map(([role, n]) => `${role} ${n}`)].join(' · ')));
+      } else parts.push(el('p', 'mini left', 'New to SiteUnion. No finished shifts yet.'));
+
+      // Checks: each card, and right to work. Tap right to work to see the photo.
+      parts.push(el('div', 'sech', 'CHECKS'));
+      const checks = el('div', 'sbtns');
+      v.cards.forEach(c => { const r = stepRow({ cls: 'ok', icon: 'check' }, c.kind, c.expires_on ? `Expires ${expiryText(c.expires_on)}` : 'Checked by SiteUnion', '', null); r.classList.add('sbtn'); checks.append(r); });
+      v.missing.forEach(m => { const r = stepRow({ cls: 'todo', text: '!' }, m, 'Missing. This shift needs it', '', null); r.classList.add('sbtn', 'warn'); checks.append(r); });
+      if (!v.cards.length && !v.missing.length) { const r = stepRow({ text: '–' }, 'No verified cards yet', '', '', null); r.classList.add('sbtn'); checks.append(r); }
+      parts.push(checks);
+      if (v.check) {
+        const state = rtwState(v.check);
+        const sub = { ok: `Checked ${v.check.checked_on ? shortDate(v.check.checked_on) : ''}`.trim(), needed: 'Not checked yet. Tap to check', soon: 'Check again soon', expired: 'Check again now' }[state];
+        const row = stepRow(state === 'ok' ? { cls: 'ok', icon: 'check' } : { cls: 'todo', text: '!' }, 'Right to work', sub, 'Open', toggle('rtw'));
+        row.classList.toggle('opened', open === 'rtw');
+        row.setAttribute('aria-expanded', String(open === 'rtw'));
+        parts.push(row);
+        if (open === 'rtw') rtwCard((title, ...children) => { const c = el('div', 'pro-card under'); c.append(...children); parts.push(c); return c; }, v);
       }
-      const cards = card('Verified cards');
-      if (v.cards.length) {
-        const tags = el('div', 'tags');
-        tags.append(...v.cards.map(c => el('span', '', c.expires_on ? `${c.kind} · expires ${expiryText(c.expires_on)}` : c.kind)));
-        cards.append(tags);
-      } else cards.append(el('div', 'how', 'No verified cards yet'));
-      if (v.missing.length) cards.append(el('div', 'record', `Missing required card: ${v.missing.join(', ')}`));
 
-      if (v.check) rtwCard(card, v);
-
-      if (v.daysOff.length) card(v.daysOffTitle, ...v.daysOff.map(c => el('div', 'record', c.text)));
-
+      // About: where they are, how far they travel, their record with you, email
+      parts.push(el('div', 'sech', 'ABOUT'));
+      const list = el('div', 'pcard');
+      const row = (picture, title, sub, value, onclick) => {
+        const r = el(onclick ? 'button' : 'div', 'prow');
+        if (onclick) { r.type = 'button'; r.onclick = onclick; }
+        const words = el('div', 'lab'); words.append(title); if (sub) words.append(el('small', '', sub));
+        r.append(icon(picture), words); if (value) r.append(el('span', 'v', value));
+        return r;
+      };
+      list.append(row('pin', 'Lives in', 'Postcode area', v.area || 'Not given'));
+      if (v.miles) list.append(row('car', 'Travels', 'From home', `${v.miles} miles`));
       if (v.withYou) {
         const w = v.withYou;
-        card('With your agency', el('div', 'how', [plural(w.booked, 'shift') + ' booked', plural(w.completed, 'completed shift'),
-          plural(w.no_shows, 'no-show'), plural(w.late_cancels, 'late cancellation')].join('\n')));
-      }
-      if (v.history && v.history.length) card('Recent attendance', el('div', 'how', v.history.map(h => `${niceDate(h.day)}: ${describe(h)}`).join('\n')));
+        const r = row('star', 'With your agency', open === 'you' ? 'Tap to close' : 'Tap to see more', `${w.completed} of ${w.booked}`, toggle('you'));
+        r.setAttribute('aria-expanded', String(open === 'you'));
+        list.append(r);
+        if (open === 'you') {
+          const more = el('div', 'how under-list', [plural(w.booked, 'shift') + ' booked', plural(w.completed, 'completed shift'), plural(w.no_shows, 'no-show'), plural(w.late_cancels, 'late cancellation')].join('\n'));
+          list.append(more);
+          if (v.history && v.history.length) list.append(el('div', 'how under-list', 'Recent attendance\n' + v.history.map(h => `${niceDate(h.day)}: ${describe(h)}`).join('\n')));
+        }
+      } else if (v.history && v.history.length) list.append(el('div', 'how under-list', 'Recent attendance\n' + v.history.map(h => `${niceDate(h.day)}: ${describe(h)}`).join('\n')));
+      if (v.since) list.append(row('cal', 'Joined SiteUnion', '', new Date(v.since + 'T12:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })));
+      if (v.email) list.append(row('mail', 'Email', v.email, ''));
+      parts.push(list);
 
+      const bar = el('div', 'pro-actions');
+      if (messagesReady && (v.workerId || v.messageId)) {
+        const n = v.workerId ? (chatFor(v.workerId) || {}).unread || 0 : unreadFor(v.messageId);
+        bar.append(actionButton(n ? `Message (${n})` : 'Message', '', () => v.workerId ? openChat(v.workerId) : openChatByBooking(v.messageId)));
+      }
+      if (v.workerId && proposalsReady) bar.append(actionButton('Offer work', '', () => startOffer(v.workerId, v.name, v.roleHint)));
+      if (bar.children.length) parts.push(bar);
       // One tap to save. A label is an optional extra, once they are saved.
       if (v.workerId && proposalsReady) {
-        if (!v.saved) parts.push(bigButton('Save worker', '', '', () => setSaved(v.workerId, 'Favourite')));
+        if (!v.saved) parts.push(bigButton('Save worker', 'star', 'outline save-w', () => setSaved(v.workerId, 'Favourite')));
         else {
           const box = el('details', 'pro-card savebox');
           const label = v.saved === 'Favourite' ? '' : ` · ${v.saved.toLowerCase()}`;
@@ -4775,13 +4821,6 @@
           parts.push(box);
         }
       }
-      const bar = el('div', 'pro-actions');
-      if (v.workerId && proposalsReady) bar.append(actionButton('Offer work', '', () => startOffer(v.workerId, v.name, v.roleHint)));
-      if (messagesReady && (v.workerId || v.messageId)) {
-        const n = v.workerId ? (chatFor(v.workerId) || {}).unread || 0 : unreadFor(v.messageId);
-        bar.append(actionButton(n ? `Message (${n})` : 'Message', '', () => v.workerId ? openChat(v.workerId) : openChatByBooking(v.messageId)));
-      }
-      if (bar.children.length) parts.push(bar);
       $('wprofile-body').replaceChildren(...parts);
     }
     $('wprofile-back').onclick = () => {
