@@ -5,6 +5,13 @@
   var LANGS = [['en', 'English', 'en-GB'], ['fr', 'Français', 'fr'], ['es', 'Español', 'es'], ['ro', 'Română', 'ro'], ['pl', 'Polski', 'pl'], ['bg', 'Български', 'bg'], ['lt', 'Lietuvių', 'lt'], ['pt', 'Português', 'pt-PT']];
   var T = {
  "en": {
+  "a_for": "FOR AGENCIES",
+  "a_big": "Fill your shifts without the phone calls",
+  "a_1": "Workers book straight away",
+  "a_2": "Cards checked before they can book",
+  "a_3": "A Reliability Score for each worker",
+  "a_try": "Try it free for 30 days",
+  "a_nopay": "No payment needed",
   "share": "Share SiteUnion",
   "copied": "Link copied",
   "s_look": "Look and feel",
@@ -154,6 +161,13 @@
   "pwchanged": "Password changed. Log in with your new password."
  },
  "fr": {
+  "a_for": "POUR LES AGENCES",
+  "a_big": "Remplissez vos missions sans passer d'appels",
+  "a_1": "Les travailleurs réservent tout de suite",
+  "a_2": "Cartes vérifiées avant toute réservation",
+  "a_3": "Un score de fiabilité pour chaque travailleur",
+  "a_try": "Essayer gratuitement pendant 30 jours",
+  "a_nopay": "Aucun paiement demandé",
   "share": "Partager SiteUnion",
   "copied": "Lien copié",
   "s_look": "Apparence",
@@ -303,6 +317,13 @@
   "pwchanged": "Mot de passe changé. Connecte-toi avec ton nouveau mot de passe."
  },
  "es": {
+  "a_for": "PARA AGENCIAS",
+  "a_big": "Cubre tus turnos sin hacer llamadas",
+  "a_1": "Los trabajadores reservan al momento",
+  "a_2": "Tarjetas comprobadas antes de reservar",
+  "a_3": "Una puntuación de fiabilidad para cada trabajador",
+  "a_try": "Pruébalo gratis 30 días",
+  "a_nopay": "No hace falta pagar",
   "share": "Compartir SiteUnion",
   "copied": "Enlace copiado",
   "s_look": "Apariencia",
@@ -452,6 +473,13 @@
   "pwchanged": "Contraseña cambiada. Inicia sesión con tu nueva contraseña."
  },
  "ro": {
+  "a_for": "PENTRU AGENȚII",
+  "a_big": "Ocupă-ți turele fără telefoane",
+  "a_1": "Muncitorii rezervă imediat",
+  "a_2": "Carduri verificate înainte de rezervare",
+  "a_3": "Un scor de încredere pentru fiecare muncitor",
+  "a_try": "Încearcă gratuit 30 de zile",
+  "a_nopay": "Nu trebuie să plătești",
   "share": "Distribuie SiteUnion",
   "copied": "Link copiat",
   "s_look": "Aspect",
@@ -601,6 +629,13 @@
   "pwchanged": "Parola a fost schimbată. Conectează-te cu noua parolă."
  },
  "pl": {
+  "a_for": "DLA AGENCJI",
+  "a_big": "Obsadź zmiany bez dzwonienia",
+  "a_1": "Pracownicy rezerwują od razu",
+  "a_2": "Karty sprawdzone przed rezerwacją",
+  "a_3": "Wskaźnik niezawodności każdego pracownika",
+  "a_try": "Wypróbuj za darmo przez 30 dni",
+  "a_nopay": "Bez płatności",
   "share": "Udostępnij SiteUnion",
   "copied": "Link skopiowany",
   "s_look": "Wygląd",
@@ -750,6 +785,13 @@
   "pwchanged": "Hasło zmienione. Zaloguj się nowym hasłem."
  },
  "bg": {
+  "a_for": "ЗА АГЕНЦИИ",
+  "a_big": "Запълни смените си без телефонни обаждания",
+  "a_1": "Работниците резервират веднага",
+  "a_2": "Картите се проверяват преди резервация",
+  "a_3": "Оценка за надеждност за всеки работник",
+  "a_try": "Пробвай безплатно за 30 дни",
+  "a_nopay": "Не се изисква плащане",
   "share": "Сподели SiteUnion",
   "copied": "Връзката е копирана",
   "s_look": "Външен вид",
@@ -899,6 +941,13 @@
   "pwchanged": "Паролата е сменена. Влез с новата си парола."
  },
  "lt": {
+  "a_for": "AGENTŪROMS",
+  "a_big": "Užpildykite pamainas be skambučių",
+  "a_1": "Darbuotojai užsisako iš karto",
+  "a_2": "Kortelės patikrinamos prieš užsakymą",
+  "a_3": "Kiekvieno darbuotojo patikimumo įvertinimas",
+  "a_try": "Išbandykite nemokamai 30 dienų",
+  "a_nopay": "Mokėti nereikia",
   "share": "Dalintis SiteUnion",
   "copied": "Nuoroda nukopijuota",
   "s_look": "Išvaizda",
@@ -1048,6 +1097,13 @@
   "pwchanged": "Slaptažodis pakeistas. Prisijunk su nauju slaptažodžiu."
  },
  "pt": {
+  "a_for": "PARA AGÊNCIAS",
+  "a_big": "Preenche os teus turnos sem telefonemas",
+  "a_1": "Os trabalhadores reservam logo",
+  "a_2": "Cartões verificados antes de reservar",
+  "a_3": "Uma pontuação de fiabilidade para cada trabalhador",
+  "a_try": "Experimenta grátis durante 30 dias",
+  "a_nopay": "Não é preciso pagar",
   "share": "Partilhar o SiteUnion",
   "copied": "Ligação copiada",
   "s_look": "Aparência",
