@@ -126,7 +126,7 @@
     if (!HAVE[code]) return;
     ['', '-ag'].forEach(function (part) {
       var s = document.createElement('script');
-      s.src = 'i18n-app-' + code + part + '.js?v=7';
+      s.src = 'i18n-app-' + code + part + '.js?v=8';
       document.head.appendChild(s);
     });
   }

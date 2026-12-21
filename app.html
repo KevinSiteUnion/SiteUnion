@@ -156,7 +156,7 @@
     .search:focus-within { border-color: var(--link); box-shadow: 0 0 0 3px color-mix(in srgb, var(--link) 25%, transparent); }
     .chips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; }
     .chips button { display: flex; align-items: center; gap: 4px; white-space: nowrap; background: var(--chip); color: var(--chip-text); border-radius: 999px; padding: 10px 8px; font-size: .82rem; font-weight: 500; flex: 1 0 auto; justify-content: center; }
-    .chips button[aria-expanded=true], .chips button:first-child { background: #006fa0; color: #fff; }
+    .chips button[aria-expanded=true], .chips button.used, .chips button:first-child { background: #006fa0; color: #fff; }
     .chips button .i { width: 15px; height: 15px; }
     .slides { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
     .slide { flex: 0 0 100%; scroll-snap-align: start; border-radius: 20px; padding: 24px 20px; color: #fff; background: linear-gradient(115deg, #0a86c0 45%, #0765a8); position: relative; min-height: 180px; overflow: hidden; }
@@ -967,15 +967,17 @@
         <div id="worker-tools">
           <div class="search"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><input id="search" type="search" placeholder="Search for shifts..." aria-label="Search for shifts"></div>
           <div class="chips">
-            <button type="button" data-panel="f-pay"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h12M19 8h2M3 16h2M9 16h12"/><circle cx="17" cy="8" r="2"/><circle cx="7" cy="16" r="2"/></svg>All Filters</button>
-            <button type="button" data-panel="f-place"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Nearby</button>
+            <button type="button" data-panel="f-near f-pay f-place f-date f-role f-clear" data-all><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h12M19 8h2M3 16h2M9 16h12"/><circle cx="17" cy="8" r="2"/><circle cx="7" cy="16" r="2"/></svg>All Filters</button>
+            <button type="button" data-panel="f-near f-place"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Nearby</button>
             <button type="button" data-panel="f-date"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg>Date</button>
             <button type="button" data-panel="f-role"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM9 8V5h6v3"/></svg>Role</button>
           </div>
+          <label class="panel" id="f-near" hidden>How far from home <select id="near"><option value="">Any distance</option><option value="5">Within 5 miles</option><option value="10">Within 10 miles</option><option value="15">Within 15 miles</option><option value="25">Within 25 miles</option><option value="50">Within 50 miles</option></select></label>
           <label class="panel" id="f-pay" hidden>Minimum pay per hour, £ <input id="min-pay" type="number" inputmode="decimal" min="0"></label>
           <label class="panel" id="f-place" hidden>Town or postcode <input id="place" placeholder="e.g. Barking or IG11"></label>
           <label class="panel" id="f-date" hidden>Starting on or after <input id="from" type="date"></label>
           <label class="panel" id="f-role" hidden>Job role <select id="role-filter"><option value="">Any role</option><option>Labourer</option><option>Banksman</option><option>Traffic marshal</option><option>Skilled trade</option><option>Plant operator</option><option>Supervisor</option><option>Site manager</option></select></label>
+          <button type="button" class="panel link" id="f-clear" hidden>Clear filters</button>
           <div class="slides" id="slides">
             <div class="slide"><h3>Got your CSCS card?</h3><p>Find your first construction shift with SiteUnion.</p><button type="button" class="browse">Browse Shifts <span aria-hidden="true">→</span></button><svg viewBox="0 0 120 110" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2" opacity=".35"><path d="M20 110V8h90M20 8l20 14H20M95 8v30M45 110V55h65v55M45 73h65M45 91h65M67 55v55M89 55v55"/></g><g transform="rotate(10 60 72)"><rect x="18" y="45" width="92" height="58" rx="8" fill="#fff"/><rect x="28" y="57" width="42" height="7" rx="3" fill="#0c1d38"/><rect x="28" y="70" width="34" height="5" rx="2" fill="#b9c8da"/><rect x="28" y="80" width="38" height="5" rx="2" fill="#b9c8da"/><rect x="76" y="57" width="25" height="32" rx="4" fill="#e3f5fd"/><circle cx="88.500" cy="68" r="6" fill="#0a6fa8"/><path d="M79 89c0-16 19-16 19 0z" fill="#0a6fa8"/></g></svg></div>
             <div class="slide"><h3>Stop chasing agencies</h3><p>See available construction shifts in one place.</p><button type="button" class="browse">Browse Shifts <span aria-hidden="true">→</span></button></div>
@@ -1110,15 +1112,17 @@
         <div id="all-tools">
           <div class="search"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><input id="a-search" type="search" placeholder="Search for shifts..." aria-label="Search all shifts"></div>
           <div class="chips">
-            <button type="button" data-panel="a-f-pay"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h12M19 8h2M3 16h2M9 16h12"/><circle cx="17" cy="8" r="2"/><circle cx="7" cy="16" r="2"/></svg>All Filters</button>
-            <button type="button" data-panel="a-f-place"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Nearby</button>
+            <button type="button" data-panel="a-f-near a-f-pay a-f-place a-f-date a-f-role a-f-clear" data-all><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h12M19 8h2M3 16h2M9 16h12"/><circle cx="17" cy="8" r="2"/><circle cx="7" cy="16" r="2"/></svg>All Filters</button>
+            <button type="button" data-panel="a-f-near a-f-place"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Nearby</button>
             <button type="button" data-panel="a-f-date"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg>Date</button>
             <button type="button" data-panel="a-f-role"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM9 8V5h6v3"/></svg>Role</button>
           </div>
+          <label class="panel" id="a-f-near" hidden>How far from home <select id="a-near"><option value="">Any distance</option><option value="5">Within 5 miles</option><option value="10">Within 10 miles</option><option value="15">Within 15 miles</option><option value="25">Within 25 miles</option><option value="50">Within 50 miles</option></select></label>
           <label class="panel" id="a-f-pay" hidden>Minimum pay per hour, £ <input id="a-min-pay" type="number" inputmode="decimal" min="0"></label>
           <label class="panel" id="a-f-place" hidden>Town or postcode <input id="a-place" placeholder="e.g. Barking or IG11"></label>
           <label class="panel" id="a-f-date" hidden>Starting on or after <input id="a-from" type="date"></label>
           <label class="panel" id="a-f-role" hidden>Job role <select id="a-role-filter"><option value="">Any role</option><option>Labourer</option><option>Banksman</option><option>Traffic marshal</option><option>Skilled trade</option><option>Plant operator</option><option>Supervisor</option><option>Site manager</option></select></label>
+          <button type="button" class="panel link" id="a-f-clear" hidden>Clear filters</button>
         </div>
         <div id="all-list"></div>
       </div>
@@ -1361,7 +1365,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 91 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 92 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1389,7 +1393,7 @@
 
   <!-- Supabase library (MIT licence), kept here so no other site can change it -->
   <script src="i18n.js?v=12"></script>
-  <script src="i18n-app.js?v=7"></script>
+  <script src="i18n-app.js?v=8"></script>
   <script src="supabase-2.119.2.js"></script>
 <div id="langsheet" class="psheet" hidden>
   <div class="dim" id="lang-dim"></div>
@@ -2768,20 +2772,27 @@
     const findShifts = () => openTab(screens[0][0]);
 
     function drawShifts() {
-      const has = (text, part) => text.toLowerCase().includes(part.trim().toLowerCase());
+      // Every word has to be there, in any order
+      const hasAll = (text, typed) => typed.toLowerCase().split(/[\s,]+/).filter(Boolean).every(word => text.toLowerCase().includes(word));
+      // A full postcode such as "CR0 1AA" finds shifts in CR0
+      const place = $('place').value.trim().replace(/^([a-z]{1,2}\d[a-z\d]?)\s*\d[a-z]{2}$/i, '$1');
+      // If we can't measure any shift, distance can't be used, so it hides nothing
+      const near = shifts.some(s => shiftMiles[s.id] != null) ? Number($('near').value) : 0;
       // Workers don't see finished shifts on Home
       const matches = shifts.filter(s => isAgency || (
         s.end_date >= today() && !s.cancelled_at &&
         Number(s.pay_rate) >= Number($('min-pay').value) &&
-        has(s.location, $('place').value) &&
+        (!near || (shiftMiles[s.id] != null && shiftMiles[s.id] <= near)) &&
+        hasAll(s.location, place) &&
         s.start_date >= $('from').value &&
         (!$('role-filter').value || s.role === $('role-filter').value) &&
-        has([s.role, s.location, s.agency_name, s.client_name].join(' '), $('search').value)));
+        hasAll([s.role, s.location, s.agency_name, s.client_name, s.requirements].join(' '), $('search').value)));
       const filtered = filters.some(id => $(id).value);
+      markFilters();
       const emptyList = isAgency
         ? { icon: 'cal', title: 'No shifts posted yet', text: 'Post your first shift and workers can book it straight away.', button: 'Post a shift', go: () => openTab('post') }
         : filtered
-          ? { icon: 'search', title: 'No shifts match', text: 'Try clearing your filters to see every shift.', button: 'Clear filters', go: () => { filters.forEach(id => { $(id).value = ''; $('a-' + id).value = ''; }); drawShifts(); } }
+          ? { icon: 'search', title: 'No shifts match', text: 'Try clearing your filters to see every shift.', button: 'Clear filters', go: () => clearFilters() }
           : { icon: 'search', title: 'No shifts right now', text: 'New shifts show up here as soon as agencies post them.' };
       // Shifts that pay enough and are close enough come first, then a small line and the rest
       const lowest = !isAgency && wp ? Number(wp.min_rate) || 0 : 0;
@@ -2809,7 +2820,7 @@
       if (!up.length || !past.length) return [...up, ...past].map(s => shiftCard(s, true));
       return [el('div', 'listhead', 'Upcoming'), ...up.map(s => shiftCard(s, true)), el('div', 'listhead', 'Past and cancelled'), ...past.map(s => shiftCard(s, true))];
     }
-    const filters = ['search', 'min-pay', 'place', 'from', 'role-filter'];
+    const filters = ['search', 'min-pay', 'near', 'place', 'from', 'role-filter'];
     // Home and the All shifts screen share the same filters, so each box copies to the other
     filters.forEach(id => {
       $(id).oninput = () => { $('a-' + id).value = $(id).value; drawShifts(); };
@@ -2824,13 +2835,21 @@
     };
     document.querySelectorAll('#s-help details').forEach(d => d.addEventListener('toggle', () => { if (d.open) document.querySelectorAll('#s-help details').forEach(o => { if (o !== d) o.open = false; }); }));
     $('see-all').onclick = () => { filters.forEach(id => { $(id).value = ''; $('a-' + id).value = ''; }); drawShifts(); go('s-all'); };
+    // One button opens its own boxes, All Filters opens every box. A button stays blue while its filter is in use.
+    const panelsOf = chip => chip.dataset.panel.split(' ').map(id => $(id));
     document.querySelectorAll('[data-panel]').forEach(chip => chip.onclick = () => {
-      const open = $(chip.dataset.panel).hidden;
+      const open = chip.getAttribute('aria-expanded') !== 'true';
       document.querySelectorAll('.panel').forEach(panel => panel.hidden = true);
       document.querySelectorAll('[data-panel]').forEach(other => other.setAttribute('aria-expanded', false));
-      $(chip.dataset.panel).hidden = !open;
+      panelsOf(chip).forEach(panel => panel.hidden = !open);
       chip.setAttribute('aria-expanded', open);
     });
+    function markFilters() {
+      document.querySelectorAll('[data-panel]:not([data-all])').forEach(chip =>
+        chip.classList.toggle('used', panelsOf(chip).some(panel => panel.querySelector('input, select')?.value)));
+    }
+    const clearFilters = () => { filters.forEach(id => { $(id).value = ''; $('a-' + id).value = ''; }); drawShifts(); };
+    $('f-clear').onclick = $('a-f-clear').onclick = clearFilters;
     document.querySelectorAll('.browse').forEach(b => b.onclick = () => $('shifts-title').scrollIntoView({ behavior: 'smooth' }));
     $('to-profile').onclick = () => openTab('settings');
     $('slides').onscroll = () => {
@@ -4417,7 +4436,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 91;
+    const APP_VERSION = 92;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });

@@ -257,5 +257,7 @@
   // Version 91: new workers and distance
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"New": "Nowy", "You show as New until you finish 3 shifts.": "Widnieje „Nowy”, dopóki nie ukończysz 3 zmian.", "1 mile": "1 mila"});
   tpl.push(["{n} of 3 shifts done", "{1} z 3 zmian ukończone"], ["{n} of 3 shifts", "{1} z 3 zmian"], ["Within {n} miles", "W promieniu {1} mil"], ["£{}/hr or more, within {n} miles", "£{1}/godz. lub więcej, w promieniu {2} mil"], ["New worker · {n} of 3 shifts done", "Nowy pracownik · {1} z 3 zmian ukończone"]);
+  // Version 92: filters
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"How far from home": "Jak daleko od domu", "Any distance": "Dowolna odległość"});
   window.suAppDict('pl', { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

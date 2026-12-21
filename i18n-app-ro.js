@@ -66,5 +66,7 @@
   // Version 91: new workers and distance
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"New": "Nou", "You show as New until you finish 3 shifts.": "Apari ca Nou până termini 3 ture.", "1 mile": "1 milă"});
   tpl.push(["{n} of 3 shifts done", "{1} din 3 ture terminate"], ["{n} of 3 shifts", "{1} din 3 ture"], ["Within {n} miles", "La cel mult {1} mile"], ["£{}/hr or more, within {n} miles", "£{1}/oră sau mai mult, la cel mult {2} mile"], ["New worker · {n} of 3 shifts done", "Muncitor nou · {1} din 3 ture terminate"]);
+  // Version 92: filters
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"How far from home": "Cât de departe de casă", "Any distance": "Orice distanță"});
   window.suAppDict("ro", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

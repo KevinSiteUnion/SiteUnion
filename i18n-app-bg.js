@@ -66,5 +66,7 @@
   // Version 91: new workers and distance
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"New": "Нов", "You show as New until you finish 3 shifts.": "Показваш се като Нов, докато завършиш 3 смени.", "1 mile": "1 миля"});
   tpl.push(["{n} of 3 shifts done", "{1} от 3 смени завършени"], ["{n} of 3 shifts", "{1} от 3 смени"], ["Within {n} miles", "До {1} мили"], ["£{}/hr or more, within {n} miles", "£{1}/ч или повече, до {2} мили"], ["New worker · {n} of 3 shifts done", "Нов работник · {1} от 3 смени завършени"]);
+  // Version 92: filters
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"How far from home": "Колко далеч от дома", "Any distance": "Всяко разстояние"});
   window.suAppDict("bg", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();
