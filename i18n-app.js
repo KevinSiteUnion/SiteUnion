@@ -53,6 +53,8 @@
     return out === null ? null : m[1] + out + m[3];
   }
 
+  window.suAppText = translate;   // so search can match the words on the screen
+
   function textNode(n) {
     var v = n.nodeValue;
     if (n.__t !== undefined && v === n.__t) return;     // our own text
@@ -126,7 +128,7 @@
     if (!HAVE[code]) return;
     ['', '-ag'].forEach(function (part) {
       var s = document.createElement('script');
-      s.src = 'i18n-app-' + code + part + '.js?v=8';
+      s.src = 'i18n-app-' + code + part + '.js?v=9';
       document.head.appendChild(s);
     });
   }

@@ -68,5 +68,7 @@
   tpl.push(["{n} of 3 shifts done", "{1} от 3 смени завършени"], ["{n} of 3 shifts", "{1} от 3 смени"], ["Within {n} miles", "До {1} мили"], ["£{}/hr or more, within {n} miles", "£{1}/ч или повече, до {2} мили"], ["New worker · {n} of 3 shifts done", "Нов работник · {1} от 3 смени завършени"]);
   // Version 92: filters
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"How far from home": "Колко далеч от дома", "Any distance": "Всяко разстояние"});
+  // Version 93: a location needs a postcode area
+  exact["Please add the postcode area to the location, like Barking IG11."] = "Добави пощенски код към мястото, например Barking IG11.";
   window.suAppDict("bg", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

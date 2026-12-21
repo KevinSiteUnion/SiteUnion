@@ -1365,7 +1365,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 92 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 93 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1393,7 +1393,7 @@
 
   <!-- Supabase library (MIT licence), kept here so no other site can change it -->
   <script src="i18n.js?v=12"></script>
-  <script src="i18n-app.js?v=8"></script>
+  <script src="i18n-app.js?v=9"></script>
   <script src="supabase-2.119.2.js"></script>
 <div id="langsheet" class="psheet" hidden>
   <div class="dim" id="lang-dim"></div>
@@ -2771,9 +2771,24 @@
     }
     const findShifts = () => openTab(screens[0][0]);
 
+    // Other words for each job role: Polish, French, Spanish, Romanian, Bulgarian, Lithuanian, Portuguese
+    const ROLE_WORDS = {
+      'Labourer': 'robotnik pomocnik budowlany manoeuvre ouvrier peón obrero ayudante muncitor necalificat общ работник строител pagalbinis darbininkas statybininkas servente ajudante operário trabalhador',
+      'Banksman': 'sygnalista hakowy signaleur señalista semnalist dirijor macara сигналист signalininkas sinaleiro',
+      'Traffic marshal': 'kierujący ruchem agent de circulation señalista tráfico dirijor trafic регулировчик движение eismo reguliuotojas controlador de tráfego trânsito',
+      'Skilled trade': 'fachowiec rzemieślnik murarz cieśla stolarz artisan ouvrier qualifié oficial especialista meseriaș calificat майстор kvalifikuotas meistras oficial qualificado',
+      'Plant operator': "operator maszyn koparki conducteur d'engins operador de maquinaria operator utilaje excavator оператор машини багерист mašinistas operatorius operador de máquinas",
+      'Supervisor': 'brygadzista majster nadzorca superviseur chef équipe encargado capataz supraveghetor șef echipă бригадир ръководител prižiūrėtojas brigadininkas encarregado',
+      'Site manager': 'kierownik budowy chef de chantier conducteur de travaux jefe de obra șef de șantier технически ръководител обект statybos vadovas darbų vadovas diretor de obra'
+    };
+
     function drawShifts() {
       // Every word has to be there, in any order
-      const hasAll = (text, typed) => typed.toLowerCase().split(/[\s,]+/).filter(Boolean).every(word => text.toLowerCase().includes(word));
+      // Accents don't matter, so "lodz" finds "Łódź"
+      const plain = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+      const hasAll = (text, typed) => { const all = plain(text); return plain(typed).split(/[\s,]+/).filter(Boolean).every(word => all.includes(word)); };
+      // Job roles are shown in English, but can be searched in every language the app has. Cards match the words on the screen too.
+      const inBoth = text => `${text} ${ROLE_WORDS[text] || ''} ${window.suAppText && window.suAppText(text) || ''}`;
       // A full postcode such as "CR0 1AA" finds shifts in CR0
       const place = $('place').value.trim().replace(/^([a-z]{1,2}\d[a-z\d]?)\s*\d[a-z]{2}$/i, '$1');
       // If we can't measure any shift, distance can't be used, so it hides nothing
@@ -2786,7 +2801,7 @@
         hasAll(s.location, place) &&
         s.start_date >= $('from').value &&
         (!$('role-filter').value || s.role === $('role-filter').value) &&
-        hasAll([s.role, s.location, s.agency_name, s.client_name, s.requirements].join(' '), $('search').value)));
+        hasAll([inBoth(s.role), s.location, s.agency_name, s.client_name, ...s.requirements.split(',').map(r => inBoth(r.trim()))].join(' '), $('search').value)));
       const filtered = filters.some(id => $(id).value);
       markFilters();
       const emptyList = isAgency
@@ -3688,6 +3703,11 @@
     $('post').onsubmit = async event => {
       event.preventDefault();
       if ($('s-end_date').value < $('s-start_date').value) return say('The end date is before the start date.'), scrollTo(0, 0);
+      // Workers see how far away a shift is, so it needs a postcode area. The area is the first half of a postcode.
+      if (!/(^|[^a-z0-9])[a-z]{1,2}\d[a-z\d]?(\s*\d[a-z]{2})?$/i.test($('s-location').value.trim())) {
+        say('Please add the postcode area to the location, like Barking IG11.');
+        return $('s-location').focus();
+      }
       if ($('s-requirements').value.trim()) return say('Tap a suggestion to add it, or clear the cards box.');
       if (!picked.length) return say('Add a card or qualification, or pick "No card needed".');
       const needs = picked.join(', ');
@@ -4436,7 +4456,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 92;
+    const APP_VERSION = 93;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });

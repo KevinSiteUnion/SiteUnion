@@ -259,5 +259,7 @@
   tpl.push(["{n} of 3 shifts done", "{1} z 3 zmian ukończone"], ["{n} of 3 shifts", "{1} z 3 zmian"], ["Within {n} miles", "W promieniu {1} mil"], ["£{}/hr or more, within {n} miles", "£{1}/godz. lub więcej, w promieniu {2} mil"], ["New worker · {n} of 3 shifts done", "Nowy pracownik · {1} z 3 zmian ukończone"]);
   // Version 92: filters
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"How far from home": "Jak daleko od domu", "Any distance": "Dowolna odległość"});
+  // Version 93: a location needs a postcode area
+  exact["Please add the postcode area to the location, like Barking IG11."] = "Dodaj kod obszaru do lokalizacji, np. Barking IG11.";
   window.suAppDict('pl', { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

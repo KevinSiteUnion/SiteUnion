@@ -68,5 +68,7 @@
   tpl.push(["{n} of 3 shifts done", "{1} din 3 ture terminate"], ["{n} of 3 shifts", "{1} din 3 ture"], ["Within {n} miles", "La cel mult {1} mile"], ["£{}/hr or more, within {n} miles", "£{1}/oră sau mai mult, la cel mult {2} mile"], ["New worker · {n} of 3 shifts done", "Muncitor nou · {1} din 3 ture terminate"]);
   // Version 92: filters
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"How far from home": "Cât de departe de casă", "Any distance": "Orice distanță"});
+  // Version 93: a location needs a postcode area
+  exact["Please add the postcode area to the location, like Barking IG11."] = "Adaugă codul poștal la locație, de exemplu Barking IG11.";
   window.suAppDict("ro", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

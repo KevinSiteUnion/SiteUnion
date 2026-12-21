@@ -68,5 +68,7 @@
   tpl.push(["{n} of 3 shifts done", "Baigta pamainų: {1} iš 3"], ["{n} of 3 shifts", "{1} iš 3 pamainų"], ["Within {n} miles", "Iki {1} mylių"], ["£{}/hr or more, within {n} miles", "£{1}/val. ar daugiau, iki {2} mylių"], ["New worker · {n} of 3 shifts done", "Naujas darbuotojas · baigta pamainų: {1} iš 3"]);
   // Version 92: filters
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"How far from home": "Kaip toli nuo namų", "Any distance": "Bet koks atstumas"});
+  // Version 93: a location needs a postcode area
+  exact["Please add the postcode area to the location, like Barking IG11."] = "Prie vietos pridėkite pašto kodą, pvz., Barking IG11.";
   window.suAppDict("lt", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();
