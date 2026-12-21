@@ -646,6 +646,9 @@
     button.danger { background: none; color: var(--bad-text); border: 2px solid var(--bad-text); border-radius: 14px; font-weight: 800; }
     button.danger .i { width: 18px; height: 18px; vertical-align: -4px; margin-right: 6px; }
     article .action button.danger { padding: 11px 18px; }
+    #shift-bar:has(.danger) { display: flex; gap: 12px; align-items: stretch; }
+    #shift-bar[hidden] { display: none; }
+    #shift-bar:has(.danger) button { flex: 1; margin: 0; width: auto; min-height: 50px; }
     article .action.split { justify-content: space-between; gap: 16px; }
     #popup-ok.danger-ok { background: #d62f2f; }
     .shift-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -1365,7 +1368,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 93 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 94 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -2495,8 +2498,10 @@
       const action = el('div', 'action wide');
       if (isAgency) {
         bookings.filter(b => b.shift_id === s.id).forEach(b => card.append(personRow(s, b)));
-        const edit = editShiftButton(s); if (edit) { action.append(edit); action.classList.add('split'); }
-        action.append(deleteButton(s));
+        // Delete is inside the shift, so it can't be tapped by accident here
+        const edit = editShiftButton(s); if (edit) action.append(edit);
+        action.append(actionButton('See details ›', edit ? 'ghost' : '', () => openShift(s)));
+        action.classList.toggle('split', !!edit);
       } else if (mine) {
         let shownMessage = false;
         if (booking.status !== 'booked') {
@@ -4456,7 +4461,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 93;
+    const APP_VERSION = 94;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
