@@ -60,5 +60,8 @@
   // Version 85: minimum Reliability Score
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"Can't book yet": "Nu poți rezerva încă", "SCORE NEEDED": "SCOR NECESAR"});
   tpl.push(["Needs a Reliability Score of {n}+", "Necesită un scor de încredere de {1}+"], ["Yours is {n}. Finish shifts to raise it (+5 each).", "Al tău este {1}. Termină ture ca să-l crești (+5 fiecare)."], ["{n}+ score shift. You qualify", "Tură pentru scor {1}+. Te califici"], ["{n} or higher. Yours is {n}", "{1} sau mai mult. Al tău este {2}"], ["This shift needs a Reliability Score of {n} or higher. Yours is {n}.", "Această tură necesită un scor de încredere de {1} sau mai mare. Al tău este {2}."], ["Can't book yet {} in {}", "Nu poți rezerva încă: {1}, {2}"]);
+  // Version 89: shifts at your lowest pay first
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"Other shifts": "Alte ture"});
+  tpl.push(["£{}/hr or more", "£{1}/oră sau mai mult"]);
   window.suAppDict("ro", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

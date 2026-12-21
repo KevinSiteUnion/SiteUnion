@@ -60,5 +60,8 @@
   // Version 85: minimum Reliability Score
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"Can't book yet": "Réservation pas encore possible", "SCORE NEEDED": "SCORE REQUIS"});
   tpl.push(["Needs a Reliability Score of {n}+", "Score de fiabilité de {1}+ requis"], ["Yours is {n}. Finish shifts to raise it (+5 each).", "Le vôtre est de {1}. Terminez des missions pour le faire monter (+5 chacune)."], ["{n}+ score shift. You qualify", "Mission pour score {1}+. Vous êtes éligible"], ["{n} or higher. Yours is {n}", "{1} ou plus. Le vôtre est de {2}"], ["This shift needs a Reliability Score of {n} or higher. Yours is {n}.", "Cette mission demande un score de fiabilité de {1} ou plus. Le vôtre est de {2}."], ["Can't book yet {} in {}", "Réservation pas encore possible : {1}, {2}"]);
+  // Version 89: shifts at your lowest pay first
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"Other shifts": "Autres missions"});
+  tpl.push(["£{}/hr or more", "£{1}/h ou plus"]);
   window.suAppDict("fr", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

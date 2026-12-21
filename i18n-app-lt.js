@@ -60,5 +60,8 @@
   // Version 85: minimum Reliability Score
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"Can't book yet": "Dar negalite užsisakyti", "SCORE NEEDED": "REIKALINGAS ĮVERTINIMAS"});
   tpl.push(["Needs a Reliability Score of {n}+", "Reikia patikimumo įvertinimo {1}+"], ["Yours is {n}. Finish shifts to raise it (+5 each).", "Jūsų yra {1}. Baikite pamainas, kad jį pakeltumėte (+5 už kiekvieną)."], ["{n}+ score shift. You qualify", "Pamaina įvertinimui {1}+. Jūs tinkate"], ["{n} or higher. Yours is {n}", "{1} ar daugiau. Jūsų yra {2}"], ["This shift needs a Reliability Score of {n} or higher. Yours is {n}.", "Šiai pamainai reikia patikimumo įvertinimo {1} ar daugiau. Jūsų yra {2}."], ["Can't book yet {} in {}", "Dar negalite užsisakyti: {1}, {2}"]);
+  // Version 89: shifts at your lowest pay first
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"Other shifts": "Kitos pamainos"});
+  tpl.push(["£{}/hr or more", "£{1}/val. ar daugiau"]);
   window.suAppDict("lt", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

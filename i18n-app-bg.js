@@ -60,5 +60,8 @@
   // Version 85: minimum Reliability Score
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"Can't book yet": "Още не можеш да резервираш", "SCORE NEEDED": "НУЖНА ОЦЕНКА"});
   tpl.push(["Needs a Reliability Score of {n}+", "Нужна е оценка за надеждност {1}+"], ["Yours is {n}. Finish shifts to raise it (+5 each).", "Твоята е {1}. Завършвай смени, за да я вдигнеш (+5 за всяка)."], ["{n}+ score shift. You qualify", "Смяна за оценка {1}+. Отговаряш на условието"], ["{n} or higher. Yours is {n}", "{1} или повече. Твоята е {2}"], ["This shift needs a Reliability Score of {n} or higher. Yours is {n}.", "Тази смяна изисква оценка за надеждност {1} или повече. Твоята е {2}."], ["Can't book yet {} in {}", "Още не можеш да резервираш: {1}, {2}"]);
+  // Version 89: shifts at your lowest pay first
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"Other shifts": "Други смени"});
+  tpl.push(["£{}/hr or more", "£{1}/ч или повече"]);
   window.suAppDict("bg", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();
