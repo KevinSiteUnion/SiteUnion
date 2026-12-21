@@ -1361,7 +1361,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 90 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 91 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1389,7 +1389,7 @@
 
   <!-- Supabase library (MIT licence), kept here so no other site can change it -->
   <script src="i18n.js?v=12"></script>
-  <script src="i18n-app.js?v=6"></script>
+  <script src="i18n-app.js?v=7"></script>
   <script src="supabase-2.119.2.js"></script>
 <div id="langsheet" class="psheet" hidden>
   <div class="dim" id="lang-dim"></div>
@@ -1837,7 +1837,7 @@
       $('miles').value = data.travel_miles;
       $('rate').value = data.min_rate ?? '';
       roleBoxes().forEach(box => box.checked = data.job_roles.includes(box.value));
-      if (shifts.length && !isAgency) drawShifts(); // a new lowest pay changes the order
+      if (shifts.length && !isAgency) { await loadMiles(); drawShifts(); } // a new lowest pay, postcode or distance changes the order
     }
 
     $('profile').onsubmit = async event => {
@@ -1933,7 +1933,7 @@
     }
 
     // ---- The Profile tab: everything in one clear picture ----
-    const SCORE_LINES = ['Completed shift: +5 (up to 100)', 'Cancel the day before or later: −10', 'Not turning up: −15', 'Approved emergencies and agency cancellations never count.'];
+    const SCORE_LINES = ['You show as New until you finish 3 shifts.', 'Completed shift: +5 (up to 100)', 'Cancel the day before or later: −10', 'Not turning up: −15', 'Approved emergencies and agency cancellations never count.'];
     function scoreNote() {
       const note = el('div', 'pnote blue');
       note.id = 'score-note-box';
@@ -1989,7 +1989,7 @@
       hero.append(holder, who);
       if (finished) {
         const score = actionButton('', 'sc', toggleScore);
-        score.append(el('b', '', myRel ? String(myRel.score) : '–'), el('small', '', 'Score'));
+        score.append(el('b', '', !myRel ? '–' : isNewScore(myRel) ? 'New' : String(myRel.score)), el('small', '', myRel && isNewScore(myRel) ? `${myRel.completed} of 3 shifts` : 'Score'));
         score.setAttribute('aria-label', 'Reliability Score. Tap to see how it works.');
         hero.append(score);
       }
@@ -2043,7 +2043,7 @@
       box.replaceChildren(...parts);
     }
 
-    let shifts = [], bookings = [], records = [], verified = null, rtw = [], declared = null, isAgency = false;
+    let shiftMiles = {}, shifts = [], bookings = [], records = [], verified = null, rtw = [], declared = null, isAgency = false;
     let saved = [], sent = [], offersIn = [], proposalsReady = false, offerTo = null, offerBack = null, savedFilter = 'All', editing = null, editBack = null, shiftChanges = [];
     let chats = [], messagesReady = false, unread = 0, openWith = null, navStack = [], profileFor = null, shownKey = null, chatData = null, pendingMsgs = [], sending = false, chatFilter = 'All', draft = null, callsReady = null, call = null, incoming = null;
     const fileCache = new Map();
@@ -2075,12 +2075,12 @@
         clashes = away.data || [];
         loadPlan();
       } else {
-        await Promise.all([loadScore(), loadRtw(), loadHidden()]);
+        await Promise.all([loadScore(), loadRtw(), loadHidden(), loadMiles()]);
         drawWProf();
       }
       // A quiet refresh redraws only if something actually changed, so it never gets in the way of a tap
       await sitePromise;
-      const sig = JSON.stringify([shifts, bookings, verified, rtw, clashes, records, myRel, [...paused], siteInfo, inductions]);
+      const sig = JSON.stringify([shifts, shiftMiles, bookings, verified, rtw, clashes, records, myRel, [...paused], siteInfo, inductions]);
       if (quiet && sig === lastShiftSig) return;
       lastShiftSig = sig;
       drawShifts();
@@ -2090,16 +2090,21 @@
 
     // The database works the score out, so nobody can edit their own
     const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    // New workers show as "New" until 3 finished shifts. A no-show or late cancel shows the real score straight away.
+    const isNewScore = r => r.completed < 3 && !r.no_shows && !r.late_cancels;
     const hasHistory = r => r.completed + r.no_shows + r.late_cancels > 0;
     const summary = r => `${plural(r.completed, 'completed shift')}, ${plural(r.no_shows, 'no-show')}, ${plural(r.late_cancels, 'late cancellation')}`;
+
+    // How far each shift is from the worker's postcode area. Stays empty if we can't tell.
+    async function loadMiles() { const { data } = await db.rpc('shift_miles'); shiftMiles = data || {}; }
 
     async function loadScore() {
       const [mine, { data: r, error }] = await Promise.all([db.from('attendance_records').select('*').order('created_at'), db.rpc('my_reliability')]);
       records = mine.data || [];
       if (error || !r) return;
       myRel = r;
-      $('score').textContent = `${r.score}/100`;
-      $('score-note').textContent = !hasHistory(r) ? 'No history yet'
+      $('score').textContent = isNewScore(r) ? 'New' : `${r.score}/100`;
+      $('score-note').textContent = isNewScore(r) ? `${r.completed} of 3 shifts done`
         : `${r.completed} done · ${r.no_shows + r.late_cancels} missed`;
     }
 
@@ -2473,6 +2478,9 @@
       info.append(top, line(pound, `£${Number(s.pay_rate).toFixed(2)}/hr`), line('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>', s.location),
         line('<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', `${day} • ${length(s)}`), line(clock, s.hours));
 
+      const away = !isAgency && !mine ? shiftMiles[s.id] : null;
+      if (away != null) info.children[2].lastChild.append(' · ', el('span', '', plural(Math.max(1, away), 'mile')));
+
       const tags = el('div', 'tags wide');
       tags.append(...s.requirements.split(',').filter(t => t.trim()).map(t => el('span', '', t.trim())));
       if (isAgency && s.min_score) tags.append(el('span', 'minchip', `Score ${s.min_score}+`));
@@ -2663,8 +2671,9 @@
       if (b.score) {
         const box = el('div', 'sc');
         // Same colour fade as the worker's profile: green at 100 down to red at 40
-        box.style.setProperty('--h', Math.round(Math.max(0, Math.min(1, (b.score.score - 40) / 60)) * 140));
-        box.append(el('b', '', `${b.score.score}/100`), el('small', '', hasHistory(b.score) ? 'Reliability' : 'No history yet'));
+        const fresh = isNewScore(b.score);
+        box.style.setProperty('--h', fresh ? 205 : Math.round(Math.max(0, Math.min(1, (b.score.score - 40) / 60)) * 140));
+        box.append(el('b', '', fresh ? 'New' : `${b.score.score}/100`), el('small', '', fresh ? `${b.score.completed} of 3 shifts` : 'Reliability'));
         who.append(box);
       }
       // Closed by default: name, score and small tags for anything that needs a look. Tap to open everything.
@@ -2774,11 +2783,15 @@
         : filtered
           ? { icon: 'search', title: 'No shifts match', text: 'Try clearing your filters to see every shift.', button: 'Clear filters', go: () => { filters.forEach(id => { $(id).value = ''; $('a-' + id).value = ''; }); drawShifts(); } }
           : { icon: 'search', title: 'No shifts right now', text: 'New shifts show up here as soon as agencies post them.' };
-      // Shifts that pay this worker's lowest pay or more come first, then a small line and the rest
+      // Shifts that pay enough and are close enough come first, then a small line and the rest
       const lowest = !isAgency && wp ? Number(wp.min_rate) || 0 : 0;
-      const pays = matches.filter(s => Number(s.pay_rate) >= lowest), rest = matches.filter(s => Number(s.pay_rate) < lowest);
+      const reach = !isAgency && wp && matches.some(s => shiftMiles[s.id] != null) ? wp.travel_miles : 0;
+      const suits = s => Number(s.pay_rate) >= lowest && (!reach || shiftMiles[s.id] == null || shiftMiles[s.id] <= reach);
+      const pays = matches.filter(suits), rest = matches.filter(s => !suits(s));
+      const payText = `£${lowest % 1 ? lowest.toFixed(2) : lowest}/hr or more`;
+      const heading = lowest && reach ? `${payText}, within ${plural(reach, 'mile')}` : lowest ? payText : `Within ${plural(reach, 'mile')}`;
       const cards = () => pays.length && rest.length
-        ? [el('div', 'listhead', `£${lowest % 1 ? lowest.toFixed(2) : lowest}/hr or more`), ...pays.map(s => shiftCard(s)), el('div', 'listhead', 'Other shifts'), ...rest.map(s => shiftCard(s))]
+        ? [el('div', 'listhead', heading), ...pays.map(s => shiftCard(s)), el('div', 'listhead', 'Other shifts'), ...rest.map(s => shiftCard(s))]
         : matches.map(s => shiftCard(s));
       fill('list', cards(), emptyList);
       fill('all-list', cards(), emptyList);
@@ -3788,7 +3801,8 @@
     const listTime = iso => { const d = dayOf(iso); return d === today() ? clockOf(iso) : d === yesterday() ? 'Yesterday' : niceDate(d); };
     const dayLabel = d => d === today() ? 'Today' : d === yesterday() ? 'Yesterday' : shortDate(d);
     const tick = seen => { const t = el('span', seen ? 'tick seen' : 'tick', seen ? '✓✓' : '✓'); t.setAttribute('aria-label', seen ? 'Seen' : 'Sent'); return t; };
-    const aboutShift = c => `${c.role} · ${c.location}, ${niceDate(c.start_date)}${isAgency && c.score != null ? ` · ${c.score}/100` : ''}`;
+    const chatIsNew = c => { const b = bookings.find(x => (c.booking_ids || []).includes(x.id) && x.score); return !!b && isNewScore(b.score); };
+    const aboutShift = c => `${c.role} · ${c.location}, ${niceDate(c.start_date)}${isAgency && c.score != null ? ` · ${chatIsNew(c) ? 'New' : c.score + '/100'}` : ''}`;
 
     let missedBy = new Map();
     async function loadChats() {
@@ -4403,7 +4417,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 90;
+    const APP_VERSION = 91;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -4555,7 +4569,7 @@
       const tags = el('div', 'tags');
       tags.append(...(w.job_roles || []).map(r => el('span', '', r)));
       card.append(head, tags);
-      if (w.score) card.append(el('div', 'how', `Reliability ${w.score.score}/100 · ${hasHistory(w.score) ? summary(w.score) : 'no history yet'}`));
+      if (w.score) card.append(el('div', 'how', isNewScore(w.score) ? `New worker · ${w.score.completed} of 3 shifts done` : `Reliability ${w.score.score}/100 · ${summary(w.score)}`));
       card.append(el('div', 'how', w.next_shift
         ? `Next shift with you: ${w.next_shift.role} in ${w.next_shift.location}, ${niceDate(w.next_shift.start_date)}`
         : 'No upcoming shift with you'));
@@ -4815,9 +4829,10 @@
       if (v.score) {
         const box = el('div', 'sc');
         // Green at 100, fading through yellow and orange to red at 40 or less
-        box.style.setProperty('--h', Math.round(Math.max(0, Math.min(1, (v.score.score - 40) / 60)) * 140));
-        box.append(el('b', '', String(v.score.score)), el('small', '', 'Score'));
-        box.setAttribute('aria-label', `Reliability Score ${v.score.score} out of 100`);
+        const fresh = isNewScore(v.score);
+        box.style.setProperty('--h', fresh ? 205 : Math.round(Math.max(0, Math.min(1, (v.score.score - 40) / 60)) * 140));
+        box.append(el('b', '', fresh ? 'New' : String(v.score.score)), el('small', '', fresh ? `${v.score.completed} of 3 shifts` : 'Score'));
+        if (!fresh) box.setAttribute('aria-label', `Reliability Score ${v.score.score} out of 100`);
         hero.append(box);
       }
       parts.push(hero);

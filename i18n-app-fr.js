@@ -63,5 +63,8 @@
   // Version 89: shifts at your lowest pay first
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"Other shifts": "Autres missions"});
   tpl.push(["£{}/hr or more", "£{1}/h ou plus"]);
+  // Version 91: new workers and distance
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"New": "Nouveau", "You show as New until you finish 3 shifts.": "Vous apparaissez comme Nouveau jusqu'à 3 missions terminées.", "1 mile": "1 mile"});
+  tpl.push(["{n} of 3 shifts done", "{1} mission(s) sur 3 terminée(s)"], ["{n} of 3 shifts", "{1} mission(s) sur 3"], ["Within {n} miles", "À moins de {1} miles"], ["£{}/hr or more, within {n} miles", "£{1}/h ou plus, à moins de {2} miles"], ["New worker · {n} of 3 shifts done", "Nouveau travailleur · {1} mission(s) sur 3 terminée(s)"]);
   window.suAppDict("fr", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

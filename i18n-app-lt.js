@@ -63,5 +63,8 @@
   // Version 89: shifts at your lowest pay first
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"Other shifts": "Kitos pamainos"});
   tpl.push(["£{}/hr or more", "£{1}/val. ar daugiau"]);
+  // Version 91: new workers and distance
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"New": "Naujas", "You show as New until you finish 3 shifts.": "Rodoma „Naujas“, kol baigsite 3 pamainas.", "1 mile": "1 mylia"});
+  tpl.push(["{n} of 3 shifts done", "Baigta pamainų: {1} iš 3"], ["{n} of 3 shifts", "{1} iš 3 pamainų"], ["Within {n} miles", "Iki {1} mylių"], ["£{}/hr or more, within {n} miles", "£{1}/val. ar daugiau, iki {2} mylių"], ["New worker · {n} of 3 shifts done", "Naujas darbuotojas · baigta pamainų: {1} iš 3"]);
   window.suAppDict("lt", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

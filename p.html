@@ -89,8 +89,8 @@
       const parts = [el('span', 'badge', '✓ Verified on SiteUnion')];
       const head = el('div', 'ph'); const names = el('div');
       names.append(el('div', 'nm', data.name), el('div', 'rl', (data.roles || []).join(', ')), el('div', 'since', `On SiteUnion since ${month(data.since)}`));
-      const sc = el('div', 'sc'); sc.style.setProperty('--h', Math.round(Math.max(0, Math.min(1, (data.score - 40) / 60)) * 140));
-      sc.append(el('b', '', `${data.score}/100`), el('small', '', 'Reliability'));
+      const sc = el('div', 'sc'); const fresh = data.history.completed < 3 && !data.no_shows && !data.late_cancels; sc.style.setProperty('--h', fresh ? 205 : Math.round(Math.max(0, Math.min(1, (data.score - 40) / 60)) * 140));
+      sc.append(el('b', '', fresh ? 'New' : `${data.score}/100`), el('small', '', fresh ? `${data.history.completed} of 3 shifts` : 'Reliability'));
       head.append(names, sc); parts.push(head);
 
       const tags = el('div', 'tags');
