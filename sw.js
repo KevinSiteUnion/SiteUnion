@@ -1,6 +1,6 @@
 // Shows SiteUnion alerts, even when the app is closed. It doesn't store any pages.
-// An alert can carry a link such as "shift:<id>", so a tap opens that shift.
-const LINK = /^shift:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// An alert can carry a link: "shift:<id>" opens that shift, "plan:<id>" opens that agency's plan.
+const LINK = /^(shift|plan):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 self.addEventListener('push', event => {
   let alert = {};

@@ -753,7 +753,7 @@
     #su-code-ok.ok { color: var(--ok-text); font-weight: 700; } #su-code-ok.bad { color: var(--danger, #c0392b); font-weight: 700; }
     #pending { margin: 10px 0 16px; padding: 18px; border-radius: 18px; background: var(--surface); border: 1.5px solid var(--line); text-align: center; }
     #pending h2 { margin: 0 0 6px; }
-    #apps-admin, #checks, #plans-admin { margin-top: 24px; }
+    #apps-admin, #checks { margin-top: 24px; }
     .appl a { color: var(--link); font-weight: 700; }
     .appl .btns { display: flex; gap: 8px; margin-top: 10px; } .appl .btns button { flex: 1; margin: 0; }
     .appl .btns .ghost { background: var(--chip); color: var(--chip-text); }
@@ -800,8 +800,8 @@
     :root[data-theme=dark] .ban.red { background: #3a1818; color: #ffb4b4; border-color: #6b2b2b; }
     .ban .go { display: block; width: 100%; margin-top: 10px; background: #006fa0; color: #fff; border-radius: 14px; padding: 12px; font-size: 1rem; font-weight: 800; }
     .ban.red .go { background: #d62f2f; }
-    .planset { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .planset select, .planset input { flex: 1 1 130px; min-width: 0; }
+    .planone { display: grid; gap: 12px; margin-top: 12px; }
+    .planone > * { margin: 0; width: 100%; }
     .pill-warn { display: inline-block; margin-top: 6px; background: var(--warn-bg); color: var(--warn-text); border-radius: 999px; padding: 3px 12px; font-size: .8rem; font-weight: 800; }
   
     /* bigger tap targets */
@@ -1081,6 +1081,12 @@
         <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Agency</h2></div>
         <div id="agency-body"></div>
       </div>
+      <!-- Only for you: one agency's plan, opened from your email or phone alert -->
+      <div id="s-plan" hidden>
+        <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Agency plan</h2></div>
+        <div id="plan-one"></div>
+      </div>
+
       <div id="s-help" hidden>
         <div class="subhead"><button type="button" class="arrow" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 data-i="help">Help</h2></div>
         <p class="how" data-i="help_intro">Quick answers to common questions.</p>
@@ -1243,12 +1249,6 @@
         <div id="check-list"></div>
       </div>
 
-      <!-- Only shown to you: each agency's plan -->
-      <div id="plans-admin" hidden><h2>Agency plans</h2>
-        <p class="how">Set the plan when an agency pays. The date is the day their month starts. Leave it alone to keep their day.</p>
-        <div id="plans-list"></div>
-      </div>
-
         <!-- An agency's plan and fills -->
         <div id="plan" hidden></div>
 
@@ -1361,7 +1361,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 88 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 90 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1572,7 +1572,7 @@
       $('auth').hidden = !!session;
       $('account').hidden = !session || recovering;
       $('reset').hidden = !session || !recovering;
-      ['post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'wprof', 's-shift', 's-all', 's-help', 's-agency', 's-details', 's-rtw', 's-cards', 's-off', 'help-row', 'plan', 'plan-banner', 'plans-admin',
+      ['post', 'shifts', 'tabs', 'mine', 'messages', 'workers', 'settings', 'prefs', 'thread', 'wprofile', 'cog', 'checks', 'wprof', 's-shift', 's-all', 's-help', 's-agency', 's-details', 's-rtw', 's-cards', 's-off', 'help-row', 'plan', 'plan-banner', 's-plan',
         'alerts', 'join', 'team', 'delete-account', 'hidden-note', 'pending', 'apps-admin', 'invite', 'notif-row', 'head-notif'].forEach(id => $(id).hidden = true);
       document.querySelector('.welcome').hidden = !session;
       ['team-list', 'history-list', 'wprof', 'off-card', 'rtw-body', 'doc-list', 'cal'].forEach(id => $(id).replaceChildren());
@@ -1665,7 +1665,7 @@
       isAdmin = admin;
       $('alerts-test').hidden = !(alertsOnNow && admin);
       $('checks').hidden = !admin;
-      if (admin) { await loadChecks(); loadApps(); loadPlansAdmin(); }
+      if (admin) { await loadChecks(); loadApps(); }
       $('join').hidden = !team || approved;
       $('team').hidden = !team || !approved;
       if (team && approved) await loadTeam(team.owner);
@@ -1692,7 +1692,7 @@
     addEventListener('pageshow', event => { if (event.persisted) try { sessionStorage.removeItem('su-back'); } catch {} });
     // A tap on a phone alert can open one shift: "shift:<id>" arrives in the address or from the alert handler
     let pendingLink = null, linkReady = false, fromAlert = false;
-    const LINK_OK = /^shift:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const LINK_OK = /^(shift|plan|invoice):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     try {
       const params = new URLSearchParams(location.search), asked = params.get('open');
       if (asked && LINK_OK.test(asked)) pendingLink = asked;
@@ -1705,8 +1705,9 @@
     });
     async function followLink() {
       if (!pendingLink || !linkReady || gated) return;
-      const id = pendingLink.slice(6).toLowerCase();
+      const [kind, linkId] = pendingLink.split(':'), id = linkId.toLowerCase();
       pendingLink = null;
+      if (kind !== 'shift') return openAgencyPlan(id, kind === 'invoice');
       await loadShifts(isAgency); // fresh, in case it was booked or removed while the alert sat there
       const s = shifts.find(x => x.id === id);
       openTab('shifts'); // so Back comes here
@@ -2254,7 +2255,7 @@
       if (error) return;
       const done = async (values, text) => {
         const result = await db.rpc('admin_decide_agency', values);
-        await loadApps(); loadPlansAdmin();
+        await loadApps();
         result.error ? fail(result.error) : say(text);
       };
       fill('apps-list', data.map(a => {
@@ -2280,27 +2281,47 @@
       }), 'Nobody is waiting.');
     }
 
-    async function loadPlansAdmin() {
-      const { data, error } = await db.rpc('admin_agencies');
-      $('plans-admin').hidden = !!error;
-      if (error) return;
-      const list = $('plans-list'); list.replaceChildren();
-      data.forEach(a => {
-        const card = el('div', 'record');
-        const st = a.state;
-        card.append(el('b', '', a.name), el('div', 'how', `${a.email} · ${st.name} · ${st.cap === null ? st.used + ' fills' : st.used + ' of ' + st.cap + ' fills'} · month starts ${planDate(a.anchor)}`));
-        if (a.requested) card.append(el('div', 'pill-warn', `Asked for ${a.requested}`));
-        const pick = el('select'); myPlanChoices.forEach(([code, name]) => { const o = el('option', '', name); o.value = code; if (code === st.plan) o.selected = true; pick.append(o); });
-        const day = el('input'); day.type = 'date'; day.setAttribute('aria-label', 'Month starts on');
-        const save = actionButton('Set plan', '', async () => {
-          if (day.value && day.value < '2020-01-01') return say('Check the date.');
-          if (await act('admin_set_plan', { p_agency: a.id, p_plan: pick.value, p_anchor: day.value || null }, 'Plan set.')) loadPlansAdmin();
-        });
-        const row = el('div', 'planset'); row.append(pick, day, save);
-        card.append(row); list.append(card);
+    // One agency's plan: send the invoice, then set the plan once they have paid
+    async function openAgencyPlan(id, invoiceNow) {
+      const { data: a, error } = await db.rpc('admin_agency', { p_agency: id });
+      if (error || !a) return say(isAdmin ? "Couldn't open that agency. Please try again." : 'Log in with your admin account to open this.');
+      const card = el('div', 'record'), st = a.state, asked = a.plans.find(p => p.code === a.requested);
+      const price = p => '£' + (p.price_pence / 100).toLocaleString('en-GB');
+      card.append(el('b', '', a.name), el('div', 'how', `${a.email} · ${st.name} · ${st.cap === null ? st.used + ' fills' : st.used + ' of ' + st.cap + ' fills'}`));
+      if (asked) card.append(el('div', 'pill-warn', `Asked for ${asked.name}`));
+      const pick = el('select'); pick.setAttribute('aria-label', 'Plan');
+      a.plans.forEach(p => { const o = el('option', '', p.price_pence ? `${p.name}, ${price(p)}` : p.name); o.value = p.code; pick.append(o); });
+      pick.value = a.requested || st.plan;
+      const day = el('input'); day.type = 'date'; if (asked) day.value = today();
+      const dayLabel = el('label', '', 'Month starts on '); dayLabel.append(day);
+      const sent = el('p', 'how', a.invoice ? `Invoice SU-${String(a.invoice.number).padStart(4, '0')} sent. Pay by ${planDate(a.invoice.due_on)}.` : '');
+      const chosen = () => a.plans.find(p => p.code === pick.value);
+      const invoice = actionButton('Send invoice', '', async () => {
+        const p = chosen();
+        if (!p.price_pence) return say('Pick a paid plan first.');
+        if (!await ask('Send this invoice?', `${p.name} plan, ${price(p)}, to ${a.email}. They have 7 days to pay.`, 'Send invoice', false)) return;
+        invoice.disabled = true;
+        try {
+          const { data: { session } } = await db.auth.getSession();
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/plan-mail`, { method: 'POST',
+            headers: { Authorization: 'Bearer ' + session.access_token, apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ invoice: { agency: a.id, plan: p.code } }) });
+          const out = await res.json();
+          say(out.sent ? `Invoice ${out.number} sent.` : out.error || "The invoice didn't send. Please try again.");
+          if (out.sent) await openAgencyPlan(a.id);
+        } catch { say("The invoice didn't send. Please try again."); }
+        invoice.disabled = false;
       });
+      const save = actionButton('Set plan', 'outline', async () => {
+        if (day.value && day.value < '2020-01-01') return say('Check the date.');
+        if (await act('admin_set_plan', { p_agency: a.id, p_plan: pick.value, p_anchor: day.value || null }, 'Plan set.')) openAgencyPlan(a.id);
+      });
+      const one = el('div', 'planone'); one.append(pick, invoice, sent, dayLabel, save);
+      sent.hidden = !a.invoice;
+      card.append(one); $('plan-one').replaceChildren(card);
+      if ($('s-plan').hidden) go('s-plan');
+      if (invoiceNow) invoice.click();
     }
-    const myPlanChoices = [['pilot', 'Free pilot'], ['starter', 'Starter'], ['growth', 'Growth'], ['enterprise', 'Enterprise']];
 
     // ---- Booking, cancelling and deleting: used by the card and by the shift screen ----
     const needsPhoto = () => photosReady && !(declared && declared.photo_path);
@@ -3708,7 +3729,7 @@
     const icons = { people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.7 3.5 2.7 3.5 6"/>', home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>', chat: '<path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a8 8 0 1 1 16-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' };
     let screens = [];
     // Screens that aren't in the bottom menu: Settings, a conversation, a worker's profile
-    const extras = ['prefs', 'thread', 'wprofile', 's-shift', 's-all', 's-help', 's-agency', 's-details', 's-rtw', 's-cards', 's-off'];
+    const extras = ['prefs', 'thread', 'wprofile', 's-shift', 's-all', 's-help', 's-agency', 's-plan', 's-details', 's-rtw', 's-cards', 's-off'];
     // Full screens with their own back arrow: no logo bar, no bottom menu
     const subs = ['wprofile', 's-shift', 's-details', 's-rtw', 's-cards', 's-off'];
     const visibleScreen = () => [...screens.map(([screen]) => screen), ...extras].find(id => !$(id).hidden);
@@ -4382,7 +4403,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 89;
+    const APP_VERSION = 90;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
