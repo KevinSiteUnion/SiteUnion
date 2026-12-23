@@ -261,5 +261,8 @@
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"How far from home": "Jak daleko od domu", "Any distance": "Dowolna odległość"});
   // Version 93: a location needs a postcode area
   exact["Please add the postcode area to the location, like Barking IG11."] = "Dodaj kod obszaru do lokalizacji, np. Barking IG11.";
+  // Version 96: shifts that need a card, and new workers on minimum-score shifts
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"Needs your card": "Wymaga Twojej karty", "Add it in your Profile. Once it's checked, you can book this shift.": "Dodaj ją w Profilu. Gdy zostanie sprawdzona, możesz zarezerwować tę zmianę."});
+  tpl.push(["Needs your {}", "Wymaga Twojej karty: {1}"], ["New workers can book this after 3 finished shifts. You've done {n}.", "Nowi pracownicy mogą zarezerwować tę zmianę po 3 ukończonych zmianach. Masz ukończone: {1}."], ["This shift needs your {}. Add it in your Profile. Once it's checked, you can book.", "Ta zmiana wymaga Twojej karty: {1}. Dodaj ją w Profilu. Gdy zostanie sprawdzona, możesz rezerwować."], ["This shift needs a Reliability Score of {n} or higher. New workers can book it after 3 finished shifts.", "Ta zmiana wymaga wskaźnika niezawodności {1} lub wyższego. Nowi pracownicy mogą ją zarezerwować po 3 ukończonych zmianach."], ["{n} or higher. You show as New ({n} of 3 shifts)", "{1} lub więcej. Widniejesz jako Nowy ({2} z 3 zmian)"]);
   window.suAppDict('pl', { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

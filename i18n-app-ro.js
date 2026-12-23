@@ -70,5 +70,8 @@
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"How far from home": "Cât de departe de casă", "Any distance": "Orice distanță"});
   // Version 93: a location needs a postcode area
   exact["Please add the postcode area to the location, like Barking IG11."] = "Adaugă codul poștal la locație, de exemplu Barking IG11.";
+  // Version 96: shifts that need a card, and new workers on minimum-score shifts
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"Needs your card": "Necesită cardul tău", "Add it in your Profile. Once it's checked, you can book this shift.": "Adaugă-l în Profil. După ce e verificat, poți rezerva această tură."});
+  tpl.push(["Needs your {}", "Necesită cardul tău: {1}"], ["New workers can book this after 3 finished shifts. You've done {n}.", "Lucrătorii noi pot rezerva după 3 ture terminate. Tu ai terminat {1}."], ["This shift needs your {}. Add it in your Profile. Once it's checked, you can book.", "Această tură necesită cardul tău: {1}. Adaugă-l în Profil. După ce e verificat, poți rezerva."], ["This shift needs a Reliability Score of {n} or higher. New workers can book it after 3 finished shifts.", "Această tură necesită un scor de încredere de {1} sau mai mare. Lucrătorii noi o pot rezerva după 3 ture terminate."], ["{n} or higher. You show as New ({n} of 3 shifts)", "{1} sau mai mult. Apari ca Nou ({2} din 3 ture)"]);
   window.suAppDict("ro", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

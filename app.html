@@ -1368,7 +1368,7 @@
       <nav id="tabs" hidden></nav>
     </section>
 
-    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 95 <span>· © SiteUnion</span></p>
+    <p class="note">This is a test version. Please don't enter real documents or sensitive information.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Version 96 <span>· © SiteUnion</span></p>
   </main>
 
   <dialog id="viewer" aria-label="Your file">
@@ -1661,10 +1661,11 @@
       isAgency = agency;
       if (!agency || approved) await loadChats(); // first, so shifts know whether messaging is on
       if (!agency || approved) await loadProposals();
+      // Cards first, so shifts that need a card show the right lock straight away
+      if (!agency) await loadDocuments();
       if (!agency || approved) await loadShifts(agency);
       // Stays false if the database step for documents hasn't been run yet
       const admin = (await db.rpc('is_admin')).data === true;
-      if (!agency) await loadDocuments();
       setUpTabs(agency, approved);
       if (!agency) applyGate();
       $('cog').hidden = false;
@@ -2087,7 +2088,7 @@
       }
       // A quiet refresh redraws only if something actually changed, so it never gets in the way of a tap
       await sitePromise;
-      const sig = JSON.stringify([shifts, shiftMiles, bookings, verified, rtw, clashes, records, myRel, [...paused], siteInfo, inductions]);
+      const sig = JSON.stringify([shifts, shiftMiles, bookings, verified, rtw, clashes, records, myRel, [...paused], siteInfo, inductions, docs.map(d => d.kind + d.status + d.expires_on)]);
       if (quiet && sig === lastShiftSig) return;
       lastShiftSig = sig;
       drawShifts();
@@ -2339,7 +2340,9 @@
     const needsPhoto = () => photosReady && !(declared && declared.photo_path);
     async function bookShift(s, title) {
       if (offlineNow) { fail({ message: 'Failed to fetch' }); return false; }
-      if (scoreShort(s)) { say(`This shift needs a Reliability Score of ${s.min_score} or higher. Yours is ${myRel.score}.`); return false; }
+      const noCards = cardsShort(s);
+      if (noCards.length) { say(`This shift needs your ${noCards.join(', ')}. Add it in your Profile. Once it's checked, you can book.`); return false; }
+      if (scoreShort(s)) { say(isNewScore(myRel) ? `This shift needs a Reliability Score of ${s.min_score} or higher. New workers can book it after 3 finished shifts.` : `This shift needs a Reliability Score of ${s.min_score} or higher. Yours is ${myRel.score}.`); return false; }
       if (dobReady && !myDob) {
         say('Add your date of birth first. You do it once, in your Profile.');
         openTab('settings'); go('s-details');
@@ -2402,19 +2405,35 @@
       return button;
     }
     // A shift that needs a higher Reliability Score than this worker has
-    const scoreShort = s => !isAgency && s.min_score && s.visibility !== 'direct' && myRel && myRel.score < s.min_score;
+    // New workers (fewer than 3 finished shifts) don't qualify yet, even though they start at 100
+    const scoreShort = s => !isAgency && s.min_score && s.visibility !== 'direct' && myRel && (isNewScore(myRel) || myRel.score < s.min_score);
+    // Required cards this worker hasn't got verified (and in date) yet. The shift still shows, it just can't be booked
+    const cardsShort = s => {
+      if (isAgency || !docsReady || s.visibility === 'direct') return [];
+      const until = s.start_date > today() ? s.start_date : today();
+      return requiredCards(s.requirements || '').filter(k => !docs.some(d => d.status === 'verified' && d.kind.toLowerCase() === k.toLowerCase() && (!d.expires_on || d.expires_on >= until)));
+    };
     // Quick book, or the Book button on the shift screen: the same rules
     function bookLabel(s, booking) {
       const left = Math.max(s.places - (s.booked || 0), 0);
       const state = booking && booking.status;
-      return state === 'booked' ? 'Booked ✓' : state === 'rejected' ? 'Not available' : !left ? 'Full' : paused.has(s.agency_id) ? 'Not open yet' : scoreShort(s) ? "Can't book yet" : null;
+      return state === 'booked' ? 'Booked ✓' : state === 'rejected' ? 'Not available' : !left ? 'Full' : paused.has(s.agency_id) ? 'Not open yet' : cardsShort(s).length ? 'Needs your card' : scoreShort(s) ? "Can't book yet" : null;
     }
     // The note on a shift with a minimum score: what's needed, and whether you have it
     function minScoreNote(s, booking) {
       if (isAgency || !s.min_score || s.visibility === 'direct' || (booking && booking.status === 'booked') || !myRel) return null;
       return scoreShort(s)
-        ? abox('warn', `Needs a Reliability Score of ${s.min_score}+`, `Yours is ${myRel.score}. Finish shifts to raise it (+5 each).`)
+        ? abox('warn', `Needs a Reliability Score of ${s.min_score}+`, isNewScore(myRel)
+            ? `New workers can book this after 3 finished shifts. You've done ${myRel.completed}.`
+            : `Yours is ${myRel.score}. Finish shifts to raise it (+5 each).`)
         : el('p', 'minok wide', `${s.min_score}+ score shift. You qualify`);
+    }
+    // The note on a shift that needs a card this worker hasn't got verified yet
+    function cardNote(s, booking) {
+      if (booking && booking.status === 'booked') return null;
+      const missing = cardsShort(s);
+      if (!missing.length) return null;
+      return abox('warn', `Needs your ${missing.join(', ')}`, 'Add it in your Profile. Once it\'s checked, you can book this shift.');
     }
 
     // ---- The shift on its own screen: every detail, no extra tap ----
@@ -2444,7 +2463,7 @@
       sec('SAFETY', s.safety_risks);
       sec('EXPENSES', s.expenses);
       sec('YOU NEED', s.requirements.split(',').map(t => t.trim()).filter(Boolean).join(', '));
-      if (s.min_score && s.visibility !== 'direct') sec(isAgency ? 'MINIMUM SCORE' : 'SCORE NEEDED', isAgency ? `${s.min_score} or higher` : `${s.min_score} or higher${myRel ? `. Yours is ${myRel.score}` : ''}`);
+      if (s.min_score && s.visibility !== 'direct') sec(isAgency ? 'MINIMUM SCORE' : 'SCORE NEEDED', isAgency ? `${s.min_score} or higher` : `${s.min_score} or higher${myRel ? (isNewScore(myRel) ? `. You show as New (${myRel.completed} of 3 shifts)` : `. Yours is ${myRel.score}`) : ''}`);
       if (isAgency) sec('BOOKED', `${s.booked || 0} of ${s.places} places`);
       $('shift-body').replaceChildren(...parts);
 
@@ -2493,7 +2512,7 @@
       if (isAgency && s.min_score) tags.append(el('span', 'minchip', `Score ${s.min_score}+`));
       card.append(agency, info, tags);
       if (closed) card.append(el('p', 'pnote wide', PAUSED_NOTE));
-      if (!mine) { const note = minScoreNote(s, booking); if (note) card.append(note); }
+      if (!mine) { const note = cardNote(s, booking) || minScoreNote(s, booking); if (note) card.append(note); }
 
       const action = el('div', 'action wide');
       if (isAgency) {
@@ -4461,7 +4480,7 @@
     // Updates itself: if a newer version is out, loads it (a phone can keep an old copy for days)
     // Same rule as Supabase: 8 or more characters, with letters and numbers
     const weakPw = p => p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p);
-    const APP_VERSION = 95;
+    const APP_VERSION = 96;
     async function checkVersion() {
       try {
         const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -4477,6 +4496,8 @@
     }
     checkVersion();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+    // Keeps a copy of the app on the phone, so it opens fast on poor signal
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
     // Keeps shifts and spots up to date by itself: every half minute, and when you come back to the app
     let lastRefresh = Date.now();

@@ -70,5 +70,8 @@
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"How far from home": "Kaip toli nuo namų", "Any distance": "Bet koks atstumas"});
   // Version 93: a location needs a postcode area
   exact["Please add the postcode area to the location, like Barking IG11."] = "Prie vietos pridėkite pašto kodą, pvz., Barking IG11.";
+  // Version 96: shifts that need a card, and new workers on minimum-score shifts
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"Needs your card": "Reikia jūsų kortelės", "Add it in your Profile. Once it's checked, you can book this shift.": "Pridėkite ją savo profilyje. Kai ji bus patikrinta, galėsite rezervuoti šią pamainą."});
+  tpl.push(["Needs your {}", "Reikia jūsų kortelės: {1}"], ["New workers can book this after 3 finished shifts. You've done {n}.", "Nauji darbuotojai gali rezervuoti po 3 baigtų pamainų. Jūs baigėte {1}."], ["This shift needs your {}. Add it in your Profile. Once it's checked, you can book.", "Šiai pamainai reikia jūsų kortelės: {1}. Pridėkite ją profilyje. Kai ji bus patikrinta, galėsite rezervuoti."], ["This shift needs a Reliability Score of {n} or higher. New workers can book it after 3 finished shifts.", "Šiai pamainai reikia {1} ar didesnio patikimumo balo. Nauji darbuotojai gali ją rezervuoti po 3 baigtų pamainų."], ["{n} or higher. You show as New ({n} of 3 shifts)", "{1} ar daugiau. Rodomas kaip Naujas ({2} iš 3 pamainų)"]);
   window.suAppDict("lt", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();

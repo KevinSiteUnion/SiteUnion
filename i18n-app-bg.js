@@ -70,5 +70,8 @@
   (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"How far from home": "Колко далеч от дома", "Any distance": "Всяко разстояние"});
   // Version 93: a location needs a postcode area
   exact["Please add the postcode area to the location, like Barking IG11."] = "Добави пощенски код към мястото, например Barking IG11.";
+  // Version 96: shifts that need a card, and new workers on minimum-score shifts
+  (function (more) { for (var k in more) if (!(k in exact)) exact[k] = more[k]; })({"Needs your card": "Нужна е вашата карта", "Add it in your Profile. Once it's checked, you can book this shift.": "Добавете я в Профила си. След като бъде проверена, можете да резервирате тази смяна."});
+  tpl.push(["Needs your {}", "Нужна е вашата карта: {1}"], ["New workers can book this after 3 finished shifts. You've done {n}.", "Новите работници могат да резервират след 3 завършени смени. Вие сте завършили {1}."], ["This shift needs your {}. Add it in your Profile. Once it's checked, you can book.", "Тази смяна изисква вашата карта: {1}. Добавете я в Профила си. След като бъде проверена, можете да резервирате."], ["This shift needs a Reliability Score of {n} or higher. New workers can book it after 3 finished shifts.", "Тази смяна изисква рейтинг за надеждност {1} или по-висок. Новите работници могат да я резервират след 3 завършени смени."], ["{n} or higher. You show as New ({n} of 3 shifts)", "{1} или повече. Показвате се като Нов ({2} от 3 смени)"]);
   window.suAppDict("bg", { exact: exact, tpl: tpl, fn: fn, sub: sub });
 })();
